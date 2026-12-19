@@ -80,7 +80,7 @@
 
         <div class="auth-live-stats" id="auth-live-stats">
           <div class="auth-stat">
-            <span class="auth-stat-value" id="auth-stat-rooms">8</span>
+            <span class="auth-stat-value" id="auth-stat-rooms">9</span>
             <span class="auth-stat-label">Aktif Oda</span>
           </div>
           <div class="auth-stat">
@@ -88,7 +88,7 @@
             <span class="auth-stat-label">Katılıma Açık</span>
           </div>
           <div class="auth-stat">
-            <span class="auth-stat-value" id="auth-stat-players">31</span>
+            <span class="auth-stat-value" id="auth-stat-players">33</span>
             <span class="auth-stat-label">Aktif Katılımcı</span>
           </div>
         </div>
@@ -258,6 +258,17 @@
                     required
                   />
                   <span class="field-hint">Yetkili alan adları: <code>@ibu.edu.tr</code> ve tanımlı personel e-postaları.</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="mod-login-password">Şifre (E-posta / Şifre Girişi İçin İsteğe Bağlı)</label>
+                  <input
+                    id="mod-login-password"
+                    name="password"
+                    type="password"
+                    placeholder="Şifrenizi girin veya boş bırakıp kod isteyin"
+                    autocomplete="current-password"
+                  />
                 </div>
 
                 <div id="mod-login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
@@ -430,6 +441,14 @@
             </svg>
             <span>Şikayetlerim</span>
             <span class="nav-count" id="complaints-nav-count">0</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-view="profile" id="tab-profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>Profilim</span>
           </button>
 
           <button type="button" class="nav-tab nav-tab-mod hidden" data-view="moderator" id="tab-moderator">
@@ -611,6 +630,73 @@
           <div class="empty-actions">
             <button type="button" class="btn btn-outline" id="empty-reset-btn">Tüm Odaları Göster</button>
             <button type="button" class="btn btn-primary" id="empty-create-btn">Yeni Oda Aç</button>
+          </div>
+        </div>
+
+        <!-- Süresi Dolmuş Odalar Bölümü -->
+        <div id="expired-rooms-section" class="expired-rooms-section hidden">
+          <div class="expired-rooms-header">
+            <h2>Geçmiş / Süresi Dolmuş Odalar</h2>
+            <span class="pill-count" id="expired-rooms-count">0 Oda</span>
+          </div>
+          <div id="expired-rooms-grid" class="rooms-grid">
+            <!-- JS tarafından doldurulacak -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PROFİLİM GÖRÜNÜMÜ (ÖĞRENCİ) ===== -->
+      <section id="view-profile" class="view-section hidden">
+        <div class="profile-banner">
+          <div class="profile-identity">
+            <span class="profile-avatar-lg" id="profile-avatar">ZK</span>
+            <div>
+              <span class="banner-kicker">Öğrenci Profili</span>
+              <h1 id="profile-name">Zeynep Kaya</h1>
+              <div class="profile-meta-line">
+                <span id="profile-email">zeynep.kaya@mcbu.edu.tr</span>
+                <span class="profile-dept-pill" id="profile-department">Makine Mühendisliği</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-stats-row">
+            <div class="stat-pill">
+              <span class="stat-value" id="profile-joined-count">0</span>
+              <span class="stat-label">Katıldığım Oda</span>
+            </div>
+            <div class="stat-pill stat-pill-emerald">
+              <span class="stat-value" id="profile-created-count">0</span>
+              <span class="stat-label">Açtığım Oda</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-sections-grid">
+          <div class="panel-card">
+            <div class="panel-header panel-header-row">
+              <div>
+                <h2>Katıldığım Odalar</h2>
+                <p>Üyesi olduğunuz aktif, dolu, iptal edilmiş veya süresi dolmuş odalar.</p>
+              </div>
+              <span class="pill-count" id="profile-joined-badge">0 Oda</span>
+            </div>
+            <div id="profile-joined-rooms" class="profile-rooms-list">
+              <!-- JS tarafından doldurulacak -->
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header panel-header-row">
+              <div>
+                <h2>Açtığım Odalar</h2>
+                <p>Ev sahibi olarak oluşturduğunuz odaları buradan yönetin veya iptal edin.</p>
+              </div>
+              <span class="pill-count" id="profile-created-badge">0 Oda</span>
+            </div>
+            <div id="profile-created-rooms" class="profile-rooms-list">
+              <!-- JS tarafından doldurulacak -->
+            </div>
           </div>
         </div>
       </section>
@@ -993,6 +1079,7 @@
                     <th>Ad Soyad</th>
                     <th>Üniversite E-postası</th>
                     <th>Bölüm</th>
+                    <th>Şikayet Sayısı</th>
                     <th>Durum</th>
                     <th style="text-align:right;">İşlem</th>
                   </tr>
@@ -1064,28 +1151,46 @@
             <input type="hidden" id="room-category" value="Spor" />
           </div>
 
-          <!-- Bağımlı Alanlar: SPOR -->
+          <!-- Bağımlı Alanlar: SPOR (Hibrit Seçim veya Özel Branş) -->
           <div id="taxonomy-fields-spor" class="taxonomy-fieldset">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="spor-subcategory">Alt Kategori (Spor Branşı)</label>
-                <select id="spor-subcategory" required>
-                  <option value="Voleybol">Voleybol</option>
-                  <option value="Tenis">Tenis</option>
-                  <option value="Futbol">Futbol</option>
-                  <option value="Basketbol">Basketbol</option>
-                  <option value="Badminton">Badminton</option>
-                </select>
+            <div class="form-group">
+              <label for="spor-subcategory">Spor Branşı <span class="required-mark">*</span></label>
+              <input
+                id="spor-subcategory"
+                type="text"
+                list="campus-sports"
+                maxlength="45"
+                value="Voleybol"
+                placeholder="Listeden seçin veya yazın (Örn: Masa Tenisi, Koşu)"
+                required
+              />
+              <datalist id="campus-sports">
+                <option value="Voleybol"></option>
+                <option value="Tenis"></option>
+                <option value="Futbol"></option>
+                <option value="Basketbol"></option>
+                <option value="Badminton"></option>
+                <option value="Masa Tenisi"></option>
+                <option value="Kort Tenisi"></option>
+                <option value="Koşu"></option>
+              </datalist>
+              <div class="course-quick-chips" id="spor-branch-chips" aria-label="Hızlı spor branşı seçimleri">
+                <button type="button" class="quick-chip active" data-sport-chip="Voleybol">Voleybol</button>
+                <button type="button" class="quick-chip" data-sport-chip="Tenis">Tenis</button>
+                <button type="button" class="quick-chip" data-sport-chip="Futbol">Futbol</button>
+                <button type="button" class="quick-chip" data-sport-chip="Basketbol">Basketbol</button>
+                <button type="button" class="quick-chip" data-sport-chip="Badminton">Badminton</button>
               </div>
+              <span class="field-hint">Hazır branşlardan seçebilir veya kendi spor dalınızı yazabilirsiniz.</span>
+            </div>
 
-              <div class="form-group">
-                <label for="spor-level">Seviye</label>
-                <select id="spor-level" required>
-                  <option value="Keyfine / Başlangıç">Keyfine / Başlangıç</option>
-                  <option value="Orta Seviye">Orta Seviye</option>
-                  <option value="Maç">Maç</option>
-                </select>
-              </div>
+            <div class="form-group">
+              <label for="spor-level">Seviye</label>
+              <select id="spor-level" required>
+                <option value="Keyfine / Başlangıç">Keyfine / Başlangıç</option>
+                <option value="Orta Seviye">Orta Seviye</option>
+                <option value="Maç">Maç</option>
+              </select>
             </div>
           </div>
 
@@ -1167,20 +1272,39 @@
             </div>
           </div>
 
-          <!-- Bağımlı Alanlar: MÜZİK -->
+          <!-- Bağımlı Alanlar: MÜZİK (Hibrit Seçim veya Özel Enstrüman) -->
           <div id="taxonomy-fields-muzik" class="taxonomy-fieldset hidden">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="muzik-subcategory">Enstrüman</label>
-                <select id="muzik-subcategory">
-                  <option value="Gitar">Gitar</option>
-                  <option value="Piyano">Piyano</option>
-                  <option value="Keman">Keman</option>
-                  <option value="Vokal">Vokal</option>
-                  <option value="Ritim">Ritim</option>
-                </select>
+            <div class="form-group">
+              <label for="muzik-subcategory">Enstrüman / Branş <span class="required-mark">*</span></label>
+              <input
+                id="muzik-subcategory"
+                type="text"
+                list="campus-instruments"
+                maxlength="45"
+                value="Gitar"
+                placeholder="Listeden seçin veya yazın (Örn: Bağlama, Yan Flüt, Çello)"
+              />
+              <datalist id="campus-instruments">
+                <option value="Gitar"></option>
+                <option value="Piyano"></option>
+                <option value="Keman"></option>
+                <option value="Vokal"></option>
+                <option value="Ritim"></option>
+                <option value="Bağlama"></option>
+                <option value="Yan Flüt"></option>
+                <option value="Çello"></option>
+              </datalist>
+              <div class="course-quick-chips" id="muzik-instrument-chips" aria-label="Hızlı enstrüman seçimleri">
+                <button type="button" class="quick-chip active" data-instrument-chip="Gitar">Gitar</button>
+                <button type="button" class="quick-chip" data-instrument-chip="Piyano">Piyano</button>
+                <button type="button" class="quick-chip" data-instrument-chip="Keman">Keman</button>
+                <button type="button" class="quick-chip" data-instrument-chip="Vokal">Vokal</button>
+                <button type="button" class="quick-chip" data-instrument-chip="Ritim">Ritim</button>
               </div>
+              <span class="field-hint">Hazır enstrümanlardan seçebilir veya farklı bir enstrüman yazabilirsiniz.</span>
+            </div>
 
+            <div class="form-row">
               <div class="form-group">
                 <label for="muzik-level">Seviye</label>
                 <select id="muzik-level">
@@ -1189,21 +1313,21 @@
                   <option value="İleri">İleri</option>
                 </select>
               </div>
-            </div>
 
-            <div class="form-group">
-              <label for="muzik-mode">Mod</label>
-              <select id="muzik-mode">
-                <option value="Birlikte Çalışma">Birlikte Çalışma</option>
-                <option value="Mentorluk / Destek">Mentorluk / Destek</option>
-              </select>
+              <div class="form-group">
+                <label for="muzik-mode">Mod</label>
+                <select id="muzik-mode">
+                  <option value="Birlikte Çalışma">Birlikte Çalışma</option>
+                  <option value="Mentorluk / Destek">Mentorluk / Destek</option>
+                </select>
+              </div>
             </div>
           </div>
 
           <!-- Otomatik Oluşturulan Oda Başlığı Önizlemesi -->
           <div class="auto-title-preview">
             <span class="auto-title-label">Otomatik Oluşturulan Oda Başlığı</span>
-            <strong id="auto-room-title-preview">Başlangıç • Voleybol Buluşması</strong>
+            <strong id="auto-room-title-preview">Voleybol • Keyfine / Başlangıç</strong>
             <span class="field-hint">Konu dışı kullanımı önlemek için oda başlıkları seçimlerinizden otomatik üretilir.</span>
           </div>
 
@@ -1212,8 +1336,7 @@
               <label for="room-datetime">Tarih ve Saat</label>
               <input
                 id="room-datetime"
-                type="text"
-                placeholder="Örn: Salı, 18:00 - 19:30"
+                type="datetime-local"
                 required
               />
             </div>

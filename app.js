@@ -5,8 +5,8 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "kampusle_state_v5";
-  const LEGACY_STORAGE_KEYS = ["kampusle_state_v4", "kampusle_state_v3", "kampusle_state_v2", "kampusspor_state_v1"];
+  const STORAGE_KEY = "kampusle_state_v6";
+  const LEGACY_STORAGE_KEYS = ["kampusle_state_v5", "kampusle_state_v4", "kampusle_state_v3", "kampusle_state_v2", "kampusspor_state_v1"];
   const SUPABASE_CONFIG_KEY = "kampusle_supabase_config_v1";
   const LEGACY_SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
 
@@ -115,7 +115,8 @@
           status: "Aktif",
           cancelledAt: "",
           cancelReason: "",
-          dateTime: "Salı, 16:00 - 18:00",
+          dateTime: "22 Aralık 2026, 16:00",
+          eventAt: "2026-12-22T16:00:00",
           location: "Merkez Kütüphane 2. Kat",
           capacity: 4,
           note: "Vektörler, kuvvet ve enerji soruları çözeceğiz. Çıkmış vize sorularını getireceğim.",
@@ -141,7 +142,8 @@
           status: "Aktif",
           cancelledAt: "",
           cancelReason: "",
-          dateTime: "Çarşamba, 14:00 - 16:00",
+          dateTime: "23 Aralık 2026, 14:00",
+          eventAt: "2026-12-23T14:00:00",
           location: "Merkez Kütüphane 2. Kat",
           capacity: 4,
           note: "Limit ve türev soru çözümü yapacağız. Ders notları hazır.",
@@ -166,7 +168,8 @@
           status: "Aktif",
           cancelledAt: "",
           cancelReason: "",
-          dateTime: "Perşembe, 13:30 - 15:00",
+          dateTime: "24 Aralık 2026, 13:30",
+          eventAt: "2026-12-24T13:30:00",
           location: "Mühendislik Fakültesi Etüt Alanı",
           capacity: 6,
           note: "Algoritma, döngüler ve temel veri yapıları üzerine soru-cevap oturumu.",
@@ -186,7 +189,8 @@
           subCategory: "Voleybol",
           sport: "Voleybol",
           title: "Voleybol • Maç",
-          dateTime: "Pazartesi, 17:00 - 18:30",
+          dateTime: "21 Aralık 2026, 17:00",
+          eventAt: "2026-12-21T17:00:00",
           location: "Kampüs Açık Spor Sahası",
           level: "Maç",
           classLevel: "",
@@ -216,7 +220,8 @@
           subCategory: "Tenis",
           sport: "Tenis",
           title: "Tenis • Orta Seviye",
-          dateTime: "Çarşamba, 08:30 - 10:00",
+          dateTime: "23 Aralık 2026, 08:30",
+          eventAt: "2026-12-23T08:30:00",
           location: "Kuzey Kampüs Tenis Kortu 2",
           level: "Orta Seviye",
           classLevel: "",
@@ -240,7 +245,8 @@
           subCategory: "Futbol",
           sport: "Futbol",
           title: "Futbol • Maç",
-          dateTime: "Perşembe, 20:00 - 21:30",
+          dateTime: "24 Aralık 2026, 20:00",
+          eventAt: "2026-12-24T20:00:00",
           location: "Kampüs Halı Saha A",
           level: "Maç",
           classLevel: "",
@@ -275,7 +281,8 @@
           status: "Aktif",
           cancelledAt: "",
           cancelReason: "",
-          dateTime: "Çarşamba, 17:30 - 19:00",
+          dateTime: "23 Aralık 2026, 17:30",
+          eventAt: "2026-12-23T17:30:00",
           location: "Öğrenci Yaşam Merkezi Müzik Odası 1",
           capacity: 4,
           note: "Temel akor geçişleri ve ritim çalışması yapacağız. Kendi akustik gitarınızı getirmeniz yeterli.",
@@ -298,7 +305,8 @@
           status: "Aktif",
           cancelledAt: "",
           cancelReason: "",
-          dateTime: "Cuma, 16:00 - 17:30",
+          dateTime: "25 Aralık 2026, 16:00",
+          eventAt: "2026-12-25T16:00:00",
           location: "Kültür Merkezi Akustik Prova Salonu",
           capacity: 4,
           note: "Nefes kontrolü, diyafram kullanımı ve iki sesli uyum egzersizleri yapacağız.",
@@ -313,6 +321,31 @@
             { name: "Oğuzhan Er", email: "oguzhan.er@mcbu.edu.tr" },
           ],
           createdAt: "2026-12-18T17:10:00Z",
+        },
+        {
+          id: "oda-spor-gecmis",
+          category: "Spor",
+          subCategory: "Masa Tenisi",
+          sport: "Masa Tenisi",
+          title: "Masa Tenisi • Keyfine / Başlangıç",
+          level: "Keyfine / Başlangıç",
+          classLevel: "",
+          mode: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
+          dateTime: "18 Aralık 2026, 14:00",
+          eventAt: "2026-12-18T14:00:00",
+          location: "Öğrenci Yaşam Merkezi Masa Tenisi Alanı",
+          capacity: 4,
+          note: "Ders arası hızlı masa tenisi buluşması.",
+          host: { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
+          participants: [
+            { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
+            { name: "Mert Aydın", email: "mert.aydin@mcbu.edu.tr" },
+          ],
+          waitlist: [],
+          createdAt: "2026-12-17T10:00:00Z",
         },
       ],
       users: [
@@ -565,6 +598,61 @@
     return Boolean(room && room.status === "İptal");
   }
 
+  function isRoomExpired(room) {
+    if (!room || isRoomCancelled(room)) return false;
+    if (room.status === "Süresi Doldu") return true;
+    if (!room.eventAt) return false;
+    const ts = new Date(room.eventAt).getTime();
+    return Number.isFinite(ts) && ts <= Date.now();
+  }
+
+  function getRoomStatusMeta(room) {
+    if (isRoomCancelled(room)) {
+      return { label: "İptal Edildi", badgeClass: "badge-cancelled", isClosed: true };
+    }
+    if (isRoomExpired(room)) {
+      return { label: "Süresi Doldu", badgeClass: "badge-expired", isClosed: true };
+    }
+    if (room.participants.length >= room.capacity) {
+      return { label: "ODA DOLU", badgeClass: "badge-full", isClosed: false };
+    }
+    return { label: "Açık", badgeClass: "badge-open", isClosed: false };
+  }
+
+  function formatTurkishEventDateTime(isoVal) {
+    const dt = new Date(isoVal);
+    if (Number.isNaN(dt.getTime())) return String(isoVal || "");
+    return new Intl.DateTimeFormat("tr-TR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(dt);
+  }
+
+  function getDefaultUpcomingDatetimeLocal() {
+    const dt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    dt.setMinutes(0, 0, 0);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  }
+
+  function getComplaintCountForUser(email) {
+    if (!email || !Array.isArray(state.complaints)) return 0;
+    const targetEmail = String(email).trim().toLowerCase();
+    const user = getUserByEmail(targetEmail);
+    const userName = user ? user.name.toLocaleLowerCase("tr-TR") : "";
+    return state.complaints.filter((c) => {
+      if (c.reportedUserEmail && c.reportedUserEmail.toLowerCase() === targetEmail) return true;
+      if (!c.reportedUserEmail && userName) {
+        const t = String(c.target || "").toLocaleLowerCase("tr-TR");
+        return t.includes(targetEmail) || t.includes(userName);
+      }
+      return false;
+    }).length;
+  }
+
   function extractCourseTitleToken(course) {
     const cleaned = String(course || "").trim();
     if (!cleaned) return "";
@@ -594,7 +682,8 @@
       level: room.level || "",
       classLevel: room.classLevel || "",
       mode: room.mode || "",
-      status: room.status === "İptal" ? "İptal" : "Aktif",
+      status: room.status === "İptal" ? "İptal" : room.status === "Süresi Doldu" ? "Süresi Doldu" : "Aktif",
+      eventAt: room.eventAt || "",
       cancelledAt: room.cancelledAt || "",
       cancelReason: room.cancelReason || "",
       participants: Array.isArray(room.participants) ? room.participants : [],
@@ -1406,7 +1495,7 @@
   function renderAuthStats() {
     const totalRooms = state.rooms.length;
     const openRooms = state.rooms.filter(
-      (r) => !isRoomCancelled(r) && r.participants.length < r.capacity
+      (r) => !isRoomCancelled(r) && !isRoomExpired(r) && r.participants.length < r.capacity
     ).length;
     const totalPlayers = state.rooms.reduce((sum, r) => sum + r.participants.length, 0);
 
@@ -1449,7 +1538,7 @@
     appShell.classList.remove("hidden");
 
     const isModerator = isCurrentUserModerator();
-    const allowedStudentViews = ["rooms", "notifications", "complaints", "about"];
+    const allowedStudentViews = ["rooms", "notifications", "complaints", "profile", "about"];
     const allowedModViews = ["moderator", "about"];
     if (isModerator && !allowedModViews.includes(state.activeView)) {
       state.activeView = "moderator";
@@ -1468,21 +1557,24 @@
 
     // Sekme görünürlüğü ve katı rol ayrımı
     const viewRooms = document.getElementById("view-rooms");
+    const viewProfile = document.getElementById("view-profile");
     const viewNotifications = document.getElementById("view-notifications");
     const viewComplaints = document.getElementById("view-complaints");
     const viewAbout = document.getElementById("view-about");
     const viewModerator = document.getElementById("view-moderator");
 
     const tabRooms = document.getElementById("tab-rooms");
+    const tabProfile = document.getElementById("tab-profile");
     const tabNotifications = document.getElementById("tab-notifications");
     const tabComplaints = document.getElementById("tab-complaints");
     const tabAbout = document.getElementById("tab-about");
     const tabModerator = document.getElementById("tab-moderator");
     const createRoomBtn = document.getElementById("open-create-modal-btn");
 
-    // Öğrenci: Odalar, Yeni Oda Aç, Bildirimlerim, Şikayetlerim, Hakkımızda
+    // Öğrenci: Odalar, Yeni Oda Aç, Bildirimlerim, Şikayetlerim, Profilim, Hakkımızda
     // Moderatör: Moderatör Paneli, Hakkımızda
     tabRooms.classList.toggle("hidden", isModerator);
+    tabProfile.classList.toggle("hidden", isModerator);
     tabNotifications.classList.toggle("hidden", isModerator);
     tabComplaints.classList.toggle("hidden", isModerator);
     createRoomBtn.classList.toggle("hidden", isModerator);
@@ -1490,12 +1582,14 @@
 
     const activeView = state.activeView || (isModerator ? "moderator" : "rooms");
     viewRooms.classList.toggle("hidden", isModerator || activeView !== "rooms");
+    viewProfile.classList.toggle("hidden", isModerator || activeView !== "profile");
     viewNotifications.classList.toggle("hidden", isModerator || activeView !== "notifications");
     viewComplaints.classList.toggle("hidden", isModerator || activeView !== "complaints");
     viewAbout.classList.toggle("hidden", activeView !== "about");
     viewModerator.classList.toggle("hidden", !isModerator || activeView !== "moderator");
 
     tabRooms.classList.toggle("active", !isModerator && activeView === "rooms");
+    tabProfile.classList.toggle("active", !isModerator && activeView === "profile");
     tabNotifications.classList.toggle("active", !isModerator && activeView === "notifications");
     tabComplaints.classList.toggle("active", !isModerator && activeView === "complaints");
     tabAbout.classList.toggle("active", activeView === "about");
@@ -1512,6 +1606,7 @@
     renderCategoryFilters();
     renderSubCategoryFilters();
     renderRooms();
+    renderProfileView();
     renderComplaintSuggestions();
     renderComplaints();
     if (isModerator) {
@@ -1608,12 +1703,13 @@
   }
 
   function renderDashboardStats() {
-    const total = state.rooms.length;
-    const open = state.rooms.filter(
+    const activeRooms = state.rooms.filter((r) => !isRoomExpired(r));
+    const total = activeRooms.length;
+    const open = activeRooms.filter(
       (r) => !isRoomCancelled(r) && r.participants.length < r.capacity
     ).length;
     const joined = state.rooms.filter((r) => isUserInList(r.participants, state.currentUser)).length;
-    const totalPlayers = state.rooms.reduce((acc, r) => acc + r.participants.length, 0);
+    const totalPlayers = activeRooms.reduce((acc, r) => acc + r.participants.length, 0);
 
     document.getElementById("stat-total-rooms").textContent = String(total);
     document.getElementById("stat-open-rooms").textContent = String(open);
@@ -1658,11 +1754,13 @@
     const catSlug = getCategorySlug(selectedCategory);
     const catRooms = state.rooms.filter((r) => r.category === selectedCategory);
 
-    // Ders kategorisinde özel yazılan ders kodlarını da alt filtrelerde göster
-    const dynamicSubs =
-      selectedCategory === "Ders"
-        ? Array.from(new Set(catRooms.map((r) => r.subCategory).filter(Boolean)))
-        : catConfig.subCategories;
+    // Özel yazılan branş/ders/enstrümanları da alt filtrelerde göster
+    const dynamicSubs = Array.from(
+      new Set([
+        ...(selectedCategory === "Ders" ? [] : catConfig.subCategories),
+        ...catRooms.map((r) => r.subCategory).filter(Boolean),
+      ])
+    );
 
     const pills = ["Tümü", ...dynamicSubs].map((sub) => {
       const count =
@@ -1694,9 +1792,10 @@
       if (selectedSubCategory !== "Tümü" && room.subCategory !== selectedSubCategory) return false;
 
       const isCancelled = isRoomCancelled(room);
+      const isExpired = isRoomExpired(room);
       const isFull = room.participants.length >= room.capacity;
       const joined = isUserInList(room.participants, state.currentUser);
-      if (statusFilter === "open" && (isFull || isCancelled)) return false;
+      if (statusFilter === "open" && (isFull || isCancelled || isExpired)) return false;
       if (statusFilter === "joined" && !joined) return false;
 
       if (q) {
@@ -1742,13 +1841,191 @@
     return `<div class="avatar-stack" aria-label="Katılımcılar">${avatarsHtml}${moreHtml}</div>`;
   }
 
+  function buildRoomCardHtml(room) {
+    const isCancelled = isRoomCancelled(room);
+    const isExpired = isRoomExpired(room);
+    const isClosed = isCancelled || isExpired;
+    const count = room.participants.length;
+    const isFull = count >= room.capacity;
+    const remaining = Math.max(0, room.capacity - count);
+    const pct = Math.min(100, Math.round((count / room.capacity) * 100));
+    const joined = isUserInList(room.participants, state.currentUser);
+    const waitIndex = room.waitlist.findIndex(
+      (p) => p.email.toLowerCase() === state.currentUser.email.toLowerCase()
+    );
+    const isWaitlisted = waitIndex !== -1;
+    const hostUser = isHost(room, state.currentUser);
+
+    let actionHtml = "";
+    if (isClosed) {
+      actionHtml = `
+        <div class="room-actions">
+          <button type="button" class="btn btn-full-disabled btn-sm" disabled>
+            Katıl
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
+            Detaylar
+          </button>
+        </div>
+      `;
+    } else if (joined) {
+      actionHtml = `
+        <div class="room-actions">
+          <button type="button" class="btn btn-soft-danger btn-sm" data-action="leave" data-room-id="${escapeHtml(room.id)}">
+            Ayrıl
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
+            Detaylar
+          </button>
+        </div>
+      `;
+    } else if (isFull) {
+      actionHtml = `
+        <div class="room-actions room-actions-full">
+          <div class="full-action-row">
+            <button type="button" class="btn btn-full-disabled btn-sm" disabled>
+              Katıl
+            </button>
+            ${
+              isWaitlisted
+                ? `<button type="button" class="btn btn-soft-orange btn-sm" data-action="leave-waitlist" data-room-id="${escapeHtml(room.id)}">Yedek Sıradan Çık (#${waitIndex + 1})</button>`
+                : `<button type="button" class="btn btn-soft-emerald btn-sm" data-action="join-waitlist" data-room-id="${escapeHtml(room.id)}">Yedek Sıraya Gir</button>`
+            }
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
+            Katılımcıları & Detayları Gör
+          </button>
+        </div>
+      `;
+    } else {
+      actionHtml = `
+        <div class="room-actions">
+          <button type="button" class="btn btn-emerald btn-sm" data-action="join" data-room-id="${escapeHtml(room.id)}">
+            Katıl
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
+            Detaylar
+          </button>
+        </div>
+      `;
+    }
+
+    const catSlug = getCategorySlug(room.category);
+    const subBadgeHtml =
+      room.category === "Spor" && SPORT_ICONS[room.subCategory]
+        ? `<span class="sport-badge sport-${escapeHtml(getSportSlug(room.subCategory))}">${SPORT_ICONS[room.subCategory]}<span>${escapeHtml(room.subCategory)}</span></span>`
+        : `<span class="subcategory-badge">${escapeHtml(room.subCategory)}</span>`;
+
+    const statusMeta = getRoomStatusMeta(room);
+
+    return `
+      <article class="room-card cat-card-${escapeHtml(catSlug)} ${isCancelled ? "is-cancelled" : isExpired ? "is-expired" : isFull ? "is-full" : ""} ${joined && !isClosed ? "is-joined" : ""}">
+        <div class="room-card-top">
+          <div class="room-badge-group">
+            <span class="category-badge category-${escapeHtml(catSlug)}">
+              ${CATEGORY_ICONS[room.category] || ""}
+              <span>${escapeHtml(room.category)}</span>
+            </span>
+            ${subBadgeHtml}
+          </div>
+
+          <div class="status-badges">
+            <span class="${escapeHtml(statusMeta.badgeClass)}">${escapeHtml(statusMeta.label)}</span>
+            ${joined ? `<span class="badge-joined">Katıldın</span>` : ""}
+            ${!isClosed && isWaitlisted ? `<span class="badge-waitlist">Yedek #${waitIndex + 1}</span>` : ""}
+            ${hostUser ? `<span class="badge-host">Ev Sahibi</span>` : ""}
+          </div>
+        </div>
+
+        <h3 class="room-title">${escapeHtml(room.title)}</h3>
+
+        ${
+          isCancelled
+            ? `<div class="cancel-meta-note">İptal Edildi${room.cancelReason ? `: ${escapeHtml(room.cancelReason)}` : ""}</div>`
+            : ""
+        }
+
+        <div class="room-meta-list">
+          <div class="room-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>${escapeHtml(room.dateTime)}</span>
+          </div>
+          <div class="room-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>${escapeHtml(room.location)}</span>
+          </div>
+        </div>
+
+        <div class="room-tags-row">
+          <div class="room-meta-pills">
+            ${renderRoomMetaTags(room)}
+          </div>
+          ${
+            !isClosed && room.waitlist.length > 0
+              ? `<span class="waitlist-hint">${room.waitlist.length} yedek bekliyor</span>`
+              : ""
+          }
+        </div>
+
+        <div class="capacity-block">
+          <div class="capacity-header">
+            <span class="capacity-text">${count}/${room.capacity} Kişi</span>
+            <span class="capacity-remaining">
+              ${isCancelled ? "İptal Edildi" : isExpired ? "Süresi Doldu" : isFull ? "Kontenjan doldu" : `${remaining} kişilik yer var`}
+            </span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="room-host-row">
+          <div class="host-info">
+            <div class="host-label">Oda Ev Sahibi</div>
+            <div class="host-name">${escapeHtml(room.host.name)}</div>
+            <div class="host-email">${escapeHtml(room.host.email)}</div>
+          </div>
+          ${renderAvatarStack(room.participants)}
+        </div>
+
+        ${actionHtml}
+
+        <div class="room-card-footer-links">
+          <button type="button" class="link-btn room-link-report" data-action="report-room" data-room-id="${escapeHtml(room.id)}">
+            Şikayet Et
+          </button>
+          ${
+            hostUser && !isClosed
+              ? `<button type="button" class="link-btn room-link-cancel" data-action="cancel-room" data-room-id="${escapeHtml(room.id)}">Odayı İptal Et</button>`
+              : ""
+          }
+        </div>
+      </article>
+    `;
+  }
+
   function renderRooms() {
     const grid = document.getElementById("rooms-grid");
+    const expiredSection = document.getElementById("expired-rooms-section");
+    const expiredGrid = document.getElementById("expired-rooms-grid");
+    const expiredCountEl = document.getElementById("expired-rooms-count");
     const emptyState = document.getElementById("rooms-empty");
     const resultsText = document.getElementById("results-count-text");
     const clearBtn = document.getElementById("clear-filters-btn");
 
     const filtered = getFilteredRooms();
+    const activeFiltered = filtered.filter((r) => !isRoomExpired(r));
+    const expiredFiltered = filtered.filter((r) => isRoomExpired(r));
+    const totalActiveCount = state.rooms.filter((r) => !isRoomExpired(r)).length;
+
     const hasFilter =
       selectedCategory !== "Tümü" ||
       selectedSubCategory !== "Tümü" ||
@@ -1757,195 +2034,108 @@
 
     clearBtn.classList.toggle("hidden", !hasFilter);
     resultsText.textContent = hasFilter
-      ? `${filtered.length} / ${state.rooms.length} oda gösteriliyor`
-      : `Toplam ${filtered.length} oda listeleniyor`;
+      ? `${activeFiltered.length} / ${totalActiveCount} aktif oda gösteriliyor`
+      : `Toplam ${activeFiltered.length} aktif oda listeleniyor`;
 
-    if (filtered.length === 0) {
+    if (activeFiltered.length === 0) {
       grid.innerHTML = "";
       emptyState.classList.remove("hidden");
-      return;
+    } else {
+      emptyState.classList.add("hidden");
+      grid.innerHTML = activeFiltered.map(buildRoomCardHtml).join("");
     }
 
-    emptyState.classList.add("hidden");
+    if (expiredFiltered.length === 0) {
+      expiredSection.classList.add("hidden");
+      expiredGrid.innerHTML = "";
+    } else {
+      expiredSection.classList.remove("hidden");
+      expiredCountEl.textContent = `${expiredFiltered.length} Oda`;
+      expiredGrid.innerHTML = expiredFiltered.map(buildRoomCardHtml).join("");
+    }
+  }
 
-    grid.innerHTML = filtered
-      .map((room) => {
-        const isCancelled = isRoomCancelled(room);
-        const count = room.participants.length;
-        const isFull = count >= room.capacity;
-        const remaining = Math.max(0, room.capacity - count);
-        const pct = Math.min(100, Math.round((count / room.capacity) * 100));
-        const joined = isUserInList(room.participants, state.currentUser);
-        const waitIndex = room.waitlist.findIndex(
-          (p) => p.email.toLowerCase() === state.currentUser.email.toLowerCase()
-        );
-        const isWaitlisted = waitIndex !== -1;
-        const hostUser = isHost(room, state.currentUser);
+  function renderProfileView() {
+    if (!state.currentUser || isCurrentUserModerator()) return;
+    const myEmail = state.currentUser.email.toLowerCase();
+    const record = getUserByEmail(myEmail);
 
-        let actionHtml = "";
-        if (isCancelled) {
-          actionHtml = `
-            <div class="room-actions">
-              <button type="button" class="btn btn-full-disabled btn-sm" disabled>
-                Katıl
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
-                Detaylar
-              </button>
-            </div>
-          `;
-        } else if (joined) {
-          actionHtml = `
-            <div class="room-actions">
-              <button type="button" class="btn btn-soft-danger btn-sm" data-action="leave" data-room-id="${escapeHtml(room.id)}">
-                Ayrıl
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
-                Detaylar
-              </button>
-            </div>
-          `;
-        } else if (isFull) {
-          actionHtml = `
-            <div class="room-actions room-actions-full">
-              <div class="full-action-row">
-                <button type="button" class="btn btn-full-disabled btn-sm" disabled>
-                  Katıl
-                </button>
-                ${
-                  isWaitlisted
-                    ? `<button type="button" class="btn btn-soft-orange btn-sm" data-action="leave-waitlist" data-room-id="${escapeHtml(room.id)}">Yedek Sıradan Çık (#${waitIndex + 1})</button>`
-                    : `<button type="button" class="btn btn-soft-emerald btn-sm" data-action="join-waitlist" data-room-id="${escapeHtml(room.id)}">Yedek Sıraya Gir</button>`
-                }
-              </div>
-              <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
-                Katılımcıları & Detayları Gör
-              </button>
-            </div>
-          `;
-        } else {
-          actionHtml = `
-            <div class="room-actions">
-              <button type="button" class="btn btn-emerald btn-sm" data-action="join" data-room-id="${escapeHtml(room.id)}">
-                Katıl
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
-                Detaylar
-              </button>
-            </div>
-          `;
-        }
+    document.getElementById("profile-avatar").textContent = getInitials(state.currentUser.name);
+    document.getElementById("profile-name").textContent = state.currentUser.name;
+    document.getElementById("profile-email").textContent = state.currentUser.email;
+    document.getElementById("profile-department").textContent =
+      record?.department && record.department !== "Belirtilmedi" ? record.department : "Öğrenci Hesabı";
 
-        const catSlug = getCategorySlug(room.category);
-        const subBadgeHtml =
-          room.category === "Spor" && SPORT_ICONS[room.subCategory]
-            ? `<span class="sport-badge sport-${escapeHtml(getSportSlug(room.subCategory))}">${SPORT_ICONS[room.subCategory]}<span>${escapeHtml(room.subCategory)}</span></span>`
-            : `<span class="subcategory-badge">${escapeHtml(room.subCategory)}</span>`;
+    const joinedRooms = state.rooms.filter((r) => isUserInList(r.participants, state.currentUser));
+    const createdRooms = state.rooms.filter((r) => isHost(r, state.currentUser));
 
-        return `
-          <article class="room-card cat-card-${escapeHtml(catSlug)} ${isCancelled ? "is-cancelled" : isFull ? "is-full" : ""} ${joined && !isCancelled ? "is-joined" : ""}">
-            <div class="room-card-top">
-              <div class="room-badge-group">
-                <span class="category-badge category-${escapeHtml(catSlug)}">
-                  ${CATEGORY_ICONS[room.category] || ""}
-                  <span>${escapeHtml(room.category)}</span>
-                </span>
-                ${subBadgeHtml}
-              </div>
+    document.getElementById("profile-joined-count").textContent = String(joinedRooms.length);
+    document.getElementById("profile-created-count").textContent = String(createdRooms.length);
+    document.getElementById("profile-joined-badge").textContent = `${joinedRooms.length} Oda`;
+    document.getElementById("profile-created-badge").textContent = `${createdRooms.length} Oda`;
 
-              <div class="status-badges">
-                ${
-                  isCancelled
-                    ? `<span class="badge-cancelled">İptal Edildi</span>`
-                    : isFull
-                      ? `<span class="badge-full">ODA DOLU</span>`
-                      : `<span class="badge-open">Açık</span>`
-                }
-                ${joined ? `<span class="badge-joined">Katıldın</span>` : ""}
-                ${!isCancelled && isWaitlisted ? `<span class="badge-waitlist">Yedek #${waitIndex + 1}</span>` : ""}
-                ${hostUser ? `<span class="badge-host">Ev Sahibi</span>` : ""}
-              </div>
-            </div>
-
-            <h3 class="room-title">${escapeHtml(room.title)}</h3>
-
-            ${
-              isCancelled
-                ? `<div class="cancel-meta-note">İptal Edildi${room.cancelReason ? `: ${escapeHtml(room.cancelReason)}` : ""}</div>`
-                : ""
-            }
-
-            <div class="room-meta-list">
-              <div class="room-meta-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                <span>${escapeHtml(room.dateTime)}</span>
-              </div>
-              <div class="room-meta-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                  <circle cx="12" cy="10" r="3"></circle>
-                </svg>
-                <span>${escapeHtml(room.location)}</span>
-              </div>
-            </div>
-
-            <div class="room-tags-row">
-              <div class="room-meta-pills">
-                ${renderRoomMetaTags(room)}
-              </div>
+    const buildProfileRoomItem = (room, mode) => {
+      const statusMeta = getRoomStatusMeta(room);
+      const isClosed = statusMeta.isClosed;
+      const catSlug = getCategorySlug(room.category);
+      const actionBtns =
+        mode === "created"
+          ? `
+              <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">Detay</button>
               ${
-                room.waitlist.length > 0
-                  ? `<span class="waitlist-hint">${room.waitlist.length} yedek bekliyor</span>`
+                !isClosed
+                  ? `<button type="button" class="btn btn-soft-danger btn-sm" data-action="cancel-room" data-room-id="${escapeHtml(room.id)}">Odayı İptal Et</button>`
                   : ""
               }
-            </div>
-
-            <div class="capacity-block">
-              <div class="capacity-header">
-                <span class="capacity-text">${count}/${room.capacity} Kişi</span>
-                <span class="capacity-remaining">
-                  ${isCancelled ? "İptal Edildi" : isFull ? "Kontenjan doldu" : `${remaining} kişilik yer var`}
-                </span>
-              </div>
-              <div class="progress-track" aria-hidden="true">
-                <div class="progress-fill" style="width: ${pct}%"></div>
-              </div>
-            </div>
-
-            <div class="room-host-row">
-              <div class="host-info">
-                <div class="host-label">Oda Ev Sahibi</div>
-                <div class="host-name">${escapeHtml(room.host.name)}</div>
-                <div class="host-email">${escapeHtml(room.host.email)}</div>
-              </div>
-              ${renderAvatarStack(room.participants)}
-            </div>
-
-            ${actionHtml}
-
-            <div class="room-card-footer-links">
-              <button type="button" class="link-btn room-link-report" data-action="report-room" data-room-id="${escapeHtml(room.id)}">
-                Şikayet Et
-              </button>
+            `
+          : `
+              <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">Detay</button>
               ${
-                hostUser && !isCancelled
-                  ? `<button type="button" class="link-btn room-link-cancel" data-action="cancel-room" data-room-id="${escapeHtml(room.id)}">Odayı İptal Et</button>`
+                !isClosed
+                  ? `<button type="button" class="btn btn-soft-danger btn-sm" data-action="leave" data-room-id="${escapeHtml(room.id)}">Ayrıl</button>`
                   : ""
               }
+            `;
+
+      return `
+        <article class="profile-room-item ${isRoomCancelled(room) ? "is-cancelled" : isRoomExpired(room) ? "is-expired" : ""}">
+          <div class="profile-room-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                <span class="category-badge category-${escapeHtml(catSlug)}">${escapeHtml(room.category)}</span>
+                <span class="subcategory-badge">${escapeHtml(room.subCategory)}</span>
+                <span class="${escapeHtml(statusMeta.badgeClass)}">${escapeHtml(statusMeta.label)}</span>
+              </div>
+              <h3 class="profile-room-title">${escapeHtml(room.title)}</h3>
             </div>
-          </article>
-        `;
-      })
-      .join("");
+            <span class="pill-count">${room.participants.length}/${room.capacity} Kişi</span>
+          </div>
+          <div class="profile-room-meta">
+            <span>Tarih: ${escapeHtml(room.dateTime)}</span>
+            <span>Konum: ${escapeHtml(room.location)}</span>
+          </div>
+          <div class="profile-room-actions">${actionBtns}</div>
+        </article>
+      `;
+    };
+
+    const joinedContainer = document.getElementById("profile-joined-rooms");
+    joinedContainer.innerHTML =
+      joinedRooms.length > 0
+        ? joinedRooms.map((r) => buildProfileRoomItem(r, "joined")).join("")
+        : `<p class="field-hint">Henüz katıldığınız bir oda bulunmuyor. Odalar sekmesinden ilgilendiğiniz bir odaya katılabilirsiniz.</p>`;
+
+    const createdContainer = document.getElementById("profile-created-rooms");
+    createdContainer.innerHTML =
+      createdRooms.length > 0
+        ? createdRooms.map((r) => buildProfileRoomItem(r, "created")).join("")
+        : `<p class="field-hint">Henüz açtığınız bir oda bulunmuyor. "Yeni Oda Aç" butonuyla hemen bir oda oluşturabilirsiniz.</p>`;
   }
 
   function renderRoomDetailModal(room) {
     const isCancelled = isRoomCancelled(room);
+    const isExpired = isRoomExpired(room);
+    const isClosed = isCancelled || isExpired;
     const count = room.participants.length;
     const isFull = count >= room.capacity;
     const joined = isUserInList(room.participants, state.currentUser);
@@ -1969,7 +2159,7 @@
         </span>
         ${detailSubBadge}
         ${renderRoomMetaTags(room)}
-        ${isCancelled ? `<span class="badge-cancelled">İPTAL</span>` : isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
+        ${isCancelled ? `<span class="badge-cancelled">İptal Edildi</span>` : isExpired ? `<span class="badge-expired">Süresi Doldu</span>` : isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
       </div>
       <h2 id="detail-modal-title">${escapeHtml(room.title)}</h2>
     `;
@@ -2036,13 +2226,20 @@
         isCancelled
           ? `
             <div class="detail-cancelled-banner">
-              <strong>Bu oda kurucu tarafından iptal edildi (Durum: İptal).</strong>
+              <strong>Bu oda ev sahibi tarafından iptal edildi (Durum: İptal Edildi).</strong>
               ${room.cancelReason ? `<span><strong>İptal Nedeni:</strong> ${escapeHtml(room.cancelReason)}</span>` : ""}
               ${room.cancelledAt ? `<span class="resolution-meta">İptal Tarihi: ${escapeHtml(room.cancelledAt)}</span>` : ""}
               <span>Yeni katılım, ayrılma ve yedek sıra işlemleri devre dışı bırakılmıştır.</span>
             </div>
           `
-          : ""
+          : isExpired
+            ? `
+              <div class="detail-cancelled-banner" style="background:var(--slate-100);border-color:var(--slate-300);color:var(--slate-700);">
+                <strong style="color:var(--slate-800);">Bu etkinliğin tarih ve saati geçmiştir (Durum: Süresi Doldu).</strong>
+                <span>Etkinlik süresi dolduğu için katılım ve düzenleme işlemleri kapatılmıştır.</span>
+              </div>
+            `
+            : ""
       }
       <div class="detail-grid">
         <div class="detail-box">
@@ -2085,6 +2282,8 @@
     let primaryBtn = "";
     if (isCancelled) {
       primaryBtn = `<button type="button" class="btn btn-full-disabled" disabled>İptal Edildi</button>`;
+    } else if (isExpired) {
+      primaryBtn = `<button type="button" class="btn btn-full-disabled" disabled>Süresi Doldu</button>`;
     } else if (joined) {
       primaryBtn = `<button type="button" class="btn btn-soft-danger" data-action="leave" data-room-id="${escapeHtml(room.id)}">Ayrıl</button>`;
     } else if (isFull) {
@@ -2100,7 +2299,7 @@
         Şikayet Et
       </button>
       ${
-        hostUser && !isCancelled
+        hostUser && !isClosed
           ? `<button type="button" class="btn btn-soft-danger btn-sm" data-action="cancel-room" data-room-id="${escapeHtml(room.id)}">Odayı İptal Et</button>`
           : ""
       }
@@ -2334,6 +2533,7 @@
         const guessedEmail = inferReportedUserEmail(item);
         const selectedTargetUser = getUserByEmail(guessedEmail);
         const targetAlreadyBanned = Boolean(selectedTargetUser && selectedTargetUser.status === "Banlandı");
+        const targetComplaintTotal = guessedEmail ? getComplaintCountForUser(guessedEmail) : 0;
 
         const userOptionsHtml =
           `<option value="">Öğrenci seçilmedi</option>` +
@@ -2354,6 +2554,11 @@
                   <div class="complaint-target">${escapeHtml(item.target)}</div>
                 </div>
                 <div class="status-badges">
+                  ${
+                    selectedTargetUser
+                      ? `<span class="complaint-count-pill ${targetComplaintTotal >= 2 ? "has-multiple" : ""}">Şikayet Edilen: ${escapeHtml(selectedTargetUser.name)} • Toplam ${targetComplaintTotal} Şikayet</span>`
+                      : ""
+                  }
                   ${
                     item.outcome
                       ? `<span class="complaint-status ${getOutcomeClass(item.outcome)}">${escapeHtml(item.outcome)}</span>`
@@ -2474,7 +2679,7 @@
 
     const tbody = document.getElementById("moderator-users-tbody");
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--slate-500);padding:24px;">Aramanıza uygun kullanıcı bulunamadı.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--slate-500);padding:24px;">Aramanıza uygun kullanıcı bulunamadı.</td></tr>`;
       return;
     }
 
@@ -2482,6 +2687,9 @@
       .map((user) => {
         const isMod = user.role === "Moderatör";
         const isBanned = user.status === "Banlandı";
+        const complaintCount = getComplaintCountForUser(user.email);
+        const countBadgeCls =
+          complaintCount >= 2 ? "has-multiple" : complaintCount === 0 ? "zero-count" : "";
         const actionHtml = isMod
           ? `<span class="mod-protected-note">Yetkili Hesap</span>`
           : isBanned
@@ -2500,6 +2708,9 @@
             <td>
               <span>${escapeHtml(user.department || (isMod ? "Öğrenci İşleri ve Moderasyon" : "Belirtilmedi"))}</span>
               ${isMod ? ` <span class="role-pill role-pill-mod">Moderatör</span>` : ""}
+            </td>
+            <td>
+              <span class="complaint-count-pill ${countBadgeCls}">${complaintCount} Şikayet</span>
             </td>
             <td>
               <span class="user-status-pill ${isBanned ? "user-status-banned" : "user-status-active"}">
@@ -2532,6 +2743,10 @@
       showToast("İptal edilen bir odaya katılınamaz.", "danger");
       return;
     }
+    if (isRoomExpired(room)) {
+      showToast("Süresi dolmuş bir odaya katılınamaz.", "danger");
+      return;
+    }
 
     if (isUserInList(room.participants, state.currentUser)) return;
     if (room.participants.length >= room.capacity) {
@@ -2558,8 +2773,8 @@
     if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
-    if (isRoomCancelled(room)) {
-      showToast("İptal edilen odada işlem yapılamaz.", "danger");
+    if (isRoomCancelled(room) || isRoomExpired(room)) {
+      showToast("Kapatılmış veya süresi dolmuş odada işlem yapılamaz.", "danger");
       return;
     }
 
@@ -2595,8 +2810,8 @@
     if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
-    if (isRoomCancelled(room)) {
-      showToast("İptal edilen odada yedek sıraya girilemez.", "danger");
+    if (isRoomCancelled(room) || isRoomExpired(room)) {
+      showToast("Kapatılmış veya süresi dolmuş odada yedek sıraya girilemez.", "danger");
       return;
     }
     if (isUserInList(room.participants, state.currentUser)) return;
@@ -2616,8 +2831,8 @@
     if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
-    if (isRoomCancelled(room)) {
-      showToast("İptal edilen odada işlem yapılamaz.", "danger");
+    if (isRoomCancelled(room) || isRoomExpired(room)) {
+      showToast("Kapatılmış veya süresi dolmuş odada işlem yapılamaz.", "danger");
       return;
     }
 
@@ -2633,7 +2848,7 @@
   function openCancelRoomModal(roomId) {
     if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
-    if (!room || !isHost(room, state.currentUser) || isRoomCancelled(room)) return;
+    if (!room || !isHost(room, state.currentUser) || isRoomCancelled(room) || isRoomExpired(room)) return;
     cancelTargetRoomId = roomId;
     const otherParticipantsCount = room.participants.filter(
       (p) => p.email.toLowerCase() !== state.currentUser.email.toLowerCase()
@@ -2971,6 +3186,7 @@
 
       const name = document.getElementById("mod-login-name").value.trim();
       const email = document.getElementById("mod-login-email").value.trim().toLowerCase();
+      const password = document.getElementById("mod-login-password").value;
 
       if (name.length < 2) {
         showModLoginError("Lütfen ad ve soyadınızı eksiksiz girin.");
@@ -3002,6 +3218,16 @@
       modSendOtpBtn.innerHTML = `<span>Gönderiliyor...</span>`;
 
       try {
+        if (password && password.length >= 6) {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (data?.session) {
+            state.pendingVerification = { name, email, loginRole: "moderator" };
+            await applySupabaseSession(data.session, true);
+            return;
+          }
+        }
+
         await sendVerificationEmail(name, email);
         state.currentUser = null;
         state.pendingVerification = { name, email, loginRole: "moderator" };
@@ -3369,17 +3595,15 @@
     document.getElementById("clear-filters-btn").addEventListener("click", clearAllFilters);
     document.getElementById("empty-reset-btn").addEventListener("click", clearAllFilters);
 
-    // Oda Kartı ve Detay Modal Eylemleri
-    document.getElementById("rooms-grid").addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-action]");
-      if (!btn) return;
-      handleRoomAction(btn.dataset.action, btn.dataset.roomId);
-    });
-
-    document.getElementById("room-detail-modal").addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-action]");
-      if (!btn) return;
-      handleRoomAction(btn.dataset.action, btn.dataset.roomId);
+    // Oda Kartı, Süresi Dolmuş Oda, Profilim ve Detay Modal Eylemleri
+    ["rooms-grid", "expired-rooms-grid", "view-profile", "room-detail-modal"].forEach((containerId) => {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-action]");
+        if (!btn) return;
+        handleRoomAction(btn.dataset.action, btn.dataset.roomId);
+      });
     });
 
     // Bildirim Zili & Paneli
@@ -3563,7 +3787,7 @@
           category: "Müzik",
           department: "",
           course: "",
-          subCategory: document.getElementById("muzik-subcategory").value,
+          subCategory: document.getElementById("muzik-subcategory").value.trim(),
           level: document.getElementById("muzik-level").value,
           mode: document.getElementById("muzik-mode").value,
           classLevel: "",
@@ -3573,17 +3797,25 @@
         category: "Spor",
         department: "",
         course: "",
-        subCategory: document.getElementById("spor-subcategory").value,
+        subCategory: document.getElementById("spor-subcategory").value.trim(),
         level: document.getElementById("spor-level").value,
         classLevel: "",
         mode: "",
       };
     };
 
-    const syncQuickCourseChips = () => {
-      const val = document.getElementById("ders-course").value.trim();
+    const syncQuickChips = () => {
+      const courseVal = document.getElementById("ders-course").value.trim();
       document.querySelectorAll("#ders-course-chips .quick-chip").forEach((chip) => {
-        chip.classList.toggle("active", chip.dataset.courseChip === val);
+        chip.classList.toggle("active", chip.dataset.courseChip === courseVal);
+      });
+      const sportVal = document.getElementById("spor-subcategory").value.trim();
+      document.querySelectorAll("#spor-branch-chips .quick-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.sportChip === sportVal);
+      });
+      const instVal = document.getElementById("muzik-subcategory").value.trim();
+      document.querySelectorAll("#muzik-instrument-chips .quick-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.instrumentChip === instVal);
       });
     };
 
@@ -3591,7 +3823,7 @@
       const preview = document.getElementById("auto-room-title-preview");
       if (!preview) return;
       preview.textContent = generateRoomTitle(readCreateTaxonomy());
-      syncQuickCourseChips();
+      syncQuickChips();
     };
 
     const setCreateCategory = (category) => {
@@ -3624,12 +3856,24 @@
       updateAutoTitlePreview();
     });
 
+    document.getElementById("spor-branch-chips").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-sport-chip]");
+      if (!chip) return;
+      document.getElementById("spor-subcategory").value = chip.dataset.sportChip;
+      updateAutoTitlePreview();
+    });
+
+    document.getElementById("muzik-instrument-chips").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-instrument-chip]");
+      if (!chip) return;
+      document.getElementById("muzik-subcategory").value = chip.dataset.instrumentChip;
+      updateAutoTitlePreview();
+    });
+
     [
-      "spor-subcategory",
       "spor-level",
       "ders-class",
       "ders-mode",
-      "muzik-subcategory",
       "muzik-level",
       "muzik-mode",
     ].forEach((id) => {
@@ -3637,7 +3881,7 @@
       if (el) el.addEventListener("change", updateAutoTitlePreview);
     });
 
-    ["ders-department", "ders-course"].forEach((id) => {
+    ["spor-subcategory", "muzik-subcategory", "ders-department", "ders-course"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener("input", updateAutoTitlePreview);
@@ -3649,6 +3893,10 @@
     const openCreateModal = () => {
       if (!guardNotBanned()) return;
       document.getElementById("create-room-error").classList.add("hidden");
+      const dtInput = document.getElementById("room-datetime");
+      if (!dtInput.value) {
+        dtInput.value = getDefaultUpcomingDatetimeLocal();
+      }
       if (selectedCategory !== "Tümü" && TAXONOMY[selectedCategory]) {
         setCreateCategory(selectedCategory);
       } else {
@@ -3676,7 +3924,7 @@
 
       const tax = readCreateTaxonomy();
       const catConfig = TAXONOMY[tax.category];
-      const dateTime = document.getElementById("room-datetime").value.trim();
+      const rawDateTime = document.getElementById("room-datetime").value.trim();
       const location = document.getElementById("room-location").value.trim();
       const capacity = Number(document.getElementById("room-capacity").value);
       const note = document.getElementById("room-note").value.trim().slice(0, 160);
@@ -3688,9 +3936,10 @@
       }
 
       if (tax.category === "Spor") {
-        if (!catConfig.subCategories.includes(tax.subCategory) || !catConfig.levels.includes(tax.level)) {
-          errText.textContent = "Lütfen geçerli bir spor alt kategorisi ve seviye seçin.";
+        if (tax.subCategory.length < 2 || !catConfig.levels.includes(tax.level)) {
+          errText.textContent = "Lütfen bir spor branşı seçin veya yazın ve seviye belirleyin.";
           errBox.classList.remove("hidden");
+          document.getElementById("spor-subcategory").focus();
           return;
         }
       }
@@ -3717,19 +3966,28 @@
 
       if (tax.category === "Müzik") {
         if (
-          !catConfig.subCategories.includes(tax.subCategory) ||
+          tax.subCategory.length < 2 ||
           !catConfig.levels.includes(tax.level) ||
           !catConfig.modes.includes(tax.mode)
         ) {
-          errText.textContent = "Lütfen geçerli bir enstrüman, seviye ve mod seçin.";
+          errText.textContent = "Lütfen bir enstrüman/branş seçin veya yazın ve seviye/mod belirleyin.";
           errBox.classList.remove("hidden");
+          document.getElementById("muzik-subcategory").focus();
           return;
         }
       }
 
-      if (!dateTime || !location) {
-        errText.textContent = "Lütfen gün/saat ve konum/kampüs alanı bilgilerini doldurun.";
+      if (!rawDateTime || !location) {
+        errText.textContent = "Lütfen etkinlik tarih/saat ve buluşma noktası bilgilerini doldurun.";
         errBox.classList.remove("hidden");
+        return;
+      }
+
+      const eventTs = new Date(rawDateTime).getTime();
+      if (!Number.isFinite(eventTs) || eventTs <= Date.now()) {
+        errText.textContent = "Etkinlik tarih ve saati şu andan ileri bir zaman olmalıdır.";
+        errBox.classList.remove("hidden");
+        document.getElementById("room-datetime").focus();
         return;
       }
 
@@ -3742,6 +4000,7 @@
       errBox.classList.add("hidden");
 
       const title = generateRoomTitle(tax);
+      const formattedDateTime = formatTurkishEventDateTime(rawDateTime);
       const newRoom = {
         id: `oda-${getCategorySlug(tax.category)}-${Date.now()}`,
         category: tax.category,
@@ -3750,7 +4009,8 @@
         course: tax.course,
         sport: tax.category === "Spor" ? tax.subCategory : "",
         title,
-        dateTime,
+        dateTime: formattedDateTime,
+        eventAt: rawDateTime,
         location,
         level: tax.level,
         classLevel: tax.classLevel,
