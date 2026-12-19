@@ -5,8 +5,8 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "kampusle_state_v2";
-  const LEGACY_STORAGE_KEY = "kampusspor_state_v1";
+  const STORAGE_KEY = "kampusle_state_v3";
+  const LEGACY_STORAGE_KEYS = ["kampusle_state_v2", "kampusspor_state_v1"];
   const SUPABASE_CONFIG_KEY = "kampusle_supabase_config_v1";
   const LEGACY_SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
 
@@ -64,15 +64,21 @@
       pendingVerification: null,
       activeView: "rooms",
       nextComplaintNum: 104,
+      notifications: [],
       rooms: [
         {
           id: "oda-ders-1",
           category: "Ders",
-          subCategory: "Fizik",
-          title: "1. Sınıf • Fizik Vize Çalışması",
+          subCategory: "FİZ 101",
+          department: "Endüstri Mühendisliği",
+          course: "FİZ 101 - Fizik",
+          title: "Endüstri Mühendisliği • FİZ 101 • Çalışma Odası",
           classLevel: "1. Sınıf",
           mode: "Çalışma Arkadaşı",
           level: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
           dateTime: "Salı, 16:00 - 18:00",
           location: "Merkez Kütüphane Grup Çalışma Odası 2",
           capacity: 5,
@@ -136,11 +142,16 @@
         {
           id: "oda-ders-2",
           category: "Ders",
-          subCategory: "Programlama",
-          title: "2. Sınıf • Programlama Üst Dönem Desteği",
+          subCategory: "BİL 201",
+          department: "Bilgisayar Mühendisliği",
+          course: "BİL 201 - Programlama",
+          title: "Bilgisayar Mühendisliği • BİL 201 • Üst Dönem Destek",
           classLevel: "2. Sınıf",
           mode: "Üst Dönem Destek",
           level: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
           dateTime: "Perşembe, 13:30 - 15:00",
           location: "Mühendislik Fakültesi Etüt Alanı",
           capacity: 6,
@@ -327,6 +338,9 @@
           description:
             "Odaya ilk gün katılıp yer ayırttı ancak maç saatinden önce bilgi vermeden gelmedi. Yedek sıradaki bir arkadaşımız boş yere bekledi.",
           status: "İnceleniyor",
+          resolutionNote: "",
+          reviewedBy: "",
+          reviewedAt: "",
           reporterName: "Burak Yavuz",
           reporterEmail: "burak.yavuz@ogr.cbu.edu.tr",
           date: "17 Aralık 2026, 22:10",
@@ -334,11 +348,15 @@
         {
           id: "BLD-102",
           category: "Ders",
-          target: "1. Sınıf • Fizik Vize Çalışması",
+          target: "Endüstri Mühendisliği • FİZ 101 • Çalışma Odası",
           type: "Konu dışı kullanım / amacından sapma",
           description:
             "Çalışma odasına kayıt olan bir katılımcı ders yerine alakasız konular açarak diğer öğrencilerin odaklanmasını engelledi.",
-          status: "Kayda Alındı",
+          status: "Doğrulandı",
+          resolutionNote:
+            "Oda kurucusu ve diğer katılımcılarla görüşülerek durum doğrulandı. İlgili öğrenciye topluluk ilkeleri hatırlatıldı ve uyarı kaydı oluşturuldu.",
+          reviewedBy: "kampüsle Moderasyon",
+          reviewedAt: "17 Aralık 2026, 09:40",
           reporterName: "Ayşe Yılmaz",
           reporterEmail: "ayse.yilmaz@ogr.cbu.edu.tr",
           date: "16 Aralık 2026, 17:20",
@@ -350,7 +368,11 @@
           type: "Taşkınlık veya rahatsız edici davranış",
           description:
             "Ortak prova saatinde yan odadaki çalışmayı rahatsız edecek seviyede gürültü yapıldı ve uyarılar dikkate alınmadı.",
-          status: "Kayda Alındı",
+          status: "Hatalı Bildirim",
+          resolutionNote:
+            "Kültür Merkezi sorumlusu ile yapılan kontrolde prova saatinin ve ses seviyesinin izin verilen sınırlar içinde olduğu belirlendi.",
+          reviewedBy: "kampüsle Moderasyon",
+          reviewedAt: "16 Aralık 2026, 11:15",
           reporterName: "Deniz Aksoy",
           reporterEmail: "deniz.aksoy@ogr.cbu.edu.tr",
           date: "15 Aralık 2026, 18:45",
@@ -366,20 +388,48 @@
   let statusFilter = "all"; // all | open | joined
   let searchQuery = "";
   let openDetailRoomId = null;
+  let complaintsMode = "user"; // user | moderator
+  let complaintStatusFilter = "all";
+  let moderatorStatusFilter = "all";
+  let cancelTargetRoomId = null;
 
   /* ---------- Yardımcı Fonksiyonlar ---------- */
+  function isRoomCancelled(room) {
+    return Boolean(room && room.status === "İptal");
+  }
+
+  function extractCourseTitleToken(course) {
+    const cleaned = String(course || "").trim();
+    if (!cleaned) return "";
+    const parts = cleaned.split(/\s+[-–]\s+/);
+    if (parts.length >= 2 && parts[0].trim().length <= 18) {
+      return parts[0].trim();
+    }
+    return cleaned;
+  }
+
   function normalizeRoom(room) {
     if (!room || typeof room !== "object") return null;
     const category = TAXONOMY[room.category] ? room.category : "Spor";
-    const subCategory = room.subCategory || room.sport || TAXONOMY[category].subCategories[0];
+    const course = room.course || (category === "Ders" ? room.subCategory || "" : "");
+    const department = room.department || "";
+    const subCategory =
+      category === "Ders"
+        ? extractCourseTitleToken(course || room.subCategory || TAXONOMY.Ders.subCategories[0])
+        : room.subCategory || room.sport || TAXONOMY[category].subCategories[0];
     return {
       ...room,
       category,
       subCategory,
+      department,
+      course,
       sport: category === "Spor" ? subCategory : "",
       level: room.level || "",
       classLevel: room.classLevel || "",
       mode: room.mode || "",
+      status: room.status === "İptal" ? "İptal" : "Aktif",
+      cancelledAt: room.cancelledAt || "",
+      cancelReason: room.cancelReason || "",
       participants: Array.isArray(room.participants) ? room.participants : [],
       waitlist: Array.isArray(room.waitlist) ? room.waitlist : [],
     };
@@ -388,8 +438,17 @@
   function normalizeComplaint(item) {
     if (!item || typeof item !== "object") return null;
     const validCats = ["Genel", "Spor", "Ders", "Müzik"];
+    const validStatuses = ["İnceleniyor", "Doğrulandı", "Hatalı Bildirim", "Kayda Alındı"];
     const category = validCats.includes(item.category) ? item.category : "Genel";
-    return { ...item, category };
+    const status = validStatuses.includes(item.status) ? item.status : "İnceleniyor";
+    return {
+      ...item,
+      category,
+      status,
+      resolutionNote: item.resolutionNote || "",
+      reviewedBy: item.reviewedBy || "",
+      reviewedAt: item.reviewedAt || "",
+    };
   }
 
   function loadState() {
@@ -402,15 +461,17 @@
             ...parsed,
             rooms: parsed.rooms.map(normalizeRoom).filter(Boolean),
             complaints: parsed.complaints.map(normalizeComplaint).filter(Boolean),
+            notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
             currentUser: null,
             pendingVerification: parsed.pendingVerification || null,
           };
         }
       }
 
-      // Eski KampüsSpor v1 verisi varsa güvenli biçimde göç et ve Ders/Müzik demo odalarını ekle
-      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacyRaw) {
+      // Eski v2 / KampüsSpor v1 verisi varsa güvenli biçimde göç et
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        const legacyRaw = localStorage.getItem(legacyKey);
+        if (!legacyRaw) continue;
         const legacy = JSON.parse(legacyRaw);
         const seed = createSeedState();
         if (legacy && Array.isArray(legacy.rooms)) {
@@ -423,9 +484,11 @@
           return {
             ...seed,
             rooms: [...extraSeedRooms, ...migratedRooms],
-            complaints: Array.isArray(legacy.complaints) && legacy.complaints.length > 0
-              ? legacy.complaints.map(normalizeComplaint).filter(Boolean)
-              : seed.complaints,
+            complaints:
+              Array.isArray(legacy.complaints) && legacy.complaints.length > 0
+                ? legacy.complaints.map(normalizeComplaint).filter(Boolean)
+                : seed.complaints,
+            notifications: Array.isArray(legacy.notifications) ? legacy.notifications : [],
             nextComplaintNum: legacy.nextComplaintNum || seed.nextComplaintNum,
             currentUser: null,
             pendingVerification: legacy.pendingVerification || null,
@@ -521,15 +584,17 @@
     return "level-match";
   }
 
-  function generateRoomTitle({ category, subCategory, level, classLevel, mode }) {
+  function generateRoomTitle({ category, subCategory, level, classLevel, mode, department, course }) {
     if (category === "Spor") {
       if (level === "Maç") return `${subCategory} Maç Odası`;
       if (level === "Orta Seviye") return `Orta Seviye • ${subCategory} Çalışması`;
       return `Başlangıç • ${subCategory} Buluşması`;
     }
     if (category === "Ders") {
-      if (mode === "Üst Dönem Destek") return `${classLevel} • ${subCategory} Üst Dönem Desteği`;
-      return `${classLevel} • ${subCategory} Çalışma Odası`;
+      const deptLabel = String(department || "").trim() || "Bölüm / Program";
+      const courseToken = extractCourseTitleToken(course || subCategory) || "Ders";
+      const modeSuffix = mode === "Üst Dönem Destek" ? "Üst Dönem Destek" : "Çalışma Odası";
+      return `${deptLabel} • ${courseToken} • ${modeSuffix}`;
     }
     if (category === "Müzik") {
       if (mode === "Mentorluk / Destek") return `${level} • ${subCategory} Mentorluk Odası`;
@@ -543,6 +608,9 @@
     if (room.category === "Spor" && room.level) {
       pills.push(`<span class="level-tag ${getLevelClass(room.level)}">${escapeHtml(room.level)}</span>`);
     } else if (room.category === "Ders") {
+      if (room.department) {
+        pills.push(`<span class="meta-tag meta-department">${escapeHtml(room.department)}</span>`);
+      }
       if (room.classLevel) {
         pills.push(`<span class="meta-tag meta-class">${escapeHtml(room.classLevel)}</span>`);
       }
@@ -560,6 +628,35 @@
       }
     }
     return pills.join("");
+  }
+
+  function getComplaintStatusClass(status) {
+    if (status === "Doğrulandı") return "status-verified";
+    if (status === "Hatalı Bildirim") return "status-invalid";
+    if (status === "Kayda Alındı") return "status-recorded";
+    return "status-reviewing";
+  }
+
+  function pushNotification({ recipientEmail, type, title, message, roomId = "", complaintId = "" }) {
+    if (!recipientEmail) return;
+    if (!Array.isArray(state.notifications)) state.notifications = [];
+    state.notifications.unshift({
+      id: `ntf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      recipientEmail: String(recipientEmail).trim().toLowerCase(),
+      type,
+      title,
+      message,
+      roomId,
+      complaintId,
+      createdAt: formatTurkishNow(),
+      read: false,
+    });
+  }
+
+  function getUserNotifications() {
+    if (!state.currentUser || !Array.isArray(state.notifications)) return [];
+    const email = state.currentUser.email.toLowerCase();
+    return state.notifications.filter((n) => n.recipientEmail === email);
   }
 
   function formatTurkishNow() {
@@ -1032,7 +1129,9 @@
   /* ---------- Ekran ve Görünüm Geçişleri ---------- */
   function renderAuthStats() {
     const totalRooms = state.rooms.length;
-    const openRooms = state.rooms.filter((r) => r.participants.length < r.capacity).length;
+    const openRooms = state.rooms.filter(
+      (r) => !isRoomCancelled(r) && r.participants.length < r.capacity
+    ).length;
     const totalPlayers = state.rooms.reduce((sum, r) => sum + r.participants.length, 0);
 
     document.getElementById("auth-stat-rooms").textContent = String(totalRooms);
@@ -1075,10 +1174,14 @@
     document.getElementById("complaints-nav-count").textContent = String(state.complaints.length);
 
     renderDashboardStats();
+    renderNotifications();
+    renderCancellationBanner();
     renderCategoryFilters();
     renderSubCategoryFilters();
     renderRooms();
+    renderComplaintsModeUI();
     renderComplaints();
+    renderModeratorPanel();
     renderComplaintSuggestions();
 
     if (openDetailRoomId) {
@@ -1091,9 +1194,61 @@
     }
   }
 
+  function renderNotifications() {
+    const list = document.getElementById("notifications-list");
+    const badge = document.getElementById("notifications-badge");
+    const items = getUserNotifications();
+    const unreadCount = items.filter((n) => !n.read).length;
+
+    badge.textContent = String(unreadCount > 99 ? "99+" : unreadCount);
+    badge.classList.toggle("hidden", unreadCount === 0);
+
+    if (items.length === 0) {
+      list.innerHTML = `<div class="notif-empty">Henüz bir bildiriminiz yok.</div>`;
+      return;
+    }
+
+    list.innerHTML = items
+      .map((item) => {
+        const cls = item.type === "complaint_resolved" ? "notif-feedback" : "notif-cancel";
+        return `
+          <div class="notif-item ${item.read ? "" : "unread"} ${cls}">
+            <div class="notif-item-top">
+              <span class="notif-item-title">${escapeHtml(item.title)}</span>
+              <span class="notif-item-time">${escapeHtml(item.createdAt)}</span>
+            </div>
+            <div class="notif-item-msg">${escapeHtml(item.message)}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderCancellationBanner() {
+    const banner = document.getElementById("cancellation-alert-banner");
+    const body = document.getElementById("cancellation-alert-body");
+    const unreadCancels = getUserNotifications().filter(
+      (n) => !n.read && n.type === "room_cancelled"
+    );
+
+    if (unreadCancels.length === 0) {
+      banner.classList.add("hidden");
+      return;
+    }
+
+    if (unreadCancels.length === 1) {
+      body.innerHTML = `<strong>${escapeHtml(unreadCancels[0].title)}:</strong> ${escapeHtml(unreadCancels[0].message)}`;
+    } else {
+      body.innerHTML = `<strong>${unreadCancels.length} yeni oda iptal bildiriminiz var.</strong> Detayları görmek için sağ üstteki bildirim zilini açabilirsiniz.`;
+    }
+    banner.classList.remove("hidden");
+  }
+
   function renderDashboardStats() {
     const total = state.rooms.length;
-    const open = state.rooms.filter((r) => r.participants.length < r.capacity).length;
+    const open = state.rooms.filter(
+      (r) => !isRoomCancelled(r) && r.participants.length < r.capacity
+    ).length;
     const joined = state.rooms.filter((r) => isUserInList(r.participants, state.currentUser)).length;
     const totalPlayers = state.rooms.reduce((acc, r) => acc + r.participants.length, 0);
 
@@ -1140,7 +1295,13 @@
     const catSlug = getCategorySlug(selectedCategory);
     const catRooms = state.rooms.filter((r) => r.category === selectedCategory);
 
-    const pills = ["Tümü", ...catConfig.subCategories].map((sub) => {
+    // Ders kategorisinde özel yazılan ders kodlarını da alt filtrelerde göster
+    const dynamicSubs =
+      selectedCategory === "Ders"
+        ? Array.from(new Set(catRooms.map((r) => r.subCategory).filter(Boolean)))
+        : catConfig.subCategories;
+
+    const pills = ["Tümü", ...dynamicSubs].map((sub) => {
       const count =
         sub === "Tümü"
           ? catRooms.length
@@ -1158,7 +1319,8 @@
       `;
     });
 
-    container.innerHTML = `<span class="subfilter-label">${escapeHtml(catConfig.subLabel)}:</span>${pills.join("")}`;
+    const labelText = selectedCategory === "Ders" ? "Ders / Kod" : catConfig.subLabel;
+    container.innerHTML = `<span class="subfilter-label">${escapeHtml(labelText)}:</span>${pills.join("")}`;
     container.classList.remove("hidden");
   }
 
@@ -1168,9 +1330,10 @@
       if (selectedCategory !== "Tümü" && room.category !== selectedCategory) return false;
       if (selectedSubCategory !== "Tümü" && room.subCategory !== selectedSubCategory) return false;
 
+      const isCancelled = isRoomCancelled(room);
       const isFull = room.participants.length >= room.capacity;
       const joined = isUserInList(room.participants, state.currentUser);
-      if (statusFilter === "open" && isFull) return false;
+      if (statusFilter === "open" && (isFull || isCancelled)) return false;
       if (statusFilter === "joined" && !joined) return false;
 
       if (q) {
@@ -1178,11 +1341,14 @@
           room.title,
           room.category,
           room.subCategory,
+          room.department,
+          room.course,
           room.location,
           room.dateTime,
           room.level,
           room.classLevel,
           room.mode,
+          room.status,
           room.host.name,
           room.host.email,
         ]
@@ -1241,6 +1407,7 @@
 
     grid.innerHTML = filtered
       .map((room) => {
+        const isCancelled = isRoomCancelled(room);
         const count = room.participants.length;
         const isFull = count >= room.capacity;
         const remaining = Math.max(0, room.capacity - count);
@@ -1253,7 +1420,18 @@
         const hostUser = isHost(room, state.currentUser);
 
         let actionHtml = "";
-        if (joined) {
+        if (isCancelled) {
+          actionHtml = `
+            <div class="room-actions">
+              <button type="button" class="btn btn-full-disabled btn-sm" disabled>
+                Oda İptal Edildi
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
+                Detaylar
+              </button>
+            </div>
+          `;
+        } else if (joined) {
           actionHtml = `
             <div class="room-actions">
               <button type="button" class="btn btn-soft-danger btn-sm" data-action="leave" data-room-id="${escapeHtml(room.id)}">
@@ -1302,7 +1480,7 @@
             : `<span class="subcategory-badge">${escapeHtml(room.subCategory)}</span>`;
 
         return `
-          <article class="room-card cat-card-${escapeHtml(catSlug)} ${isFull ? "is-full" : ""} ${joined ? "is-joined" : ""}">
+          <article class="room-card cat-card-${escapeHtml(catSlug)} ${isCancelled ? "is-cancelled" : isFull ? "is-full" : ""} ${joined && !isCancelled ? "is-joined" : ""}">
             <div class="room-card-top">
               <div class="room-badge-group">
                 <span class="category-badge category-${escapeHtml(catSlug)}">
@@ -1313,14 +1491,21 @@
               </div>
 
               <div class="status-badges">
-                ${isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
+                ${isCancelled ? `<span class="badge-cancelled">İPTAL</span>` : ""}
+                ${!isCancelled && isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
                 ${joined ? `<span class="badge-joined">Katıldın</span>` : ""}
-                ${isWaitlisted ? `<span class="badge-waitlist">Yedek #${waitIndex + 1}</span>` : ""}
+                ${!isCancelled && isWaitlisted ? `<span class="badge-waitlist">Yedek #${waitIndex + 1}</span>` : ""}
                 ${hostUser ? `<span class="badge-host">Kurucu</span>` : ""}
               </div>
             </div>
 
             <h3 class="room-title">${escapeHtml(room.title)}</h3>
+
+            ${
+              isCancelled
+                ? `<div class="cancel-meta-note">İptal edildi${room.cancelReason ? `: ${escapeHtml(room.cancelReason)}` : ""}</div>`
+                : ""
+            }
 
             <div class="room-meta-list">
               <div class="room-meta-item">
@@ -1356,7 +1541,7 @@
               <div class="capacity-header">
                 <span class="capacity-text">${count} / ${room.capacity} Katılımcı</span>
                 <span class="capacity-remaining">
-                  ${isFull ? "Kontenjan doldu" : `${remaining} kişilik yer var`}
+                  ${isCancelled ? "İşleme kapatıldı" : isFull ? "Kontenjan doldu" : `${remaining} kişilik yer var`}
                 </span>
               </div>
               <div class="progress-track" aria-hidden="true">
@@ -1381,6 +1566,7 @@
   }
 
   function renderRoomDetailModal(room) {
+    const isCancelled = isRoomCancelled(room);
     const count = room.participants.length;
     const isFull = count >= room.capacity;
     const joined = isUserInList(room.participants, state.currentUser);
@@ -1404,7 +1590,7 @@
         </span>
         ${detailSubBadge}
         ${renderRoomMetaTags(room)}
-        ${isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
+        ${isCancelled ? `<span class="badge-cancelled">İPTAL</span>` : isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
       </div>
       <h2 id="detail-modal-title">${escapeHtml(room.title)}</h2>
     `;
@@ -1467,6 +1653,18 @@
         : "";
 
     document.getElementById("detail-modal-body").innerHTML = `
+      ${
+        isCancelled
+          ? `
+            <div class="detail-cancelled-banner">
+              <strong>Bu oda kurucu tarafından iptal edildi (Durum: İptal).</strong>
+              ${room.cancelReason ? `<span><strong>İptal Nedeni:</strong> ${escapeHtml(room.cancelReason)}</span>` : ""}
+              ${room.cancelledAt ? `<span class="resolution-meta">İptal Tarihi: ${escapeHtml(room.cancelledAt)}</span>` : ""}
+              <span>Yeni katılım, ayrılma ve yedek sıra işlemleri devre dışı bırakılmıştır.</span>
+            </div>
+          `
+          : ""
+      }
       <div class="detail-grid">
         <div class="detail-box">
           <span class="detail-box-label">Gün ve Saat</span>
@@ -1506,7 +1704,9 @@
     `;
 
     let primaryBtn = "";
-    if (joined) {
+    if (isCancelled) {
+      primaryBtn = `<button type="button" class="btn btn-full-disabled" disabled>Oda İptal Edildi</button>`;
+    } else if (joined) {
       primaryBtn = `<button type="button" class="btn btn-soft-danger" data-action="leave" data-room-id="${escapeHtml(room.id)}">Odadan Ayrıl</button>`;
     } else if (isFull) {
       primaryBtn = isWaitlisted
@@ -1521,8 +1721,8 @@
         Bu Odayı Bildir
       </button>
       ${
-        hostUser
-          ? `<button type="button" class="btn btn-outline btn-sm" data-action="delete-room" data-room-id="${escapeHtml(room.id)}">Odayı Sil</button>`
+        hostUser && !isCancelled
+          ? `<button type="button" class="btn btn-soft-danger btn-sm" data-action="cancel-room" data-room-id="${escapeHtml(room.id)}">Odayı İptal Et</button>`
           : ""
       }
       <button type="button" class="btn btn-outline" data-close-modal="room-detail-modal">Kapat</button>
@@ -1542,21 +1742,81 @@
       .join("");
   }
 
+  function renderComplaintsModeUI() {
+    const userPanel = document.getElementById("complaints-user-panel");
+    const modPanel = document.getElementById("complaints-moderator-panel");
+    const pendingCount = state.complaints.filter((c) => c.status === "İnceleniyor").length;
+
+    document.getElementById("moderator-pending-count").textContent = String(pendingCount);
+    const showingMod = complaintsMode === "moderator";
+    userPanel.classList.toggle("hidden", showingMod);
+    modPanel.classList.toggle("hidden", !showingMod);
+
+    document.querySelectorAll("#complaints-mode-switch .mode-tab").forEach((tab) => {
+      const isActive = tab.dataset.complaintsMode === complaintsMode;
+      tab.classList.toggle("active", isActive);
+      tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+
+    document.querySelectorAll("#complaint-status-filters [data-complaint-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.complaintFilter === complaintStatusFilter);
+    });
+
+    document.querySelectorAll("#moderator-status-filters [data-mod-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.modFilter === moderatorStatusFilter);
+    });
+  }
+
   function renderComplaints() {
     const list = document.getElementById("complaints-list");
     const badge = document.getElementById("complaints-total-badge");
-    badge.textContent = `${state.complaints.length} Kayıt`;
+    const filtered = state.complaints.filter((item) => {
+      if (complaintStatusFilter === "all") return true;
+      return item.status === complaintStatusFilter;
+    });
 
-    if (state.complaints.length === 0) {
-      list.innerHTML = `<p class="field-hint">Henüz gönderilmiş bir bildirim bulunmuyor.</p>`;
+    badge.textContent =
+      complaintStatusFilter === "all"
+        ? `${state.complaints.length} Kayıt`
+        : `${filtered.length} / ${state.complaints.length} Kayıt`;
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<p class="field-hint">Bu filtreye uygun bir bildirim bulunmuyor.</p>`;
       return;
     }
 
-    list.innerHTML = state.complaints
+    list.innerHTML = filtered
       .map((item) => {
-        const isReviewing = item.status === "İnceleniyor";
+        const statusCls = getComplaintStatusClass(item.status);
         const cat = item.category || "Genel";
         const catSlug = getCategorySlug(cat);
+        const hasFeedback =
+          item.status === "Doğrulandı" ||
+          item.status === "Hatalı Bildirim" ||
+          Boolean(item.resolutionNote);
+        const resBoxCls =
+          item.status === "Doğrulandı"
+            ? "resolution-verified"
+            : item.status === "Hatalı Bildirim"
+              ? "resolution-invalid"
+              : "";
+        const feedbackHtml = hasFeedback
+          ? `
+            <div class="complaint-resolution-box ${resBoxCls}">
+              <div class="resolution-head">
+                <span>Moderatör Kararı & Geri Bildirim</span>
+                <span>${escapeHtml(item.status)}</span>
+              </div>
+              <p class="resolution-note-text">${escapeHtml(item.resolutionNote || "İnceleme tamamlandı.")}</p>
+              ${
+                item.reviewedBy || item.reviewedAt
+                  ? `<div class="resolution-meta">${escapeHtml(item.reviewedBy || "kampüsle Moderasyon")}${item.reviewedAt ? ` • ${escapeHtml(item.reviewedAt)}` : ""}</div>`
+                  : ""
+              }
+            </div>
+          `
+          : `<div class="complaint-pending-note">Moderasyon ekibi tarafından inceleniyor; karar ve çözüm notu burada görüntülenecek.</div>`;
+
         return `
           <article class="complaint-item">
             <div class="complaint-item-top">
@@ -1564,7 +1824,7 @@
                 <div class="complaint-id">${escapeHtml(item.id)}</div>
                 <div class="complaint-target">${escapeHtml(item.target)}</div>
               </div>
-              <span class="complaint-status ${isReviewing ? "status-reviewing" : "status-recorded"}">
+              <span class="complaint-status ${statusCls}">
                 ${escapeHtml(item.status)}
               </span>
             </div>
@@ -1574,6 +1834,8 @@
               <span class="complaint-type-pill">${escapeHtml(item.type)}</span>
             </div>
             <p class="complaint-desc">${escapeHtml(item.description)}</p>
+
+            ${feedbackHtml}
 
             <div class="complaint-meta">
               <span>Bildiren: <strong>${escapeHtml(item.reporterName)}</strong></span>
@@ -1585,10 +1847,93 @@
       .join("");
   }
 
-  /* ---------- Eylemler (Odaya Katılma / Ayrılma / Yedek / Silme) ---------- */
+  function renderModeratorPanel() {
+    const total = state.complaints.length;
+    const pending = state.complaints.filter((c) => c.status === "İnceleniyor").length;
+    const verified = state.complaints.filter((c) => c.status === "Doğrulandı").length;
+    const invalid = state.complaints.filter((c) => c.status === "Hatalı Bildirim").length;
+
+    document.getElementById("mod-stat-total").textContent = String(total);
+    document.getElementById("mod-stat-pending").textContent = String(pending);
+    document.getElementById("mod-stat-verified").textContent = String(verified);
+    document.getElementById("mod-stat-invalid").textContent = String(invalid);
+
+    const list = document.getElementById("moderator-complaints-list");
+    const filtered = state.complaints.filter((item) => {
+      if (moderatorStatusFilter === "all") return true;
+      return item.status === moderatorStatusFilter;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<p class="field-hint">Bu filtreye uygun incelenecek bildirim bulunmuyor.</p>`;
+      return;
+    }
+
+    list.innerHTML = filtered
+      .map((item) => {
+        const statusCls = getComplaintStatusClass(item.status);
+        const cat = item.category || "Genel";
+        const catSlug = getCategorySlug(cat);
+        return `
+          <article class="mod-item">
+            <div class="mod-item-details">
+              <div class="complaint-item-top">
+                <div>
+                  <div class="complaint-id">${escapeHtml(item.id)} • Bildiren: ${escapeHtml(item.reporterName)} (${escapeHtml(item.date)})</div>
+                  <div class="complaint-target">${escapeHtml(item.target)}</div>
+                </div>
+                <span class="complaint-status ${statusCls}">${escapeHtml(item.status)}</span>
+              </div>
+              <div class="complaint-pill-row">
+                <span class="complaint-cat-pill complaint-cat-${escapeHtml(catSlug)}">${escapeHtml(cat)}</span>
+                <span class="complaint-type-pill">${escapeHtml(item.type)}</span>
+              </div>
+              <p class="complaint-desc">${escapeHtml(item.description)}</p>
+            </div>
+
+            <form class="mod-controls mod-form" data-complaint-id="${escapeHtml(item.id)}" novalidate>
+              <div class="mod-controls-row">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Karar / Durum</label>
+                  <select name="decision">
+                    <option value="İnceleniyor" ${item.status === "İnceleniyor" ? "selected" : ""}>İnceleniyor</option>
+                    <option value="Doğrulandı" ${item.status === "Doğrulandı" ? "selected" : ""}>Doğrulandı</option>
+                    <option value="Hatalı Bildirim" ${item.status === "Hatalı Bildirim" ? "selected" : ""}>Hatalı Bildirim</option>
+                  </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Çözüm / Geri Bildirim Notu (Bildirene Gösterilir)</label>
+                  <textarea
+                    name="resolutionNote"
+                    rows="2"
+                    maxlength="400"
+                    placeholder="Örn: İnceleme sonucu durum doğrulandı, gerekli uyarı kaydı oluşturuldu..."
+                  >${escapeHtml(item.resolutionNote || "")}</textarea>
+                </div>
+              </div>
+
+              <div class="mod-actions-row">
+                <span class="mod-error-inline" data-mod-error></span>
+                <button type="submit" class="btn btn-emerald btn-sm">
+                  Kararı Kaydet ve Bildirene İlet
+                </button>
+              </div>
+            </form>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* ---------- Eylemler (Odaya Katılma / Ayrılma / Yedek / İptal) ---------- */
   function joinRoom(roomId) {
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
+    if (isRoomCancelled(room)) {
+      showToast("İptal edilen bir odaya katılınamaz.", "danger");
+      return;
+    }
 
     if (isUserInList(room.participants, state.currentUser)) return;
     if (room.participants.length >= room.capacity) {
@@ -1614,6 +1959,10 @@
   function leaveRoom(roomId) {
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
+    if (isRoomCancelled(room)) {
+      showToast("İptal edilen odada işlem yapılamaz.", "danger");
+      return;
+    }
 
     const beforeCount = room.participants.length;
     const wasFull = beforeCount >= room.capacity;
@@ -1646,6 +1995,10 @@
   function joinWaitlist(roomId) {
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
+    if (isRoomCancelled(room)) {
+      showToast("İptal edilen odada yedek sıraya girilemez.", "danger");
+      return;
+    }
     if (isUserInList(room.participants, state.currentUser)) return;
     if (isUserInList(room.waitlist, state.currentUser)) return;
 
@@ -1662,6 +2015,10 @@
   function leaveWaitlist(roomId) {
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
+    if (isRoomCancelled(room)) {
+      showToast("İptal edilen odada işlem yapılamaz.", "danger");
+      return;
+    }
 
     room.waitlist = room.waitlist.filter(
       (p) => p.email.toLowerCase() !== state.currentUser.email.toLowerCase()
@@ -1672,19 +2029,113 @@
     showToast(`"${room.title}" yedek sırasından çıktınız.`, "orange");
   }
 
-  function deleteRoom(roomId) {
+  function openCancelRoomModal(roomId) {
     const room = getRoomById(roomId);
-    if (!room || !isHost(room, state.currentUser)) return;
-    const confirmed = window.confirm(`"${room.title}" odasını kalıcı olarak silmek istiyor musunuz?`);
-    if (!confirmed) return;
+    if (!room || !isHost(room, state.currentUser) || isRoomCancelled(room)) return;
+    cancelTargetRoomId = roomId;
+    const otherParticipantsCount = room.participants.filter(
+      (p) => p.email.toLowerCase() !== state.currentUser.email.toLowerCase()
+    ).length;
+    const summaryEl = document.getElementById("cancel-room-summary");
+    summaryEl.innerHTML = `<strong>"${escapeHtml(room.title)}"</strong> odasını iptal etmek üzeresiniz. Oda durumu <strong>İptal</strong> olarak güncellenecek ve kayıtlı <strong>${otherParticipantsCount} katılımcıya</strong>${room.waitlist.length > 0 ? ` (ve ${room.waitlist.length} yedek öğrenciye)` : ""} uygulama içi bildirim gönderilecektir.`;
+    document.getElementById("cancel-reason-input").value = "";
+    openModal("cancel-room-modal");
+  }
 
-    state.rooms = state.rooms.filter((r) => r.id !== roomId);
-    if (openDetailRoomId === roomId) {
-      closeModal("room-detail-modal");
+  function executeCancelRoom(roomId, reason) {
+    const room = getRoomById(roomId);
+    if (!room || !state.currentUser || !isHost(room, state.currentUser) || isRoomCancelled(room)) {
+      return;
     }
+
+    const cleanedReason = String(reason || "").trim().slice(0, 200);
+    room.status = "İptal";
+    room.cancelledAt = formatTurkishNow();
+    room.cancelReason = cleanedReason;
+
+    const reasonSuffix = cleanedReason ? ` Neden: ${cleanedReason}` : "";
+    const hostEmail = state.currentUser.email.toLowerCase();
+    const notifiedEmails = new Set();
+
+    // Kayıtlı tüm katılımcılara bildirim gönder
+    room.participants.forEach((person) => {
+      const email = person.email.toLowerCase();
+      if (notifiedEmails.has(email)) return;
+      notifiedEmails.add(email);
+      if (email === hostEmail) {
+        return;
+      }
+      pushNotification({
+        recipientEmail: email,
+        type: "room_cancelled",
+        title: "Oda İptal Edildi",
+        message: `"${room.title}" odası kurucu (${room.host.name}) tarafından iptal edildi.${reasonSuffix}`,
+        roomId: room.id,
+      });
+    });
+
+    // Yedek sıradaki öğrencileri de bilgilendir
+    room.waitlist.forEach((person) => {
+      const email = person.email.toLowerCase();
+      if (notifiedEmails.has(email)) return;
+      notifiedEmails.add(email);
+      pushNotification({
+        recipientEmail: email,
+        type: "room_cancelled",
+        title: "Yedek Sıradaki Oda İptal Edildi",
+        message: `Yedek sırada olduğunuz "${room.title}" odası kurucu (${room.host.name}) tarafından iptal edildi.${reasonSuffix}`,
+        roomId: room.id,
+      });
+    });
+
+    // Kurucunun kendi bildirim zilinde de iptal özet kaydı göster
+    const participantNotifCount = Math.max(0, notifiedEmails.size - 1);
+    pushNotification({
+      recipientEmail: hostEmail,
+      type: "room_cancelled",
+      title: "Oda İptal Bildirimi Gönderildi",
+      message: `"${room.title}" odası "İptal" durumuna alındı ve ${participantNotifCount} katılımcıya bildirim iletildi.${reasonSuffix}`,
+      roomId: room.id,
+    });
+
+    saveState();
+    cancelTargetRoomId = null;
+    closeModal("cancel-room-modal");
+    renderApp();
+    showToast(`Oda iptal edildi ve ${participantNotifCount} katılımcıya bildirim gönderildi.`, "danger");
+  }
+
+  function saveModerationDecision(complaintId, decision, resolutionNote, errorEl) {
+    const complaint = state.complaints.find((c) => c.id === complaintId);
+    if (!complaint || !state.currentUser) return;
+
+    const note = String(resolutionNote || "").trim();
+    if (errorEl) errorEl.textContent = "";
+
+    if ((decision === "Doğrulandı" || decision === "Hatalı Bildirim") && note.length < 5) {
+      if (errorEl) {
+        errorEl.textContent = "Lütfen bildirene iletilecek en az 5 karakterlik bir çözüm/geri bildirim notu girin.";
+      }
+      return;
+    }
+
+    complaint.status = decision;
+    complaint.resolutionNote = note;
+    complaint.reviewedBy = `${state.currentUser.name} (Moderasyon)`;
+    complaint.reviewedAt = formatTurkishNow();
+
+    // Bildirimi gönderen öğrenciye otomatik geri bildirim bildirimi ilet
+    pushNotification({
+      recipientEmail: complaint.reporterEmail,
+      type: "complaint_resolved",
+      title: `Bildirim Sonucu: ${decision}`,
+      message: `${complaint.id} numaralı bildiriminiz değerlendirildi. ${note ? `Not: ${note}` : ""}`,
+      complaintId: complaint.id,
+    });
+
     saveState();
     renderApp();
-    showToast("Oda silindi.", "danger");
+    showToast(`${complaint.id} için "${decision}" kararı kaydedildi ve ${complaint.reporterName} adlı öğrenciye iletildi.`);
   }
 
   function reportRoom(roomId) {
@@ -1709,7 +2160,7 @@
     else if (action === "leave") leaveRoom(roomId);
     else if (action === "join-waitlist") joinWaitlist(roomId);
     else if (action === "leave-waitlist") leaveWaitlist(roomId);
-    else if (action === "delete-room") deleteRoom(roomId);
+    else if (action === "cancel-room") openCancelRoomModal(roomId);
     else if (action === "report-room") reportRoom(roomId);
     else if (action === "detail") {
       const room = getRoomById(roomId);
@@ -2089,13 +2540,99 @@
       handleRoomAction(btn.dataset.action, btn.dataset.roomId);
     });
 
+    // Bildirim Zili & Paneli
+    const notifBtn = document.getElementById("notifications-btn");
+    const notifPanel = document.getElementById("notifications-panel");
+    notifBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const willOpen = notifPanel.classList.contains("hidden");
+      notifPanel.classList.toggle("hidden", !willOpen);
+      notifBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!notifPanel.classList.contains("hidden") && !event.target.closest(".notif-wrap")) {
+        notifPanel.classList.add("hidden");
+        notifBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.getElementById("notifications-mark-all-btn").addEventListener("click", () => {
+      if (!state.currentUser) return;
+      const email = state.currentUser.email.toLowerCase();
+      state.notifications.forEach((n) => {
+        if (n.recipientEmail === email) n.read = true;
+      });
+      saveState();
+      renderNotifications();
+      renderCancellationBanner();
+    });
+
+    document.getElementById("dismiss-cancel-alert-btn").addEventListener("click", () => {
+      if (!state.currentUser) return;
+      const email = state.currentUser.email.toLowerCase();
+      state.notifications.forEach((n) => {
+        if (n.recipientEmail === email && n.type === "room_cancelled") n.read = true;
+      });
+      saveState();
+      renderNotifications();
+      renderCancellationBanner();
+    });
+
+    // Oda İptal Formu
+    document.getElementById("cancel-room-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!cancelTargetRoomId) return;
+      const reason = document.getElementById("cancel-reason-input").value;
+      executeCancelRoom(cancelTargetRoomId, reason);
+    });
+
+    // Şikayet Mod Anahtarı & Filtreler
+    document.getElementById("complaints-mode-switch").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-complaints-mode]");
+      if (!btn) return;
+      complaintsMode = btn.dataset.complaintsMode;
+      renderComplaintsModeUI();
+    });
+
+    document.getElementById("complaint-status-filters").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-complaint-filter]");
+      if (!btn) return;
+      complaintStatusFilter = btn.dataset.complaintFilter;
+      renderComplaintsModeUI();
+      renderComplaints();
+    });
+
+    document.getElementById("moderator-status-filters").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-mod-filter]");
+      if (!btn) return;
+      moderatorStatusFilter = btn.dataset.modFilter;
+      renderComplaintsModeUI();
+      renderModeratorPanel();
+    });
+
+    document.getElementById("moderator-complaints-list").addEventListener("submit", (event) => {
+      const form = event.target.closest(".mod-form");
+      if (!form) return;
+      event.preventDefault();
+      const complaintId = form.dataset.complaintId;
+      const decision = form.elements.decision.value;
+      const note = form.elements.resolutionNote.value;
+      const errEl = form.querySelector("[data-mod-error]");
+      saveModerationDecision(complaintId, decision, note, errEl);
+    });
+
     // Yeni Oda Modalı Taksonomi & Otomatik Başlık Yönetimi
     const readCreateTaxonomy = () => {
       const category = document.getElementById("room-category").value;
       if (category === "Ders") {
+        const department = document.getElementById("ders-department").value.trim();
+        const course = document.getElementById("ders-course").value.trim();
         return {
           category: "Ders",
-          subCategory: document.getElementById("ders-subcategory").value,
+          department,
+          course,
+          subCategory: extractCourseTitleToken(course),
           classLevel: document.getElementById("ders-class").value,
           mode: document.getElementById("ders-mode").value,
           level: "",
@@ -2104,6 +2641,8 @@
       if (category === "Müzik") {
         return {
           category: "Müzik",
+          department: "",
+          course: "",
           subCategory: document.getElementById("muzik-subcategory").value,
           level: document.getElementById("muzik-level").value,
           mode: document.getElementById("muzik-mode").value,
@@ -2112,6 +2651,8 @@
       }
       return {
         category: "Spor",
+        department: "",
+        course: "",
         subCategory: document.getElementById("spor-subcategory").value,
         level: document.getElementById("spor-level").value,
         classLevel: "",
@@ -2119,10 +2660,18 @@
       };
     };
 
+    const syncQuickCourseChips = () => {
+      const val = document.getElementById("ders-course").value.trim();
+      document.querySelectorAll("#ders-course-chips .quick-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.courseChip === val);
+      });
+    };
+
     const updateAutoTitlePreview = () => {
       const preview = document.getElementById("auto-room-title-preview");
       if (!preview) return;
       preview.textContent = generateRoomTitle(readCreateTaxonomy());
+      syncQuickCourseChips();
     };
 
     const setCreateCategory = (category) => {
@@ -2148,10 +2697,16 @@
       setCreateCategory(btn.dataset.categoryChoice);
     });
 
+    document.getElementById("ders-course-chips").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-course-chip]");
+      if (!chip) return;
+      document.getElementById("ders-course").value = chip.dataset.courseChip;
+      updateAutoTitlePreview();
+    });
+
     [
       "spor-subcategory",
       "spor-level",
-      "ders-subcategory",
       "ders-class",
       "ders-mode",
       "muzik-subcategory",
@@ -2160,6 +2715,14 @@
     ].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("change", updateAutoTitlePreview);
+    });
+
+    ["ders-department", "ders-course"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", updateAutoTitlePreview);
+        el.addEventListener("change", updateAutoTitlePreview);
+      }
     });
 
     // Yeni Oda Modalı Açma
@@ -2171,13 +2734,19 @@
         setCreateCategory(document.getElementById("room-category").value || "Spor");
       }
       openModal("create-room-modal");
-      window.setTimeout(() => document.getElementById("room-datetime").focus(), 40);
+      window.setTimeout(() => {
+        const focusId =
+          document.getElementById("room-category").value === "Ders"
+            ? "ders-department"
+            : "room-datetime";
+        document.getElementById(focusId).focus();
+      }, 40);
     };
 
     document.getElementById("open-create-modal-btn").addEventListener("click", openCreateModal);
     document.getElementById("empty-create-btn").addEventListener("click", openCreateModal);
 
-    // Yeni Oda Oluşturma Formu (Katı Taksonomi + Otomatik Başlık)
+    // Yeni Oda Oluşturma Formu (Katı Taksonomi + Esnek Ders Alanları + Otomatik Başlık)
     document.getElementById("create-room-form").addEventListener("submit", (event) => {
       event.preventDefault();
       const errBox = document.getElementById("create-room-error");
@@ -2190,34 +2759,50 @@
       const capacity = Number(document.getElementById("room-capacity").value);
       const note = document.getElementById("room-note").value.trim().slice(0, 160);
 
-      if (!catConfig || !catConfig.subCategories.includes(tax.subCategory)) {
-        errText.textContent = "Lütfen geçerli bir kategori ve alt seçenek belirleyin.";
+      if (!catConfig) {
+        errText.textContent = "Lütfen geçerli bir kategori seçin.";
         errBox.classList.remove("hidden");
         return;
       }
 
-      if (tax.category === "Spor" && !catConfig.levels.includes(tax.level)) {
-        errText.textContent = "Lütfen geçerli bir seviye seçin.";
-        errBox.classList.remove("hidden");
-        return;
+      if (tax.category === "Spor") {
+        if (!catConfig.subCategories.includes(tax.subCategory) || !catConfig.levels.includes(tax.level)) {
+          errText.textContent = "Lütfen geçerli bir spor alt kategorisi ve seviye seçin.";
+          errBox.classList.remove("hidden");
+          return;
+        }
       }
 
-      if (
-        tax.category === "Ders" &&
-        (!catConfig.classes.includes(tax.classLevel) || !catConfig.modes.includes(tax.mode))
-      ) {
-        errText.textContent = "Lütfen geçerli bir sınıf ve çalışma modu seçin.";
-        errBox.classList.remove("hidden");
-        return;
+      if (tax.category === "Ders") {
+        if (tax.department.length < 2) {
+          errText.textContent = "Lütfen zorunlu Bölüm / Program alanını girin (Örn: Endüstri Mühendisliği).";
+          errBox.classList.remove("hidden");
+          document.getElementById("ders-department").focus();
+          return;
+        }
+        if (tax.course.length < 2) {
+          errText.textContent = "Lütfen bir ders seçin veya özel ders adı/kodu yazın (Örn: FİZ 101 - Fizik).";
+          errBox.classList.remove("hidden");
+          document.getElementById("ders-course").focus();
+          return;
+        }
+        if (!catConfig.classes.includes(tax.classLevel) || !catConfig.modes.includes(tax.mode)) {
+          errText.textContent = "Lütfen geçerli bir sınıf ve çalışma modu seçin.";
+          errBox.classList.remove("hidden");
+          return;
+        }
       }
 
-      if (
-        tax.category === "Müzik" &&
-        (!catConfig.levels.includes(tax.level) || !catConfig.modes.includes(tax.mode))
-      ) {
-        errText.textContent = "Lütfen geçerli bir seviye ve mod seçin.";
-        errBox.classList.remove("hidden");
-        return;
+      if (tax.category === "Müzik") {
+        if (
+          !catConfig.subCategories.includes(tax.subCategory) ||
+          !catConfig.levels.includes(tax.level) ||
+          !catConfig.modes.includes(tax.mode)
+        ) {
+          errText.textContent = "Lütfen geçerli bir enstrüman, seviye ve mod seçin.";
+          errBox.classList.remove("hidden");
+          return;
+        }
       }
 
       if (!dateTime || !location) {
@@ -2239,6 +2824,8 @@
         id: `oda-${getCategorySlug(tax.category)}-${Date.now()}`,
         category: tax.category,
         subCategory: tax.subCategory,
+        department: tax.department,
+        course: tax.course,
         sport: tax.category === "Spor" ? tax.subCategory : "",
         title,
         dateTime,
@@ -2246,6 +2833,9 @@
         level: tax.level,
         classLevel: tax.classLevel,
         mode: tax.mode,
+        status: "Aktif",
+        cancelledAt: "",
+        cancelReason: "",
         capacity,
         note,
         host: {
@@ -2312,6 +2902,9 @@
         type,
         description,
         status: "İnceleniyor",
+        resolutionNote: "",
+        reviewedBy: "",
+        reviewedAt: "",
         reporterName: state.currentUser.name,
         reporterEmail: state.currentUser.email,
         date: formatTurkishNow(),

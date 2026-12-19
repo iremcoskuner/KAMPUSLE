@@ -293,6 +293,36 @@
             <span>Yeni Oda Aç</span>
           </button>
 
+          <div class="notif-wrap">
+            <button
+              type="button"
+              class="btn btn-ghost btn-icon notif-btn"
+              id="notifications-btn"
+              title="Bildirimler"
+              aria-label="Bildirimler"
+              aria-expanded="false"
+              aria-controls="notifications-panel"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span class="notif-badge hidden" id="notifications-badge">0</span>
+            </button>
+
+            <div class="notif-panel hidden" id="notifications-panel" role="dialog" aria-label="Bildirimleriniz">
+              <div class="notif-panel-head">
+                <strong>Bildirimler</strong>
+                <button type="button" class="link-btn link-btn-sm" id="notifications-mark-all-btn">
+                  Tümünü Okundu İşaretle
+                </button>
+              </div>
+              <div class="notif-list" id="notifications-list">
+                <!-- JS tarafından doldurulacak -->
+              </div>
+            </div>
+          </div>
+
           <div class="student-badge" id="student-badge" title="Aktif öğrenci hesabı">
             <span class="student-avatar" id="student-avatar">ZK</span>
             <div class="student-info">
@@ -340,6 +370,19 @@
               <span class="stat-label">Toplam Katılımcı</span>
             </div>
           </div>
+        </div>
+
+        <!-- İptal Bildirimi Şeridi (Katılımcıya Özel) -->
+        <div id="cancellation-alert-banner" class="cancel-alert-banner hidden" role="status" aria-live="polite">
+          <div class="cancel-alert-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+          <div class="cancel-alert-body" id="cancellation-alert-body"></div>
+          <button type="button" class="btn btn-outline btn-sm" id="dismiss-cancel-alert-btn">Tamam, Anladım</button>
         </div>
 
         <!-- Filtreleme ve Arama Alanı -->
@@ -421,12 +464,34 @@
           </div>
         </div>
 
-        <div class="complaints-layout">
+        <!-- Görünüm Anahtarı: Kullanıcı / Moderatör Paneli -->
+        <div class="complaints-mode-bar" role="tablist" aria-label="Şikayet ve moderasyon görünümü" id="complaints-mode-switch">
+          <button type="button" class="mode-tab active" data-complaints-mode="user" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span>Bildirim Oluştur & Takip Et</span>
+          </button>
+          <button type="button" class="mode-tab" data-complaints-mode="moderator" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Moderatör Paneli</span>
+            <span class="nav-count mod-pending-pill" id="moderator-pending-count">0</span>
+          </button>
+        </div>
+
+        <!-- Kullanıcı Görünümü: Bildirim Formu + Geri Bildirimli Liste -->
+        <div id="complaints-user-panel" class="complaints-layout">
           <!-- Şikayet Formu -->
           <div class="panel-card">
             <div class="panel-header">
               <h2>Yeni Bildirim Oluştur</h2>
-              <p>Olayı kısaca açıklayın; kampüsle moderasyon ekibi kaydı hemen incelemeye alır.</p>
+              <p>Olayı kısaca açıklayın; kampüsle moderasyon ekibi kaydı inceleyip karar ve çözüm notunu burada paylaşır.</p>
             </div>
 
             <form id="complaint-form" novalidate>
@@ -446,7 +511,7 @@
                   id="complaint-target"
                   type="text"
                   list="complaint-target-suggestions"
-                  placeholder="Örn: 1. Sınıf • Fizik Vize Çalışması / İsim"
+                  placeholder="Örn: Endüstri Mühendisliği • FİZ 101 • Çalışma Odası / İsim"
                   required
                 />
                 <datalist id="complaint-target-suggestions"></datalist>
@@ -494,12 +559,67 @@
             <div class="panel-header panel-header-row">
               <div>
                 <h2>Gönderilen Bildirimler</h2>
-                <p>Bildirim durumlarını buradan takip edebilirsiniz.</p>
+                <p>Bildirim durumlarını, moderatör kararını ve çözüm notlarını buradan takip edin.</p>
               </div>
               <span class="pill-count" id="complaints-total-badge">0 Kayıt</span>
             </div>
 
+            <div class="complaint-filter-row" id="complaint-status-filters" role="group" aria-label="Bildirim durumu filtreleri">
+              <button type="button" class="subfilter-pill active" data-complaint-filter="all">Tümü</button>
+              <button type="button" class="subfilter-pill" data-complaint-filter="İnceleniyor">İnceleniyor</button>
+              <button type="button" class="subfilter-pill" data-complaint-filter="Doğrulandı">Doğrulandı</button>
+              <button type="button" class="subfilter-pill" data-complaint-filter="Hatalı Bildirim">Hatalı Bildirim</button>
+            </div>
+
             <div id="complaints-list" class="complaints-list">
+              <!-- JS tarafından doldurulacak -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Moderatör Görünümü: Karar ve Çözüm Notu Paneli -->
+        <div id="complaints-moderator-panel" class="hidden">
+          <div class="mod-stats-grid">
+            <div class="mod-stat-card">
+              <span class="mod-stat-val" id="mod-stat-total">0</span>
+              <span class="mod-stat-label">Toplam Bildirim</span>
+            </div>
+            <div class="mod-stat-card mod-stat-pending">
+              <span class="mod-stat-val" id="mod-stat-pending">0</span>
+              <span class="mod-stat-label">İnceleniyor</span>
+            </div>
+            <div class="mod-stat-card mod-stat-verified">
+              <span class="mod-stat-val" id="mod-stat-verified">0</span>
+              <span class="mod-stat-label">Doğrulandı</span>
+            </div>
+            <div class="mod-stat-card mod-stat-invalid">
+              <span class="mod-stat-val" id="mod-stat-invalid">0</span>
+              <span class="mod-stat-label">Hatalı Bildirim</span>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header panel-header-row">
+              <div>
+                <h2>Moderasyon İnceleme ve Geri Bildirim</h2>
+                <p>Her bildirimi değerlendirin, karar sonucunu seçin ve bildirene iletilecek çözüm notunu kaydedin.</p>
+              </div>
+              <div class="complaint-filter-row" id="moderator-status-filters" role="group" aria-label="Moderatör filtreleri" style="margin-bottom:0;">
+                <button type="button" class="subfilter-pill active" data-mod-filter="all">Tümü</button>
+                <button type="button" class="subfilter-pill" data-mod-filter="İnceleniyor">Bekleyenler</button>
+                <button type="button" class="subfilter-pill" data-mod-filter="Doğrulandı">Doğrulandı</button>
+                <button type="button" class="subfilter-pill" data-mod-filter="Hatalı Bildirim">Hatalı Bildirim</button>
+              </div>
+            </div>
+
+            <div class="info-strip" style="margin-bottom:16px;">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+              </svg>
+              <span>Kaydettiğiniz karar ve <strong>Çözüm / Geri Bildirim Notu</strong>, bildirimi oluşturan öğrenciye anında geri bildirim kutusunda ve bildirim zilinde gösterilir.</span>
+            </div>
+
+            <div id="moderator-complaints-list" class="mod-list">
               <!-- JS tarafından doldurulacak -->
             </div>
           </div>
@@ -589,20 +709,63 @@
             </div>
           </div>
 
-          <!-- Bağımlı Alanlar: DERS -->
+          <!-- Bağımlı Alanlar: DERS (Esnek Bölüm + Ders Seçimi / Özel Ders Kodu) -->
           <div id="taxonomy-fields-ders" class="taxonomy-fieldset hidden">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="ders-subcategory">Ders Seçimi</label>
-                <select id="ders-subcategory">
-                  <option value="Fizik">Fizik</option>
-                  <option value="Matematik">Matematik</option>
-                  <option value="Lineer Cebir">Lineer Cebir</option>
-                  <option value="Programlama">Programlama</option>
-                  <option value="Temel Mühendislik">Temel Mühendislik</option>
-                </select>
-              </div>
+            <div class="form-group">
+              <label for="ders-department">Bölüm / Program <span class="required-mark">*</span></label>
+              <input
+                id="ders-department"
+                type="text"
+                list="campus-departments"
+                maxlength="60"
+                placeholder="Örn: Endüstri Mühendisliği"
+              />
+              <datalist id="campus-departments">
+                <option value="Endüstri Mühendisliği"></option>
+                <option value="Makine Mühendisliği"></option>
+                <option value="Bilgisayar Mühendisliği"></option>
+                <option value="Elektrik-Elektronik Mühendisliği"></option>
+                <option value="İnşaat Mühendisliği"></option>
+                <option value="Yazılım Mühendisliği"></option>
+                <option value="Mimarlık"></option>
+                <option value="Fizik"></option>
+                <option value="Matematik"></option>
+                <option value="İşletme"></option>
+                <option value="Psikoloji"></option>
+                <option value="Tıp"></option>
+                <option value="Hukuk"></option>
+              </datalist>
+            </div>
 
+            <div class="form-group">
+              <label for="ders-course">Ders Adı / Kodu <span class="required-mark">*</span></label>
+              <input
+                id="ders-course"
+                type="text"
+                list="campus-courses"
+                maxlength="60"
+                placeholder="Listeden seçin veya yazın (Örn: FİZ 101 - Fizik)"
+              />
+              <datalist id="campus-courses">
+                <option value="FİZ 101 - Fizik"></option>
+                <option value="MAT 101 - Matematik"></option>
+                <option value="MAT 201 - Lineer Cebir"></option>
+                <option value="BİL 101 - Programlama"></option>
+                <option value="MÜH 101 - Temel Mühendislik"></option>
+                <option value="END 204 - Yöneylem Araştırması"></option>
+                <option value="MAK 202 - Termodinamik"></option>
+              </datalist>
+              <div class="course-quick-chips" id="ders-course-chips" aria-label="Hızlı ders seçimleri">
+                <button type="button" class="quick-chip" data-course-chip="FİZ 101 - Fizik">FİZ 101 - Fizik</button>
+                <button type="button" class="quick-chip" data-course-chip="MAT 101 - Matematik">MAT 101 - Matematik</button>
+                <button type="button" class="quick-chip" data-course-chip="MAT 201 - Lineer Cebir">MAT 201 - Lineer Cebir</button>
+                <button type="button" class="quick-chip" data-course-chip="BİL 101 - Programlama">BİL 101 - Programlama</button>
+                <button type="button" class="quick-chip" data-course-chip="MÜH 101 - Temel Mühendislik">MÜH 101 - Temel Müh.</button>
+              </div>
+              <span class="field-hint">Bölümünüze özel ders kodunu doğrudan yazabilir veya hızlı seçimlerden birine tıklayabilirsiniz.</span>
+            </div>
+
+            <div class="form-row">
               <div class="form-group">
                 <label for="ders-class">Sınıf</label>
                 <select id="ders-class">
@@ -612,14 +775,14 @@
                   <option value="4. Sınıf">4. Sınıf</option>
                 </select>
               </div>
-            </div>
 
-            <div class="form-group">
-              <label for="ders-mode">Çalışma Modu</label>
-              <select id="ders-mode">
-                <option value="Çalışma Arkadaşı">Çalışma Arkadaşı</option>
-                <option value="Üst Dönem Destek">Üst Dönem Destek</option>
-              </select>
+              <div class="form-group">
+                <label for="ders-mode">Çalışma Modu</label>
+                <select id="ders-mode">
+                  <option value="Çalışma Arkadaşı">Çalışma Arkadaşı</option>
+                  <option value="Üst Dönem Destek">Üst Dönem Destek</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -765,6 +928,54 @@
       </div>
       <div class="modal-body" id="detail-modal-body"></div>
       <div class="modal-footer" id="detail-modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- ========== ODA İPTAL MODALI ========== -->
+  <div id="cancel-room-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker kicker-danger">Oda İptali</span>
+          <h2 id="cancel-modal-title">Odayı İptal Et</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="cancel-room-modal" aria-label="Pencereyi kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="cancel-room-form" novalidate>
+        <div class="modal-body">
+          <p class="modal-desc" id="cancel-room-summary">
+            Bu odayı iptal ettiğinizde durumu <strong>İptal</strong> olarak güncellenecek ve kayıtlı tüm katılımcılara uygulama içi bildirim gönderilecektir.
+          </p>
+
+          <div class="alert alert-warn" style="margin-bottom:14px;">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+            </svg>
+            <span>İptal edilen odada yeni katılım, ayrılma ve yedek sıra işlemleri kalıcı olarak devre dışı bırakılır.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="cancel-reason-input">İptal Nedeni (İsteğe Bağlı)</label>
+            <textarea
+              id="cancel-reason-input"
+              rows="3"
+              maxlength="200"
+              placeholder="Örn: Hava muhalefeti / sınav programı değişikliği nedeniyle ertelemek durumunda kaldık."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="cancel-room-modal">Vazgeç</button>
+          <button type="submit" class="btn btn-danger">Odayı İptal Et ve Bildir</button>
+        </div>
+      </form>
     </div>
   </div>
 
