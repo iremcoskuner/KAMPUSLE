@@ -3564,3 +3564,119 @@ textarea:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Giriş Ekranı: Öğrenci / Moderatör Sekmeleri ve Demo Moderatör Girişi
+   ========================================================================== */
+.login-role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  background: var(--slate-100);
+  border: 1px solid var(--border-soft);
+}
+
+.login-role-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 10px;
+  background: transparent;
+  color: var(--slate-600);
+  font-size: 0.85rem;
+  font-weight: 800;
+  transition: all var(--transition);
+}
+
+.login-role-tab svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.login-role-tab:hover {
+  color: var(--slate-900);
+}
+
+.login-role-tab.active {
+  background: var(--surface);
+  color: var(--slate-900);
+  box-shadow: var(--shadow-xs);
+}
+
+.login-role-tab[data-login-tab="student"].active {
+  color: var(--orange-700);
+}
+
+.login-role-tab[data-login-tab="moderator"].active {
+  color: var(--emerald-700);
+}
+
+.auth-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0 14px;
+  text-align: center;
+}
+
+.auth-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+}
+
+.auth-divider span {
+  position: relative;
+  padding: 0 12px;
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--slate-500);
+}
+
+.demo-mod-box {
+  background: linear-gradient(135deg, #f8fafc 0%, var(--emerald-50) 100%);
+  border: 1.5px dashed var(--emerald-200);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.demo-mod-box p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--slate-600);
+  line-height: 1.45;
+}
+
+.btn-demo-mod {
+  background: linear-gradient(135deg, #0f172a, #065f46);
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.22);
+}
+
+.btn-demo-mod:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1e293b, #047857);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.28);
+}
+
+@media (max-width: 480px) {
+  .login-role-tab {
+    font-size: 0.8rem;
+    padding: 8px 6px;
+  }
+}

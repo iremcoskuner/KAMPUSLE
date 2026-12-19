@@ -109,9 +109,38 @@
 
           <!-- ADIM 1: ÜNİVERSİTE E-POSTA KAYIT / GİRİŞ -->
           <div id="login-step">
-            <div class="auth-card-header">
-              <h2>Öğrenci Girişi</h2>
-              <p>Ad soyad ve üniversite e-posta adresinizi girin; doğrulama kodu ve sihirli bağlantı e-postanıza gönderilsin.</p>
+            <!-- Giriş Rolü Sekmeleri -->
+            <div class="login-role-tabs" id="login-role-tabs" role="tablist" aria-label="Giriş türü">
+              <button
+                type="button"
+                class="login-role-tab active"
+                data-login-tab="student"
+                id="login-tab-student"
+                role="tab"
+                aria-selected="true"
+                aria-controls="student-login-panel"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+                <span>Öğrenci Girişi</span>
+              </button>
+              <button
+                type="button"
+                class="login-role-tab"
+                data-login-tab="moderator"
+                id="login-tab-moderator"
+                role="tab"
+                aria-selected="false"
+                aria-controls="moderator-login-panel"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Moderatör Girişi</span>
+              </button>
             </div>
 
             <div id="supabase-unconfigured-notice" class="alert alert-info hidden" role="status">
@@ -125,55 +154,126 @@
               <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
               </svg>
-              <span>Sihirli bağlantının otomatik dönüş yapabilmesi için uygulamayı <code>http://localhost:8000</code> gibi yerel bir sunucuda açın. Doğrulama kodu doğrudan bu ekranda çalışır.</span>
+              <span>Giriş bağlantısının otomatik dönüş yapabilmesi için uygulamayı <code>http://localhost:8000</code> gibi yerel bir sunucuda açın. Doğrulama kodu doğrudan bu ekranda çalışır.</span>
             </div>
 
-            <form id="login-form" novalidate>
-              <div class="form-group">
-                <label for="login-name">Ad Soyad</label>
-                <input
-                  id="login-name"
-                  name="fullName"
-                  type="text"
-                  placeholder="Örn: Zeynep Kaya"
-                  autocomplete="name"
-                  required
-                />
+            <!-- SEKME 1: ÖĞRENCİ GİRİŞİ -->
+            <div id="student-login-panel" role="tabpanel" aria-labelledby="login-tab-student">
+              <div class="auth-card-header">
+                <h2>Öğrenci Girişi</h2>
+                <p>Ad soyad ve üniversite e-posta adresinizi girin; doğrulama kodu ve giriş bağlantısı e-postanıza gönderilsin.</p>
               </div>
 
-              <div class="form-group">
-                <label for="login-email">Üniversite E-posta Adresi</label>
-                <input
-                  id="login-email"
-                  name="email"
-                  type="email"
-                  placeholder="ornek@ogr.cbu.edu.tr"
-                  autocomplete="email"
-                  required
-                />
-                <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ibu.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
-              </div>
+              <form id="login-form" novalidate>
+                <div class="form-group">
+                  <label for="login-name">Ad Soyad</label>
+                  <input
+                    id="login-name"
+                    name="fullName"
+                    type="text"
+                    placeholder="Örn: Zeynep Kaya"
+                    autocomplete="name"
+                    required
+                  />
+                </div>
 
-              <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
+                <div class="form-group">
+                  <label for="login-email">Üniversite E-posta Adresi</label>
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    placeholder="ornek@ogr.cbu.edu.tr"
+                    autocomplete="email"
+                    required
+                  />
+                  <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ibu.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
+                </div>
+
+                <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
+                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                  </svg>
+                  <span id="login-error-text"></span>
+                </div>
+
+                <button type="submit" id="send-otp-btn" class="btn btn-primary btn-block btn-lg">
+                  <span>Doğrulama Kodu / Bağlantı Gönder</span>
+                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+              </form>
+
+              <div class="auth-enforcement-note">
                 <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                  <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
                 </svg>
-                <span id="login-error-text"></span>
+                <span>E-posta adresiniz <strong>Supabase Auth</strong> tarafından doğrulanmadan ana panele erişim açılmaz.</span>
+              </div>
+            </div>
+
+            <!-- SEKME 2: MODERATÖR GİRİŞİ -->
+            <div id="moderator-login-panel" class="hidden" role="tabpanel" aria-labelledby="login-tab-moderator">
+              <div class="auth-card-header">
+                <h2>Moderatör Girişi</h2>
+                <p>Yetkili üniversite e-postanızla doğrulama yaparak veya hızlı tanıtım butonuyla doğrudan <strong>Moderatör Paneli</strong> ekranına geçebilirsiniz.</p>
               </div>
 
-              <button type="submit" id="send-otp-btn" class="btn btn-primary btn-block btn-lg">
-                <span>Doğrulama Kodu / Bağlantı Gönder</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
-                </svg>
-              </button>
-            </form>
+              <form id="mod-login-form" novalidate>
+                <div class="form-group">
+                  <label for="mod-login-name">Ad Soyad</label>
+                  <input
+                    id="mod-login-name"
+                    name="fullName"
+                    type="text"
+                    placeholder="Örn: Selim Yılmaz"
+                    autocomplete="name"
+                    required
+                  />
+                </div>
 
-            <div class="auth-enforcement-note">
-              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
-              </svg>
-              <span>E-posta adresiniz <strong>Supabase Auth</strong> tarafından doğrulanmadan ana panele erişim açılmaz.</span>
+                <div class="form-group">
+                  <label for="mod-login-email">Yetkili E-posta Adresi</label>
+                  <input
+                    id="mod-login-email"
+                    name="email"
+                    type="email"
+                    placeholder="ornek@ibu.edu.tr"
+                    autocomplete="email"
+                    required
+                  />
+                  <span class="field-hint">Yetkili alan adları: <code>@ibu.edu.tr</code> ve tanımlı personel e-postaları.</span>
+                </div>
+
+                <div id="mod-login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
+                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                  </svg>
+                  <span id="mod-login-error-text"></span>
+                </div>
+
+                <button type="submit" id="mod-send-otp-btn" class="btn btn-emerald btn-block btn-lg">
+                  <span>Yetkili Doğrulama Kodu Gönder</span>
+                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+              </form>
+
+              <div class="auth-divider"><span>veya hızlı tanıtım girişi</span></div>
+
+              <div class="demo-mod-box">
+                <p>E-posta doğrulaması beklemeden <strong>Şikayet Yönetimi</strong> ve <strong>Tüm Kullanıcılar</strong> sekmelerini hemen inceleyin.</p>
+                <button type="button" id="demo-moderator-login-btn" class="btn btn-demo-mod btn-block btn-lg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  <span>Demo Moderatör Olarak Gir</span>
+                </button>
+                <span class="field-hint">Örnek yetkili hesap: <code>selim.yilmaz@ibu.edu.tr</code></span>
+              </div>
             </div>
           </div>
 

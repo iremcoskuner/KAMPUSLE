@@ -497,6 +497,7 @@
   let usersStatusFilter = "all";
   let usersSearchQuery = "";
   let cancelTargetRoomId = null;
+  let loginRoleTab = "student"; // student | moderator
 
   /* ---------- Rol ve Kullanıcı Yardımcıları ---------- */
   function getConfiguredModeratorDomains() {
@@ -545,12 +546,7 @@
 
   function isCurrentUserModerator() {
     if (!state.currentUser) return false;
-    const record = getUserByEmail(state.currentUser.email);
-    return (
-      state.currentUser.role === "Moderatör" ||
-      isModeratorEmail(state.currentUser.email) ||
-      Boolean(record && record.role === "Moderatör")
-    );
+    return state.currentUser.role === "Moderatör";
   }
 
   function isCurrentUserBanned() {
@@ -1056,6 +1052,33 @@
     document.getElementById("login-error").classList.add("hidden");
   }
 
+  function showModLoginError(message) {
+    const box = document.getElementById("mod-login-error");
+    const text = document.getElementById("mod-login-error-text");
+    text.textContent = message;
+    box.classList.remove("hidden");
+  }
+
+  function hideModLoginError() {
+    document.getElementById("mod-login-error").classList.add("hidden");
+  }
+
+  function renderLoginRoleTabsUI() {
+    const showingMod = loginRoleTab === "moderator";
+    const tabStudent = document.getElementById("login-tab-student");
+    const tabMod = document.getElementById("login-tab-moderator");
+    const panelStudent = document.getElementById("student-login-panel");
+    const panelMod = document.getElementById("moderator-login-panel");
+
+    tabStudent.classList.toggle("active", !showingMod);
+    tabStudent.setAttribute("aria-selected", !showingMod ? "true" : "false");
+    tabMod.classList.toggle("active", showingMod);
+    tabMod.setAttribute("aria-selected", showingMod ? "true" : "false");
+
+    panelStudent.classList.toggle("hidden", showingMod);
+    panelMod.classList.toggle("hidden", !showingMod);
+  }
+
   function showVerifyError(message) {
     document.getElementById("verify-success").classList.add("hidden");
     const box = document.getElementById("verify-error");
@@ -1109,6 +1132,7 @@
     const unconfNotice = document.getElementById("supabase-unconfigured-notice");
     const fileNotice = document.getElementById("file-protocol-notice");
     const sendBtn = document.getElementById("send-otp-btn");
+    const modSendBtn = document.getElementById("mod-send-otp-btn");
 
     const connected = Boolean(supabaseClient);
     pill.classList.toggle("sb-pill-ok", connected);
@@ -1120,6 +1144,7 @@
     unconfNotice.classList.toggle("hidden", connected);
     fileNotice.classList.toggle("hidden", window.location.protocol !== "file:");
     sendBtn.disabled = !connected;
+    if (modSendBtn) modSendBtn.disabled = !connected;
   }
 
   function renderAuthStepUI() {
@@ -1132,6 +1157,8 @@
 
     if (hasPending) {
       document.getElementById("verify-email-display").textContent = state.pendingVerification.email;
+    } else {
+      renderLoginRoleTabsUI();
     }
     renderSupabaseStatusUI();
   }
@@ -1160,13 +1187,14 @@
     }
 
     // 2. Supabase e-posta doğrulaması onaylanmadıysa ana panele erişim verme
+    const requestedRole = state.pendingVerification?.loginRole || loginRoleTab;
     if (!isSupabaseUserVerified(user)) {
       const pendingName =
         user.user_metadata?.full_name ||
         state.pendingVerification?.name ||
         email.split("@")[0];
       state.currentUser = null;
-      state.pendingVerification = { name: pendingName, email };
+      state.pendingVerification = { name: pendingName, email, loginRole: requestedRole };
       saveState();
       renderApp();
       showVerifyError(
@@ -1175,7 +1203,7 @@
       return false;
     }
 
-    // Doğrulanmış üniversite kullanıcısı — rolü belirle ve kullanıcı kaydını eşitle
+    // Doğrulanmış üniversite kullanıcısı — giriş sekmesine göre aktif oturum rolünü belirle
     const displayName =
       String(
         user.user_metadata?.full_name ||
@@ -1189,24 +1217,50 @@
       email,
     });
 
+    let activeRole = "Öğrenci";
+    if (requestedRole === "moderator") {
+      const allowedModerator = isModeratorEmail(email) || record.role === "Moderatör";
+      if (!allowedModerator) {
+        if (supabaseClient) {
+          await supabaseClient.auth.signOut();
+        }
+        state.currentUser = null;
+        state.pendingVerification = null;
+        loginRoleTab = "moderator";
+        saveState();
+        renderApp();
+        showModLoginError(
+          "Bu e-posta adresi moderatör yetkisine sahip değil. Yetkili bir e-posta (@ibu.edu.tr) kullanın veya Öğrenci Girişi sekmesinden giriş yapın."
+        );
+        return false;
+      }
+      activeRole = "Moderatör";
+    } else if (!state.pendingVerification && (isModeratorEmail(email) || record.role === "Moderatör") && loginRoleTab === "moderator") {
+      activeRole = "Moderatör";
+    }
+
     state.currentUser = {
       id: user.id,
       name: displayName,
       email,
-      role: record.role,
+      role: activeRole,
       emailConfirmedAt: user.email_confirmed_at || user.confirmed_at,
     };
     state.pendingVerification = null;
-    if (state.activeView === "moderator" && !isCurrentUserModerator()) {
+    if (activeRole === "Moderatör") {
+      state.activeView = "moderator";
+      moderatorSubTab = "complaints";
+    } else {
       state.activeView = "rooms";
     }
-    state.activeView = state.activeView || "rooms";
     saveState();
     renderApp();
 
     if (showWelcomeToast) {
       if (isCurrentUserBanned()) {
         showToast("Hesabınız moderasyon kararıyla askıya alınmıştır.", "danger");
+      } else if (activeRole === "Moderatör") {
+        showToast(`Moderatör girişi doğrulandı. Hoş geldiniz, ${displayName}.`);
       } else {
         showToast(`E-posta doğrulandı! Hoş geldin, ${displayName}.`);
       }
@@ -2774,7 +2828,17 @@
 
   /* ---------- Olay Dinleyicileri ---------- */
   function bindEvents() {
-    // Giriş / Kayıt Formu (Supabase Auth OTP + Sihirli Bağlantı Gönderimi)
+    // Giriş Rolü Sekmeleri (Öğrenci Girişi / Moderatör Girişi)
+    document.getElementById("login-role-tabs").addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-login-tab]");
+      if (!tab) return;
+      loginRoleTab = tab.dataset.loginTab === "moderator" ? "moderator" : "student";
+      hideLoginError();
+      hideModLoginError();
+      renderLoginRoleTabsUI();
+    });
+
+    // Öğrenci Giriş / Kayıt Formu (Supabase Auth OTP + Giriş Bağlantısı Gönderimi)
     const loginForm = document.getElementById("login-form");
     const sendOtpBtn = document.getElementById("send-otp-btn");
 
@@ -2809,13 +2873,13 @@
       try {
         await sendVerificationEmail(name, email);
         state.currentUser = null;
-        state.pendingVerification = { name, email };
+        state.pendingVerification = { name, email, loginRole: "student" };
         saveState();
         clearVerifyAlerts();
         document.getElementById("otp-code-input").value = "";
         renderApp();
         showVerifySuccess(
-          "Doğrulama kodu ve/veya sihirli bağlantı e-postanıza gönderildi. Lütfen gelen kutunuzu kontrol edin."
+          "Doğrulama kodu ve/veya giriş bağlantısı e-postanıza gönderildi. Lütfen gelen kutunuzu kontrol edin."
         );
         startResendCooldown(60);
         window.setTimeout(() => document.getElementById("otp-code-input").focus(), 60);
@@ -2825,6 +2889,97 @@
         sendOtpBtn.innerHTML = originalLabel;
         renderSupabaseStatusUI();
       }
+    });
+
+    // Moderatör Giriş Formu (Yetkili E-posta + Supabase Doğrulaması)
+    const modLoginForm = document.getElementById("mod-login-form");
+    const modSendOtpBtn = document.getElementById("mod-send-otp-btn");
+
+    modLoginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      hideModLoginError();
+
+      const name = document.getElementById("mod-login-name").value.trim();
+      const email = document.getElementById("mod-login-email").value.trim().toLowerCase();
+
+      if (name.length < 2) {
+        showModLoginError("Lütfen ad ve soyadınızı eksiksiz girin.");
+        return;
+      }
+
+      if (!isValidUniversityEmail(email)) {
+        showModLoginError(NON_UNI_EMAIL_ERROR);
+        return;
+      }
+
+      const existingRecord = getUserByEmail(email);
+      if (!isModeratorEmail(email) && (!existingRecord || existingRecord.role !== "Moderatör")) {
+        showModLoginError(
+          "Bu e-posta adresi moderatör yetkisine sahip değil. Yetkili bir e-posta (@ibu.edu.tr) kullanın veya \"Demo Moderatör Olarak Gir\" butonunu deneyin."
+        );
+        return;
+      }
+
+      if (!supabaseClient) {
+        showModLoginError(
+          "Supabase bağlantısı kurulmadı. E-posta doğrulaması için \"Supabase Ayarları\" bölümünü doldurun veya hemen \"Demo Moderatör Olarak Gir\" butonunu kullanın."
+        );
+        return;
+      }
+
+      const originalLabel = modSendOtpBtn.innerHTML;
+      modSendOtpBtn.disabled = true;
+      modSendOtpBtn.innerHTML = `<span>Gönderiliyor...</span>`;
+
+      try {
+        await sendVerificationEmail(name, email);
+        state.currentUser = null;
+        state.pendingVerification = { name, email, loginRole: "moderator" };
+        saveState();
+        clearVerifyAlerts();
+        document.getElementById("otp-code-input").value = "";
+        renderApp();
+        showVerifySuccess(
+          "Yetkili doğrulama kodu ve/veya giriş bağlantısı e-postanıza gönderildi. Lütfen gelen kutunuzu kontrol edin."
+        );
+        startResendCooldown(60);
+        window.setTimeout(() => document.getElementById("otp-code-input").focus(), 60);
+      } catch (err) {
+        showModLoginError(translateAuthError(err));
+      } finally {
+        modSendOtpBtn.innerHTML = originalLabel;
+        renderSupabaseStatusUI();
+      }
+    });
+
+    // Tek Tıkla Demo Moderatör Girişi (E-posta Doğrulaması Beklemeden)
+    document.getElementById("demo-moderator-login-btn").addEventListener("click", () => {
+      hideModLoginError();
+      const demoEmail = "selim.yilmaz@ibu.edu.tr";
+      const demoName = "Selim Yılmaz";
+      const record = upsertCurrentUserRecord({
+        id: "kln-mod-1",
+        name: demoName,
+        email: demoEmail,
+      });
+      record.role = "Moderatör";
+      record.status = "Aktif";
+      record.banReason = "";
+
+      state.currentUser = {
+        id: record.id,
+        name: record.name,
+        email: record.email,
+        role: "Moderatör",
+        isDemoModerator: true,
+        emailConfirmedAt: new Date().toISOString(),
+      };
+      state.pendingVerification = null;
+      state.activeView = "moderator";
+      moderatorSubTab = "complaints";
+      saveState();
+      renderApp();
+      showToast("Demo Moderatör olarak giriş yapıldı. Moderatör Paneli açıldı.");
     });
 
     // OTP Doğrulama Formu
@@ -2966,6 +3121,7 @@
       saveState();
       clearVerifyAlerts();
       hideLoginError();
+      hideModLoginError();
       renderApp();
     });
 
@@ -3054,6 +3210,9 @@
       }
       state.currentUser = null;
       state.pendingVerification = null;
+      state.activeView = "rooms";
+      hideLoginError();
+      hideModLoginError();
       saveState();
       renderApp();
       showToast("Oturumunuz kapatıldı.", "orange");
@@ -3598,8 +3757,9 @@
       const currentUser = state.currentUser;
       state = createSeedState();
       if (currentUser) {
-        const record = upsertCurrentUserRecord(currentUser);
-        state.currentUser = { ...currentUser, role: record.role };
+        upsertCurrentUserRecord(currentUser);
+        state.currentUser = { ...currentUser };
+        state.activeView = currentUser.role === "Moderatör" ? "moderator" : "rooms";
       }
       clearAllFilters();
       saveState();
