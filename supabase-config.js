@@ -1,0 +1,15 @@
+/* ==========================================================================
+   KampüsSpor — Supabase Yapılandırması
+   --------------------------------------------------------------------------
+   Güvenlik Notu: Bu dosyaya yalnızca herkese açık (client-side) Proje URL
+   ve Anon / Publishable Key değerleri eklenmelidir. Service Role Key'i
+   asla istemci (tarayıcı) tarafına yazmayın.
+
+   Alternatif olarak uygulamayı açıp giriş ekranındaki "Supabase Ayarları"
+   penceresinden de bu bilgileri tarayıcınıza (localStorage) kaydedebilirsiniz.
+   ========================================================================== */
+
+window.KAMPUSSPOR_CONFIG = {
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: "",
+};

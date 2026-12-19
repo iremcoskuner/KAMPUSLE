@@ -6,16 +6,18 @@
   "use strict";
 
   const STORAGE_KEY = "kampusspor_state_v1";
+  const SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
 
   const SPORTS = ["Tümü", "Voleybol", "Tenis", "Futbol", "Basketbol", "Badminton"];
 
-  const DEMO_STUDENT = {
-    name: "Zeynep Kaya",
-    email: "zeynep.kaya@ogr.cbu.edu.tr",
-  };
-
   const NON_UNI_EMAIL_ERROR =
     "Bu platform yalnızca üniversite öğrencilerine özeldir. Lütfen geçerli bir üniversite/öğrenci e-posta adresi girin.";
+
+  let supabaseClient = null;
+  let activeSupabaseConfig = null;
+  let authSubscription = null;
+  let resendTimerId = null;
+  let resendCooldownSec = 0;
 
   /* ---------- Spor İkonları (Temiz Satır İçi SVG) ---------- */
   const SPORT_ICONS = {
@@ -31,6 +33,7 @@
   function createSeedState() {
     return {
       currentUser: null,
+      pendingVerification: null,
       activeView: "rooms",
       nextComplaintNum: 103,
       rooms: [
@@ -215,7 +218,12 @@
       if (!parsed || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.complaints)) {
         return createSeedState();
       }
-      return parsed;
+      // Güvenlik: Doğrulanmış oturum yalnızca Supabase Auth tarafından onaylandığında açılır.
+      return {
+        ...parsed,
+        currentUser: null,
+        pendingVerification: parsed.pendingVerification || null,
+      };
     } catch {
       return createSeedState();
     }
@@ -223,7 +231,12 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Güvenlik: currentUser localStorage'da oturum kanıtı olarak saklanmaz.
+      const toStore = {
+        ...state,
+        currentUser: null,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
     } catch {
       // Depolama kotası dolu veya erişilemiyor
     }
@@ -361,6 +374,401 @@
     }
   }
 
+  /* ---------- Supabase Yapılandırması ve Doğrulama Yardımcıları ---------- */
+  function readSavedSupabaseConfig() {
+    try {
+      const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.url && parsed.anonKey) {
+        return { url: String(parsed.url).trim(), anonKey: String(parsed.anonKey).trim() };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  function resolveSupabaseConfig() {
+    const fileCfg = window.KAMPUSSPOR_CONFIG || {};
+    const fileUrl = String(fileCfg.SUPABASE_URL || "").trim();
+    const fileKey = String(fileCfg.SUPABASE_ANON_KEY || "").trim();
+    if (fileUrl && fileKey && !fileUrl.includes("PROJE-ID")) {
+      return { url: fileUrl, anonKey: fileKey, source: "file" };
+    }
+    const saved = readSavedSupabaseConfig();
+    if (saved) {
+      return { ...saved, source: "localStorage" };
+    }
+    return null;
+  }
+
+  function isServiceRoleKey(key) {
+    try {
+      const parts = String(key || "").split(".");
+      if (parts.length !== 3) return false;
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+      return payload && payload.role === "service_role";
+    } catch {
+      return false;
+    }
+  }
+
+  function isSupabaseUserVerified(user) {
+    return Boolean(user && (user.email_confirmed_at || user.confirmed_at));
+  }
+
+  function translateAuthError(error) {
+    const msg = String(error?.message || error || "").toLowerCase();
+    if (msg.includes("token has expired") || msg.includes("otp expired") || msg.includes("expired")) {
+      return "Doğrulama kodunun veya bağlantının süresi dolmuş. Lütfen yeni bir kod isteyin.";
+    }
+    if (msg.includes("invalid") && (msg.includes("token") || msg.includes("otp") || msg.includes("code"))) {
+      return "Girilen doğrulama kodu geçersiz. E-postanızdaki en güncel kodu kontrol edin.";
+    }
+    if (msg.includes("rate limit") || msg.includes("too many requests") || msg.includes("security purposes")) {
+      return "Çok sık istek gönderildi. Lütfen kısa bir süre bekleyip tekrar deneyin.";
+    }
+    if (msg.includes("signups not allowed") || msg.includes("signup is disabled")) {
+      return "Supabase panelinde yeni kullanıcı kaydı kapalı görünüyor. Authentication → Providers → Email ayarlarını kontrol edin.";
+    }
+    if (msg.includes("email not confirmed")) {
+      return "E-posta adresiniz henüz doğrulanmadı. Lütfen gelen kutunuzdaki kodu girin veya bağlantıya tıklayın.";
+    }
+    if (msg.includes("failed to fetch") || msg.includes("networkerror")) {
+      return "Supabase sunucusuna ulaşılamadı. İnternet bağlantınızı ve Proje URL bilgisini kontrol edin.";
+    }
+    if (msg.includes("invalid api key") || msg.includes("invalid jwt")) {
+      return "Supabase Anon / Publishable Key geçersiz görünüyor. Lütfen Supabase Ayarları bölümünü kontrol edin.";
+    }
+    if (msg.includes("redirect") && msg.includes("not allowed")) {
+      return "Yönlendirme adresi (Redirect URL) Supabase panelinde izinli değil. Authentication → URL Configuration ayarını kontrol edin.";
+    }
+    return error?.message || "Kimlik doğrulama sırasında beklenmeyen bir hata oluştu.";
+  }
+
+  function getRedirectUrl() {
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+    return undefined;
+  }
+
+  function showLoginError(message) {
+    const box = document.getElementById("login-error");
+    const text = document.getElementById("login-error-text");
+    text.textContent = message;
+    box.classList.remove("hidden");
+  }
+
+  function hideLoginError() {
+    document.getElementById("login-error").classList.add("hidden");
+  }
+
+  function showVerifyError(message) {
+    document.getElementById("verify-success").classList.add("hidden");
+    const box = document.getElementById("verify-error");
+    const text = document.getElementById("verify-error-text");
+    text.textContent = message;
+    box.classList.remove("hidden");
+  }
+
+  function showVerifySuccess(message) {
+    document.getElementById("verify-error").classList.add("hidden");
+    const box = document.getElementById("verify-success");
+    const text = document.getElementById("verify-success-text");
+    text.textContent = message;
+    box.classList.remove("hidden");
+  }
+
+  function clearVerifyAlerts() {
+    document.getElementById("verify-error").classList.add("hidden");
+    document.getElementById("verify-success").classList.add("hidden");
+  }
+
+  function startResendCooldown(seconds = 60) {
+    const btn = document.getElementById("resend-otp-btn");
+    if (resendTimerId) window.clearInterval(resendTimerId);
+    resendCooldownSec = seconds;
+
+    const updateLabel = () => {
+      if (resendCooldownSec > 0) {
+        btn.disabled = true;
+        btn.textContent = `Tekrar gönder (${resendCooldownSec} sn)`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Kodu / Bağlantıyı Tekrar Gönder";
+        if (resendTimerId) {
+          window.clearInterval(resendTimerId);
+          resendTimerId = null;
+        }
+      }
+    };
+
+    updateLabel();
+    resendTimerId = window.setInterval(() => {
+      resendCooldownSec -= 1;
+      updateLabel();
+    }, 1000);
+  }
+
+  function renderSupabaseStatusUI() {
+    const pill = document.getElementById("supabase-status-pill");
+    const pillText = document.getElementById("supabase-status-text");
+    const unconfNotice = document.getElementById("supabase-unconfigured-notice");
+    const fileNotice = document.getElementById("file-protocol-notice");
+    const sendBtn = document.getElementById("send-otp-btn");
+
+    const connected = Boolean(supabaseClient);
+    pill.classList.toggle("sb-pill-ok", connected);
+    pill.classList.toggle("sb-pill-warn", !connected);
+    pillText.textContent = connected
+      ? "Supabase E-posta Doğrulaması Aktif"
+      : "Supabase Bağlantısı Bekleniyor";
+
+    unconfNotice.classList.toggle("hidden", connected);
+    fileNotice.classList.toggle("hidden", window.location.protocol !== "file:");
+    sendBtn.disabled = !connected;
+  }
+
+  function renderAuthStepUI() {
+    const loginStep = document.getElementById("login-step");
+    const verifyStep = document.getElementById("verify-step");
+    const hasPending = Boolean(state.pendingVerification && state.pendingVerification.email);
+
+    loginStep.classList.toggle("hidden", hasPending);
+    verifyStep.classList.toggle("hidden", !hasPending);
+
+    if (hasPending) {
+      document.getElementById("verify-email-display").textContent = state.pendingVerification.email;
+    }
+    renderSupabaseStatusUI();
+  }
+
+  async function applySupabaseSession(session, showWelcomeToast = false) {
+    if (!session || !session.user) {
+      state.currentUser = null;
+      renderApp();
+      return false;
+    }
+
+    const user = session.user;
+    const email = String(user.email || "").trim().toLowerCase();
+
+    // 1. Üniversite e-postası zorunluluğunu sunucu dönüşünde de kontrol et
+    if (!isValidUniversityEmail(email)) {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      state.currentUser = null;
+      state.pendingVerification = null;
+      saveState();
+      renderApp();
+      showLoginError(NON_UNI_EMAIL_ERROR);
+      return false;
+    }
+
+    // 2. Supabase e-posta doğrulaması onaylanmadıysa ana panele erişim verme
+    if (!isSupabaseUserVerified(user)) {
+      const pendingName =
+        user.user_metadata?.full_name ||
+        state.pendingVerification?.name ||
+        email.split("@")[0];
+      state.currentUser = null;
+      state.pendingVerification = { name: pendingName, email };
+      saveState();
+      renderApp();
+      showVerifyError(
+        "E-posta adresiniz henüz Supabase tarafından doğrulanmadı. Lütfen gelen kutunuzdaki kodu girin veya bağlantıya tıklayın."
+      );
+      return false;
+    }
+
+    // Doğrulanmış üniversite öğrencisi — ana panele giriş izni ver
+    const displayName =
+      String(
+        user.user_metadata?.full_name ||
+          state.pendingVerification?.name ||
+          email.split("@")[0]
+      ).trim() || email.split("@")[0];
+
+    state.currentUser = {
+      id: user.id,
+      name: displayName,
+      email,
+      emailConfirmedAt: user.email_confirmed_at || user.confirmed_at,
+    };
+    state.pendingVerification = null;
+    state.activeView = state.activeView || "rooms";
+    saveState();
+    renderApp();
+
+    if (showWelcomeToast) {
+      showToast(`E-posta doğrulandı! Hoş geldin, ${displayName}.`);
+    }
+    return true;
+  }
+
+  function consumeUrlAuthErrors() {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const queryParams = new URLSearchParams(window.location.search);
+    const errDesc =
+      queryParams.get("error_description") || hashParams.get("error_description");
+    const errCode = queryParams.get("error") || hashParams.get("error");
+
+    if (errDesc || errCode) {
+      const translated = translateAuthError(decodeURIComponent((errDesc || errCode).replace(/\+/g, " ")));
+      if (state.pendingVerification) {
+        showVerifyError(translated);
+      } else {
+        showLoginError(translated);
+      }
+      if (
+        window.history &&
+        window.history.replaceState &&
+        (window.location.protocol === "http:" || window.location.protocol === "https:")
+      ) {
+        window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}`);
+      }
+    }
+  }
+
+  async function initSupabaseClient() {
+    if (authSubscription) {
+      authSubscription.unsubscribe();
+      authSubscription = null;
+    }
+    supabaseClient = null;
+    activeSupabaseConfig = resolveSupabaseConfig();
+
+    if (!activeSupabaseConfig) {
+      renderApp();
+      return false;
+    }
+
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      showLoginError(
+        "Supabase istemci kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin."
+      );
+      renderApp();
+      return false;
+    }
+
+    if (isServiceRoleKey(activeSupabaseConfig.anonKey)) {
+      showLoginError(
+        "Güvenlik uyarısı: service_role anahtarı tarayıcıda kullanılamaz. Lütfen Anon / Publishable Key girin."
+      );
+      renderApp();
+      return false;
+    }
+
+    try {
+      supabaseClient = window.supabase.createClient(
+        activeSupabaseConfig.url,
+        activeSupabaseConfig.anonKey,
+        {
+          auth: {
+            detectSessionInUrl: true,
+            persistSession: true,
+            autoRefreshToken: true,
+          },
+        }
+      );
+    } catch (err) {
+      supabaseClient = null;
+      showLoginError(`Supabase bağlantısı kurulamadı: ${translateAuthError(err)}`);
+      renderApp();
+      return false;
+    }
+
+    const { data: listenerData } = supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        state.currentUser = null;
+        renderApp();
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "TOKEN_REFRESHED") {
+        const shouldToast = event === "SIGNED_IN" && !state.currentUser;
+        // Asenkron çağrıyı güvenli şekilde tetikle
+        window.setTimeout(() => {
+          applySupabaseSession(session, shouldToast);
+        }, 0);
+      }
+    });
+    authSubscription = listenerData?.subscription || null;
+
+    consumeUrlAuthErrors();
+
+    try {
+      const { data: sessionData, error: sessionErr } = await supabaseClient.auth.getSession();
+      if (sessionErr) {
+        showLoginError(translateAuthError(sessionErr));
+        renderApp();
+        return true;
+      }
+
+      if (sessionData?.session) {
+        // Sunucudan en güncel doğrulama durumunu çek (önbellekteki veriye körü körüne güvenme)
+        const { data: userData, error: userErr } = await supabaseClient.auth.getUser();
+        if (!userErr && userData?.user) {
+          await applySupabaseSession(
+            { ...sessionData.session, user: userData.user },
+            false
+          );
+        } else {
+          state.currentUser = null;
+          renderApp();
+        }
+      } else {
+        state.currentUser = null;
+        renderApp();
+      }
+    } catch (err) {
+      showLoginError(translateAuthError(err));
+      renderApp();
+    }
+
+    // URL'de magic link parametreleri temizlenmediyse sadece başarılı dönüşten sonra temizle
+    if (
+      window.history &&
+      window.history.replaceState &&
+      (window.location.protocol === "http:" || window.location.protocol === "https:") &&
+      (window.location.search.includes("code=") || window.location.hash.includes("access_token="))
+    ) {
+      window.history.replaceState({}, document.title, `${window.location.origin}${window.location.pathname}`);
+    }
+
+    return true;
+  }
+
+  async function sendVerificationEmail(name, email) {
+    if (!supabaseClient) {
+      showLoginError(
+        "Supabase bağlantısı yapılandırılmamış. Lütfen üstteki \"Supabase Ayarları\" bağlantısından Proje URL ve Anon Key girin."
+      );
+      return false;
+    }
+
+    const redirectTo = getRedirectUrl();
+    const options = {
+      shouldCreateUser: true,
+      data: { full_name: name },
+    };
+    if (redirectTo) {
+      options.emailRedirectTo = redirectTo;
+    }
+
+    const { error } = await supabaseClient.auth.signInWithOtp({
+      email,
+      options,
+    });
+
+    if (error) {
+      throw error;
+    }
+    return true;
+  }
+
   /* ---------- Ekran ve Görünüm Geçişleri ---------- */
   function renderAuthStats() {
     const totalRooms = state.rooms.length;
@@ -379,6 +787,7 @@
     if (!state.currentUser) {
       authScreen.classList.remove("hidden");
       appShell.classList.add("hidden");
+      renderAuthStepUI();
       renderAuthStats();
       return;
     }
@@ -982,49 +1391,286 @@
 
   /* ---------- Olay Dinleyicileri ---------- */
   function bindEvents() {
-    // Giriş Formu
+    // Giriş / Kayıt Formu (Supabase Auth OTP + Sihirli Bağlantı Gönderimi)
     const loginForm = document.getElementById("login-form");
-    const loginError = document.getElementById("login-error");
-    const loginErrorText = document.getElementById("login-error-text");
+    const sendOtpBtn = document.getElementById("send-otp-btn");
 
-    loginForm.addEventListener("submit", (event) => {
+    loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      hideLoginError();
+
       const name = document.getElementById("login-name").value.trim();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
 
       if (name.length < 2) {
-        loginErrorText.textContent = "Lütfen ad ve soyadınızı eksiksiz girin.";
-        loginError.classList.remove("hidden");
+        showLoginError("Lütfen ad ve soyadınızı eksiksiz girin.");
         return;
       }
 
       if (!isValidUniversityEmail(email)) {
-        loginErrorText.textContent = NON_UNI_EMAIL_ERROR;
-        loginError.classList.remove("hidden");
+        showLoginError(NON_UNI_EMAIL_ERROR);
         return;
       }
 
-      loginError.classList.add("hidden");
-      state.currentUser = { name, email };
-      state.activeView = "rooms";
-      saveState();
-      renderApp();
-      showToast(`Hoş geldin, ${name}! Spor odaları hazır.`);
+      if (!supabaseClient) {
+        showLoginError(
+          "Supabase bağlantısı kurulmadı. Lütfen \"Supabase Ayarları\" penceresinden Proje URL ve Anon Key girin."
+        );
+        return;
+      }
+
+      const originalLabel = sendOtpBtn.innerHTML;
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.innerHTML = `<span>Gönderiliyor...</span>`;
+
+      try {
+        await sendVerificationEmail(name, email);
+        state.currentUser = null;
+        state.pendingVerification = { name, email };
+        saveState();
+        clearVerifyAlerts();
+        document.getElementById("otp-code-input").value = "";
+        renderApp();
+        showVerifySuccess(
+          "Doğrulama kodu ve/veya sihirli bağlantı e-postanıza gönderildi. Lütfen gelen kutunuzu kontrol edin."
+        );
+        startResendCooldown(60);
+        window.setTimeout(() => document.getElementById("otp-code-input").focus(), 60);
+      } catch (err) {
+        showLoginError(translateAuthError(err));
+      } finally {
+        sendOtpBtn.innerHTML = originalLabel;
+        renderSupabaseStatusUI();
+      }
     });
 
-    // Hızlı Demo Girişi
-    document.getElementById("demo-login-btn").addEventListener("click", () => {
-      loginError.classList.add("hidden");
-      state.currentUser = { ...DEMO_STUDENT };
-      state.activeView = "rooms";
+    // OTP Doğrulama Formu
+    const verifyOtpForm = document.getElementById("verify-otp-form");
+    const verifyOtpBtn = document.getElementById("verify-otp-btn");
+    const otpInput = document.getElementById("otp-code-input");
+
+    otpInput.addEventListener("input", () => {
+      otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 8);
+    });
+
+    verifyOtpForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearVerifyAlerts();
+
+      if (!supabaseClient || !state.pendingVerification?.email) {
+        showVerifyError("Doğrulama oturumu bulunamadı. Lütfen e-posta adresinizi yeniden girin.");
+        return;
+      }
+
+      const token = otpInput.value.replace(/\D/g, "");
+      if (token.length < 6 || token.length > 8) {
+        showVerifyError("Lütfen e-postanıza gelen 6–8 haneli doğrulama kodunu girin.");
+        return;
+      }
+
+      const originalText = verifyOtpBtn.innerHTML;
+      verifyOtpBtn.disabled = true;
+      verifyOtpBtn.innerHTML = `<span>Doğrulanıyor...</span>`;
+
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: state.pendingVerification.email,
+          token,
+          type: "email",
+        });
+
+        if (error) {
+          showVerifyError(translateAuthError(error));
+          return;
+        }
+
+        const verifiedSession = data?.session;
+        let verifiedUser = data?.user || verifiedSession?.user;
+
+        // Sunucudan taze kullanıcı bilgisini alıp e-posta onay zamanını doğrula
+        const { data: freshUserData } = await supabaseClient.auth.getUser();
+        if (freshUserData?.user) {
+          verifiedUser = freshUserData.user;
+        }
+
+        if (!verifiedSession || !isSupabaseUserVerified(verifiedUser)) {
+          showVerifyError(
+            "Doğrulama henüz Supabase tarafından onaylanmadı. Lütfen kodu kontrol edin veya e-postadaki bağlantıya tıklayın."
+          );
+          return;
+        }
+
+        await applySupabaseSession({ ...verifiedSession, user: verifiedUser }, true);
+      } catch (err) {
+        showVerifyError(translateAuthError(err));
+      } finally {
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.innerHTML = originalText;
+      }
+    });
+
+    // Sihirli Bağlantı Sonrası Manuel Kontrol
+    const checkBtn = document.getElementById("check-verification-btn");
+    checkBtn.addEventListener("click", async () => {
+      clearVerifyAlerts();
+      if (!supabaseClient) {
+        showVerifyError("Supabase bağlantısı bulunamadı.");
+        return;
+      }
+      checkBtn.disabled = true;
+      const originalText = checkBtn.textContent;
+      checkBtn.textContent = "Kontrol ediliyor...";
+      try {
+        const { data: sessionData, error: sessionErr } = await supabaseClient.auth.getSession();
+        if (sessionErr || !sessionData?.session) {
+          showVerifyError(
+            "Henüz doğrulanmış bir oturum bulunamadı. E-postanızdaki bağlantıya tıklayın veya 6–8 haneli kodu yukarıya girin."
+          );
+          return;
+        }
+        const { data: userData, error: userErr } = await supabaseClient.auth.getUser();
+        if (userErr || !userData?.user || !isSupabaseUserVerified(userData.user)) {
+          showVerifyError(
+            "E-posta adresiniz henüz doğrulanmadı. Lütfen bağlantıyı onayladıktan sonra tekrar deneyin."
+          );
+          return;
+        }
+        await applySupabaseSession({ ...sessionData.session, user: userData.user }, true);
+      } catch (err) {
+        showVerifyError(translateAuthError(err));
+      } finally {
+        checkBtn.disabled = false;
+        checkBtn.textContent = originalText;
+      }
+    });
+
+    // Kodu / Bağlantıyı Tekrar Gönder
+    document.getElementById("resend-otp-btn").addEventListener("click", async () => {
+      if (resendCooldownSec > 0 || !state.pendingVerification) return;
+      clearVerifyAlerts();
+      try {
+        await sendVerificationEmail(
+          state.pendingVerification.name,
+          state.pendingVerification.email
+        );
+        showVerifySuccess("Yeni doğrulama kodu / bağlantı gönderildi.");
+        startResendCooldown(60);
+      } catch (err) {
+        showVerifyError(translateAuthError(err));
+      }
+    });
+
+    // Farklı E-posta Kullan
+    document.getElementById("change-email-btn").addEventListener("click", async () => {
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch {
+          // Oturum zaten yoksa yoksay
+        }
+      }
+      if (resendTimerId) {
+        window.clearInterval(resendTimerId);
+        resendTimerId = null;
+      }
+      resendCooldownSec = 0;
+      const resendBtn = document.getElementById("resend-otp-btn");
+      resendBtn.disabled = false;
+      resendBtn.textContent = "Kodu / Bağlantıyı Tekrar Gönder";
+
+      state.currentUser = null;
+      state.pendingVerification = null;
       saveState();
+      clearVerifyAlerts();
+      hideLoginError();
       renderApp();
-      showToast(`Demo girişi başarılı! Hoş geldin, ${DEMO_STUDENT.name}.`);
+    });
+
+    // Supabase Ayarları Modalı
+    document.getElementById("open-supabase-config-btn").addEventListener("click", () => {
+      const cfg = resolveSupabaseConfig();
+      document.getElementById("sb-url-input").value = cfg?.url || "";
+      document.getElementById("sb-anon-key-input").value = cfg?.anonKey || "";
+      document.getElementById("sb-config-error").classList.add("hidden");
+      openModal("supabase-config-modal");
+    });
+
+    document.getElementById("supabase-config-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errBox = document.getElementById("sb-config-error");
+      const errText = document.getElementById("sb-config-error-text");
+
+      const url = document.getElementById("sb-url-input").value.trim().replace(/\/+$/, "");
+      const anonKey = document.getElementById("sb-anon-key-input").value.trim();
+
+      if (!/^https:\/\/[a-z0-9.-]+/i.test(url)) {
+        errText.textContent = "Lütfen https:// ile başlayan geçerli bir Supabase Proje URL girin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (anonKey.length < 20) {
+        errText.textContent = "Lütfen geçerli bir Supabase Anon / Publishable Key girin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (isServiceRoleKey(anonKey)) {
+        errText.textContent =
+          "Güvenlik uyarısı: service_role anahtarını tarayıcıya girmeyin. Yalnızca Anon / Publishable Key kullanın.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      try {
+        localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, anonKey }));
+      } catch {
+        errText.textContent = "Ayarlar tarayıcıya kaydedilemedi.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      closeModal("supabase-config-modal");
+      hideLoginError();
+      const ok = await initSupabaseClient();
+      if (ok) {
+        showToast("Supabase bağlantısı etkinleştirildi.");
+      }
+    });
+
+    document.getElementById("sb-clear-config-btn").addEventListener("click", async () => {
+      try {
+        localStorage.removeItem(SUPABASE_CONFIG_KEY);
+      } catch {
+        // yoksay
+      }
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch {
+          // yoksay
+        }
+      }
+      state.currentUser = null;
+      state.pendingVerification = null;
+      saveState();
+      closeModal("supabase-config-modal");
+      await initSupabaseClient();
+      showToast("Kayıtlı Supabase ayarı temizlendi.", "orange");
     });
 
     // Çıkış Yap
-    document.getElementById("logout-btn").addEventListener("click", () => {
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch {
+          // yoksay
+        }
+      }
       state.currentUser = null;
+      state.pendingVerification = null;
       saveState();
       renderApp();
       showToast("Oturumunuz kapatıldı.", "orange");
@@ -1256,4 +1902,5 @@
   /* ---------- Başlat ---------- */
   bindEvents();
   renderApp();
+  initSupabaseClient();
 })();

@@ -96,64 +96,151 @@
 
       <section class="auth-card-wrap">
         <div class="auth-card">
-          <div class="auth-card-header">
-            <h2>Öğrenci Girişi</h2>
-            <p>Devam etmek için ad soyad ve geçerli üniversite e-posta adresinizi girin.</p>
+          <!-- Supabase Bağlantı Durumu Çubuğu -->
+          <div class="supabase-status-bar">
+            <span id="supabase-status-pill" class="sb-pill sb-pill-warn">
+              <span class="sb-dot" aria-hidden="true"></span>
+              <span id="supabase-status-text">Supabase Bağlantısı Bekleniyor</span>
+            </span>
+            <button type="button" id="open-supabase-config-btn" class="link-btn link-btn-sm">
+              Supabase Ayarları
+            </button>
           </div>
 
-          <form id="login-form" novalidate>
-            <div class="form-group">
-              <label for="login-name">Ad Soyad</label>
-              <input
-                id="login-name"
-                name="fullName"
-                type="text"
-                placeholder="Örn: Zeynep Kaya"
-                autocomplete="name"
-                required
-              />
+          <!-- ADIM 1: ÜNİVERSİTE E-POSTA KAYIT / GİRİŞ -->
+          <div id="login-step">
+            <div class="auth-card-header">
+              <h2>Öğrenci Girişi</h2>
+              <p>Ad soyad ve üniversite e-posta adresinizi girin; doğrulama kodu ve sihirli bağlantı e-postanıza gönderilsin.</p>
             </div>
 
-            <div class="form-group">
-              <label for="login-email">Üniversite E-posta Adresi</label>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                placeholder="ornek@ogr.cbu.edu.tr"
-                autocomplete="email"
-                required
-              />
-              <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
+            <div id="supabase-unconfigured-notice" class="alert alert-info hidden" role="status">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+              </svg>
+              <span>E-posta doğrulamasını etkinleştirmek için <strong>Supabase Ayarları</strong> bölümünden Proje URL ve Anon/Publishable Key bilgilerinizi girin.</span>
             </div>
 
-            <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
+            <div id="file-protocol-notice" class="alert alert-warn hidden" role="status">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+              </svg>
+              <span>Sihirli bağlantının otomatik dönüş yapabilmesi için uygulamayı <code>http://localhost:8000</code> gibi yerel bir sunucuda açın. Doğrulama kodu doğrudan bu ekranda çalışır.</span>
+            </div>
+
+            <form id="login-form" novalidate>
+              <div class="form-group">
+                <label for="login-name">Ad Soyad</label>
+                <input
+                  id="login-name"
+                  name="fullName"
+                  type="text"
+                  placeholder="Örn: Zeynep Kaya"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="login-email">Üniversite E-posta Adresi</label>
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  placeholder="ornek@ogr.cbu.edu.tr"
+                  autocomplete="email"
+                  required
+                />
+                <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
+              </div>
+
+              <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                </svg>
+                <span id="login-error-text"></span>
+              </div>
+
+              <button type="submit" id="send-otp-btn" class="btn btn-primary btn-block btn-lg">
+                <span>Doğrulama Kodu / Bağlantı Gönder</span>
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </form>
+
+            <div class="auth-enforcement-note">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+              </svg>
+              <span>E-posta adresiniz <strong>Supabase Auth</strong> tarafından doğrulanmadan ana panele erişim açılmaz.</span>
+            </div>
+          </div>
+
+          <!-- ADIM 2: ZORUNLU E-POSTA DOĞRULAMA EKRANI -->
+          <div id="verify-step" class="hidden">
+            <div class="verify-hero">
+              <span class="verify-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="3" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+              </span>
+              <h2>E-postanı Doğrula</h2>
+              <p>Aşağıdaki üniversite adresine doğrulama kodu ve/veya giriş bağlantısı gönderdik:</p>
+              <div class="verify-email-badge" id="verify-email-display">ornek@ogr.cbu.edu.tr</div>
+            </div>
+
+            <div id="verify-success" class="alert alert-success hidden" role="status" aria-live="polite">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+              </svg>
+              <span id="verify-success-text"></span>
+            </div>
+
+            <div id="verify-error" class="alert alert-error hidden" role="alert" aria-live="polite">
               <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
               </svg>
-              <span id="login-error-text"></span>
+              <span id="verify-error-text"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block btn-lg">
-              <span>Kampüse Giriş Yap</span>
-              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
-              </svg>
-            </button>
-          </form>
+            <form id="verify-otp-form" novalidate>
+              <div class="form-group">
+                <label for="otp-code-input">Doğrulama Kodu (6–8 hane)</label>
+                <input
+                  id="otp-code-input"
+                  class="otp-input"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="8"
+                  placeholder="000000"
+                  required
+                />
+                <span class="field-hint">Gelen kutunuzu ve gereksiz (spam) klasörünü kontrol edin. Kodu buraya girin veya e-postadaki bağlantıya tıklayın.</span>
+              </div>
 
-          <div class="auth-divider"><span>veya hızlı sunum için</span></div>
+              <button type="submit" id="verify-otp-btn" class="btn btn-emerald btn-block btn-lg">
+                <span>Doğrula ve Giriş Yap</span>
+              </button>
+            </form>
 
-          <button type="button" id="demo-login-btn" class="btn btn-emerald btn-block btn-lg">
-            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M11.983 1.907a.75.75 0 00-1.292-.657l-8.5 9.5A.75.75 0 002.75 12h6.572l-1.305 6.093a.75.75 0 001.292.657l8.5-9.5A.75.75 0 0017.25 8h-6.572l1.305-6.093z" />
-            </svg>
-            <span>Hızlı Öğrenci Girişi (Demo)</span>
-          </button>
+            <div class="verify-actions">
+              <button type="button" id="check-verification-btn" class="btn btn-outline btn-block btn-sm">
+                Bağlantıya Tıkladım, Durumu Kontrol Et
+              </button>
 
-          <p class="auth-demo-note">
-            Demo hesabı: <strong>Zeynep Kaya</strong> (<code>zeynep.kaya@ogr.cbu.edu.tr</code>)
-          </p>
+              <div class="verify-links-row">
+                <button type="button" id="resend-otp-btn" class="link-btn">
+                  Kodu / Bağlantıyı Tekrar Gönder
+                </button>
+                <button type="button" id="change-email-btn" class="link-btn link-btn-muted">
+                  Farklı E-posta Kullan
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -564,9 +651,80 @@
     </div>
   </div>
 
+  <!-- ========== SUPABASE AYARLARI MODALI ========== -->
+  <div id="supabase-config-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sb-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Kimlik Doğrulama Altyapısı</span>
+          <h2 id="sb-modal-title">Supabase Ayarları</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="supabase-config-modal" aria-label="Pencereyi kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="supabase-config-form" novalidate>
+        <div class="modal-body">
+          <p class="modal-desc">
+            Supabase panelinizdeki <strong>Project Settings → API</strong> bölümünden herkese açık <strong>Proje URL</strong> ve <strong>Anon / Publishable Key</strong> bilgilerinizi girin. Bu bilgiler yalnızca tarayıcınızda (<code>localStorage</code>) saklanır.
+          </p>
+
+          <div class="form-group">
+            <label for="sb-url-input">Supabase Proje URL</label>
+            <input
+              id="sb-url-input"
+              type="text"
+              placeholder="https://ornekproje.supabase.co"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="sb-anon-key-input">Anon / Publishable Key</label>
+            <input
+              id="sb-anon-key-input"
+              type="text"
+              placeholder="sb_publishable_... veya eyJ..."
+              autocomplete="off"
+              required
+            />
+            <span class="field-hint">Asla <code>service_role</code> (gizli) anahtarını buraya girmeyin.</span>
+          </div>
+
+          <div id="sb-config-error" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+            </svg>
+            <span id="sb-config-error-text"></span>
+          </div>
+
+          <div class="info-strip">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+            </svg>
+            <span>Supabase Auth → Email şablonunda hem <code>{{ .Token }}</code> hem <code>{{ .ConfirmationURL }}</code> kullanarak kod + bağlantı doğrulamasını birlikte açabilirsiniz.</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="sb-clear-config-btn" class="btn btn-soft-danger btn-sm" style="margin-right:auto;">Kayıtlı Ayarı Temizle</button>
+          <button type="button" class="btn btn-outline" data-close-modal="supabase-config-modal">Vazgeç</button>
+          <button type="submit" class="btn btn-emerald">Kaydet ve Bağlan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Bildirim (Toast) Alanı -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
