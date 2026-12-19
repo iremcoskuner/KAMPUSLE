@@ -13,6 +13,6 @@ window.KAMPUSLE_CONFIG = {
   SUPABASE_URL: "",
   SUPABASE_ANON_KEY: "",
   // Moderatör Paneli erişimi tanınan yetkili e-posta alan adları ve adresleri
-  MODERATOR_DOMAINS: ["ibu.edu.tr"],
-  MODERATOR_EMAILS: [],
+  MODERATOR_DOMAINS: [],
+  MODERATOR_EMAILS: ["selim.yilmaz@cbu.edu.tr", "moderator@cbu.edu.tr"],
 };

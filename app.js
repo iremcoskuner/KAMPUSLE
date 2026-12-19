@@ -5,12 +5,15 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "kampusle_state_v6";
-  const LEGACY_STORAGE_KEYS = ["kampusle_state_v5", "kampusle_state_v4", "kampusle_state_v3", "kampusle_state_v2", "kampusspor_state_v1"];
+  const STORAGE_KEY = "kampusle_state_v7";
+  const LEGACY_STORAGE_KEYS = ["kampusle_state_v6", "kampusle_state_v5", "kampusle_state_v4", "kampusle_state_v3", "kampusle_state_v2", "kampusspor_state_v1"];
   const SUPABASE_CONFIG_KEY = "kampusle_supabase_config_v1";
   const LEGACY_SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
+  const REALTIME_CHANNEL_NAME = "kampusle_realtime_v1";
+  const POLLING_INTERVAL_MS = 4000;
 
-  const DEFAULT_MODERATOR_DOMAINS = ["ibu.edu.tr"];
+  const DEFAULT_MODERATOR_DOMAINS = [];
+  const DEFAULT_MODERATOR_EMAILS = ["selim.yilmaz@cbu.edu.tr", "moderator@cbu.edu.tr"];
 
   const CATEGORIES = ["Tümü", "Spor", "Ders", "Müzik"];
 
@@ -35,13 +38,25 @@
   };
 
   const NON_UNI_EMAIL_ERROR =
-    "Bu platform yalnızca üniversite öğrencilerine özeldir. Lütfen geçerli bir üniversite/öğrenci e-posta adresi girin.";
+    "Yalnızca @cbu.edu.tr uzantılı kurumsal e-posta adresleriyle giriş yapabilirsiniz.";
 
   let supabaseClient = null;
   let activeSupabaseConfig = null;
   let authSubscription = null;
+  let supabaseRealtimeChannel = null;
+  let realtimeSyncTimerId = null;
   let resendTimerId = null;
   let resendCooldownSec = 0;
+
+  const senderTabId = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const broadcastChannel =
+    typeof window.BroadcastChannel === "function"
+      ? new window.BroadcastChannel(REALTIME_CHANNEL_NAME)
+      : null;
+  let lastSyncedUpdatedAt = 0;
+  let lastKnownRoomExpiredMap = new Map();
+  let knownNotifIdsForCurrentUser = new Set();
+  let knownNotifUserEmail = "";
 
   /* ---------- Kategori & Branş İkonları (Temiz Satır İçi SVG) ---------- */
   const CATEGORY_ICONS = {
@@ -69,7 +84,7 @@
       notifications: [
         {
           id: "ntf-seed-1",
-          recipientEmail: "zeynep.kaya@mcbu.edu.tr",
+          recipientEmail: "zeynep.kaya@cbu.edu.tr",
           type: "info",
           title: "kampüsle'ye Hoş Geldin!",
           message: "Doğrulanmış üniversite hesabınla Spor, Ders ve Müzik odalarına katılabilir veya kendi odanı açabilirsin.",
@@ -80,7 +95,7 @@
         },
         {
           id: "ntf-seed-2",
-          recipientEmail: "zeynep.kaya@mcbu.edu.tr",
+          recipientEmail: "zeynep.kaya@cbu.edu.tr",
           type: "info",
           title: "Şikayet Kaydın Alındı (BLD-101)",
           message: "BLD-101 numaralı bildirimin moderasyon ekibine ulaştı. İnceleme tamamlandığında sonuç burada görüntülenecek.",
@@ -91,7 +106,7 @@
         },
         {
           id: "ntf-seed-3",
-          recipientEmail: "ayse.yilmaz@mcbu.edu.tr",
+          recipientEmail: "ayse.yilmaz@cbu.edu.tr",
           type: "complaint_resolved",
           title: "Bildirim Sonucu (BLD-102)",
           message: "Değerlendirme sonucu: şikayet ettiğiniz kişi banlandı. Çözüm Notu: Oda katılımcılarıyla görüşülerek durum doğrulandı ve hesap askıya alındı.",
@@ -120,11 +135,11 @@
           location: "Merkez Kütüphane 2. Kat",
           capacity: 4,
           note: "Vektörler, kuvvet ve enerji soruları çözeceğiz. Çıkmış vize sorularını getireceğim.",
-          host: { name: "Ayşe Yılmaz", email: "ayse.yilmaz@mcbu.edu.tr" },
+          host: { name: "Ayşe Yılmaz", email: "ayse.yilmaz@cbu.edu.tr" },
           participants: [
-            { name: "Ayşe Yılmaz", email: "ayse.yilmaz@mcbu.edu.tr" },
-            { name: "Efe Kaya", email: "efe.kaya@mcbu.edu.tr" },
-            { name: "Zehra Demir", email: "zehra.demir@mcbu.edu.tr" },
+            { name: "Ayşe Yılmaz", email: "ayse.yilmaz@cbu.edu.tr" },
+            { name: "Efe Kaya", email: "efe.kaya@cbu.edu.tr" },
+            { name: "Zehra Demir", email: "zehra.demir@cbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-19T08:15:00Z",
@@ -147,10 +162,10 @@
           location: "Merkez Kütüphane 2. Kat",
           capacity: 4,
           note: "Limit ve türev soru çözümü yapacağız. Ders notları hazır.",
-          host: { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
+          host: { name: "Zeynep Kaya", email: "zeynep.kaya@cbu.edu.tr" },
           participants: [
-            { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
-            { name: "Mert Aydın", email: "mert.aydin@mcbu.edu.tr" },
+            { name: "Zeynep Kaya", email: "zeynep.kaya@cbu.edu.tr" },
+            { name: "Mert Aydın", email: "mert.aydin@cbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-19T07:20:00Z",
@@ -173,12 +188,12 @@
           location: "Mühendislik Fakültesi Etüt Alanı",
           capacity: 6,
           note: "Algoritma, döngüler ve temel veri yapıları üzerine soru-cevap oturumu.",
-          host: { name: "Kerem Yalçın", email: "kerem.yalcin@mcbu.edu.tr" },
+          host: { name: "Kerem Yalçın", email: "kerem.yalcin@cbu.edu.tr" },
           participants: [
-            { name: "Kerem Yalçın", email: "kerem.yalcin@mcbu.edu.tr" },
-            { name: "Aslı Güler", email: "asli.guler@mcbu.edu.tr" },
-            { name: "Yusuf Öz", email: "yusuf.oz@mcbu.edu.tr" },
-            { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
+            { name: "Kerem Yalçın", email: "kerem.yalcin@cbu.edu.tr" },
+            { name: "Aslı Güler", email: "asli.guler@cbu.edu.tr" },
+            { name: "Yusuf Öz", email: "yusuf.oz@cbu.edu.tr" },
+            { name: "Zeynep Kaya", email: "zeynep.kaya@cbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-18T15:20:00Z",
@@ -200,17 +215,17 @@
           cancelReason: "",
           capacity: 6,
           note: "3'er kişilik rotasyonlu maç yapacağız. File ve maç topu hazır.",
-          host: { name: "Elif Demir", email: "elif.demir@mcbu.edu.tr" },
+          host: { name: "Elif Demir", email: "elif.demir@cbu.edu.tr" },
           participants: [
-            { name: "Elif Demir", email: "elif.demir@mcbu.edu.tr" },
-            { name: "Mert Aydın", email: "mert.aydin@mcbu.edu.tr" },
-            { name: "Selin Arslan", email: "selin.arslan@mcbu.edu.tr" },
-            { name: "Caner Öztürk", email: "caner.ozturk@mcbu.edu.tr" },
-            { name: "Ece Yıldız", email: "ece.yildiz@mcbu.edu.tr" },
-            { name: "Kaan Şahin", email: "kaan.sahin@mcbu.edu.tr" },
+            { name: "Elif Demir", email: "elif.demir@cbu.edu.tr" },
+            { name: "Mert Aydın", email: "mert.aydin@cbu.edu.tr" },
+            { name: "Selin Arslan", email: "selin.arslan@cbu.edu.tr" },
+            { name: "Caner Öztürk", email: "caner.ozturk@cbu.edu.tr" },
+            { name: "Ece Yıldız", email: "ece.yildiz@cbu.edu.tr" },
+            { name: "Kaan Şahin", email: "kaan.sahin@cbu.edu.tr" },
           ],
           waitlist: [
-            { name: "Buse Çelik", email: "buse.celik@mcbu.edu.tr" },
+            { name: "Buse Çelik", email: "buse.celik@cbu.edu.tr" },
           ],
           createdAt: "2026-12-18T11:30:00Z",
         },
@@ -231,10 +246,10 @@
           cancelReason: "",
           capacity: 4,
           note: "30 dakika ısınma ve ralli, ardından çiftler seti oynayacağız. Toplar benden.",
-          host: { name: "Deniz Karaca", email: "deniz.karaca@mcbu.edu.tr" },
+          host: { name: "Deniz Karaca", email: "deniz.karaca@cbu.edu.tr" },
           participants: [
-            { name: "Deniz Karaca", email: "deniz.karaca@mcbu.edu.tr" },
-            { name: "Ozan Güneş", email: "ozan.gunes@mcbu.edu.tr" },
+            { name: "Deniz Karaca", email: "deniz.karaca@cbu.edu.tr" },
+            { name: "Ozan Güneş", email: "ozan.gunes@cbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-18T14:40:00Z",
@@ -256,16 +271,16 @@
           cancelReason: "",
           capacity: 12,
           note: "6'ya 6 dostluk maçı. Kaleci eldiveni ve yedek yeleklerimiz mevcut.",
-          host: { name: "Burak Yavuz", email: "burak.yavuz@mcbu.edu.tr" },
+          host: { name: "Burak Yavuz", email: "burak.yavuz@cbu.edu.tr" },
           participants: [
-            { name: "Burak Yavuz", email: "burak.yavuz@mcbu.edu.tr" },
-            { name: "Salih Eren", email: "salih.eren@mcbu.edu.tr" },
-            { name: "Yiğit Kılıç", email: "yigit.kilic@mcbu.edu.tr" },
-            { name: "Onur Yalçın", email: "onur.yalcin@mcbu.edu.tr" },
-            { name: "Barış Çetin", email: "baris.cetin@mcbu.edu.tr" },
-            { name: "Eren Taş", email: "eren.tas@mcbu.edu.tr" },
-            { name: "Alper Şen", email: "alper.sen@mcbu.edu.tr" },
-            { name: "Sarp Bulut", email: "sarp.bulut@mcbu.edu.tr" },
+            { name: "Burak Yavuz", email: "burak.yavuz@cbu.edu.tr" },
+            { name: "Salih Eren", email: "salih.eren@cbu.edu.tr" },
+            { name: "Yiğit Kılıç", email: "yigit.kilic@cbu.edu.tr" },
+            { name: "Onur Yalçın", email: "onur.yalcin@cbu.edu.tr" },
+            { name: "Barış Çetin", email: "baris.cetin@cbu.edu.tr" },
+            { name: "Eren Taş", email: "eren.tas@cbu.edu.tr" },
+            { name: "Alper Şen", email: "alper.sen@cbu.edu.tr" },
+            { name: "Sarp Bulut", email: "sarp.bulut@cbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-18T16:10:00Z",
@@ -286,10 +301,10 @@
           location: "Öğrenci Yaşam Merkezi Müzik Odası 1",
           capacity: 4,
           note: "Temel akor geçişleri ve ritim çalışması yapacağız. Kendi akustik gitarınızı getirmeniz yeterli.",
-          host: { name: "Deniz Aksoy", email: "deniz.aksoy@mcbu.edu.tr" },
+          host: { name: "Deniz Aksoy", email: "deniz.aksoy@cbu.edu.tr" },
           participants: [
-            { name: "Deniz Aksoy", email: "deniz.aksoy@mcbu.edu.tr" },
-            { name: "Nilay Şahin", email: "nilay.sahin@mcbu.edu.tr" },
+            { name: "Deniz Aksoy", email: "deniz.aksoy@cbu.edu.tr" },
+            { name: "Nilay Şahin", email: "nilay.sahin@cbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-19T07:50:00Z",
@@ -310,15 +325,15 @@
           location: "Kültür Merkezi Akustik Prova Salonu",
           capacity: 4,
           note: "Nefes kontrolü, diyafram kullanımı ve iki sesli uyum egzersizleri yapacağız.",
-          host: { name: "İrem Tunç", email: "irem.tunc@mcbu.edu.tr" },
+          host: { name: "İrem Tunç", email: "irem.tunc@cbu.edu.tr" },
           participants: [
-            { name: "İrem Tunç", email: "irem.tunc@mcbu.edu.tr" },
-            { name: "Cemre Kılıç", email: "cemre.kilic@mcbu.edu.tr" },
-            { name: "Doruk Arslan", email: "doruk.arslan@mcbu.edu.tr" },
-            { name: "Melike Koç", email: "melike.koc@mcbu.edu.tr" },
+            { name: "İrem Tunç", email: "irem.tunc@cbu.edu.tr" },
+            { name: "Cemre Kılıç", email: "cemre.kilic@cbu.edu.tr" },
+            { name: "Doruk Arslan", email: "doruk.arslan@cbu.edu.tr" },
+            { name: "Melike Koç", email: "melike.koc@cbu.edu.tr" },
           ],
           waitlist: [
-            { name: "Oğuzhan Er", email: "oguzhan.er@mcbu.edu.tr" },
+            { name: "Oğuzhan Er", email: "oguzhan.er@cbu.edu.tr" },
           ],
           createdAt: "2026-12-18T17:10:00Z",
         },
@@ -339,10 +354,10 @@
           location: "Öğrenci Yaşam Merkezi Masa Tenisi Alanı",
           capacity: 4,
           note: "Ders arası hızlı masa tenisi buluşması.",
-          host: { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
+          host: { name: "Zeynep Kaya", email: "zeynep.kaya@cbu.edu.tr" },
           participants: [
-            { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
-            { name: "Mert Aydın", email: "mert.aydin@mcbu.edu.tr" },
+            { name: "Zeynep Kaya", email: "zeynep.kaya@cbu.edu.tr" },
+            { name: "Mert Aydın", email: "mert.aydin@cbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-17T10:00:00Z",
@@ -352,7 +367,7 @@
         {
           id: "kln-mod-1",
           name: "Selim Yılmaz",
-          email: "selim.yilmaz@ibu.edu.tr",
+          email: "selim.yilmaz@cbu.edu.tr",
           department: "Öğrenci İşleri ve Moderasyon",
           role: "Moderatör",
           status: "Aktif",
@@ -362,7 +377,7 @@
         {
           id: "kln-ogr-demo",
           name: "Zeynep Kaya",
-          email: "zeynep.kaya@mcbu.edu.tr",
+          email: "zeynep.kaya@cbu.edu.tr",
           department: "Makine Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
@@ -372,7 +387,7 @@
         {
           id: "kln-ogr-1",
           name: "Ayşe Yılmaz",
-          email: "ayse.yilmaz@mcbu.edu.tr",
+          email: "ayse.yilmaz@cbu.edu.tr",
           department: "Endüstri Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
@@ -382,7 +397,7 @@
         {
           id: "kln-ogr-2",
           name: "Burak Yavuz",
-          email: "burak.yavuz@mcbu.edu.tr",
+          email: "burak.yavuz@cbu.edu.tr",
           department: "İnşaat Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
@@ -392,7 +407,7 @@
         {
           id: "kln-ogr-3",
           name: "Deniz Aksoy",
-          email: "deniz.aksoy@mcbu.edu.tr",
+          email: "deniz.aksoy@cbu.edu.tr",
           department: "Mimarlık",
           role: "Öğrenci",
           status: "Aktif",
@@ -402,7 +417,7 @@
         {
           id: "kln-ogr-4",
           name: "Elif Demir",
-          email: "elif.demir@mcbu.edu.tr",
+          email: "elif.demir@cbu.edu.tr",
           department: "Elektrik-Elektronik Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
@@ -412,7 +427,7 @@
         {
           id: "kln-ogr-5",
           name: "İrem Tunç",
-          email: "irem.tunc@mcbu.edu.tr",
+          email: "irem.tunc@cbu.edu.tr",
           department: "Müzik Bölümü",
           role: "Öğrenci",
           status: "Aktif",
@@ -422,7 +437,7 @@
         {
           id: "kln-ogr-6",
           name: "Kerem Yalçın",
-          email: "kerem.yalcin@mcbu.edu.tr",
+          email: "kerem.yalcin@cbu.edu.tr",
           department: "Bilgisayar Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
@@ -432,7 +447,7 @@
         {
           id: "kln-ogr-7",
           name: "Salih Eren",
-          email: "salih.eren@mcbu.edu.tr",
+          email: "salih.eren@cbu.edu.tr",
           department: "İşletme",
           role: "Öğrenci",
           status: "Aktif",
@@ -442,7 +457,7 @@
         {
           id: "kln-ogr-8",
           name: "Okan Demir",
-          email: "okan.demir@mcbu.edu.tr",
+          email: "okan.demir@cbu.edu.tr",
           department: "Endüstri Mühendisliği",
           role: "Öğrenci",
           status: "Banlandı",
@@ -455,7 +470,7 @@
           id: "BLD-101",
           category: "Spor",
           target: "Futbol • Maç — Salih Eren",
-          reportedUserEmail: "salih.eren@mcbu.edu.tr",
+          reportedUserEmail: "salih.eren@cbu.edu.tr",
           type: "Buluşmaya Gelmedi",
           description:
             "Perşembe halı saha maçına kayıt olup yer ayırttı ancak maç saatinde bilgi vermeden gelmedi. Yedek sıradaki bir arkadaşımız boş yere bekledi.",
@@ -466,14 +481,14 @@
           reviewedBy: "",
           reviewedAt: "",
           reporterName: "Zeynep Kaya",
-          reporterEmail: "zeynep.kaya@mcbu.edu.tr",
+          reporterEmail: "zeynep.kaya@cbu.edu.tr",
           date: "18 Aralık 2026, 21:30",
         },
         {
           id: "BLD-102",
           category: "Ders",
           target: "Endüstri Mühendisliği • FİZ 101 • Çalışma Odası",
-          reportedUserEmail: "okan.demir@mcbu.edu.tr",
+          reportedUserEmail: "okan.demir@cbu.edu.tr",
           type: "Konu Dışı / Uygunsuz Oda",
           description:
             "Çalışma odasına kayıt olan bir katılımcı ders yerine alakasız konular açarak diğer öğrencilerin odaklanmasını engelledi.",
@@ -485,7 +500,7 @@
           reviewedBy: "Selim Yılmaz (Moderatör)",
           reviewedAt: "17 Aralık 2026, 09:40",
           reporterName: "Ayşe Yılmaz",
-          reporterEmail: "ayse.yilmaz@mcbu.edu.tr",
+          reporterEmail: "ayse.yilmaz@cbu.edu.tr",
           date: "16 Aralık 2026, 17:20",
         },
       ],
@@ -517,7 +532,10 @@
   function getConfiguredModeratorEmails() {
     const cfg = window.KAMPUSLE_CONFIG || {};
     const list = Array.isArray(cfg.MODERATOR_EMAILS) ? cfg.MODERATOR_EMAILS : [];
-    return list.map((e) => String(e || "").trim().toLowerCase()).filter(Boolean);
+    const merged = [...DEFAULT_MODERATOR_EMAILS, ...list];
+    return Array.from(
+      new Set(merged.map((e) => String(e || "").trim().toLowerCase()).filter(Boolean))
+    );
   }
 
   function isModeratorEmail(email) {
@@ -790,17 +808,210 @@
     }
   }
 
-  function saveState() {
+  function saveState({ broadcast = true } = {}) {
     try {
+      state.updatedAt = Date.now();
+      lastSyncedUpdatedAt = state.updatedAt;
+      refreshRoomExpiredSnapshot();
+      syncKnownNotificationIds(false);
+
       // Güvenlik: currentUser localStorage'da oturum kanıtı olarak saklanmaz.
       const toStore = {
         ...state,
         currentUser: null,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+
+      if (broadcast) {
+        if (broadcastChannel) {
+          broadcastChannel.postMessage({
+            type: "state_sync",
+            senderTabId,
+            updatedAt: state.updatedAt,
+            payload: toStore,
+          });
+        }
+        if (supabaseRealtimeChannel) {
+          supabaseRealtimeChannel
+            .send({
+              type: "broadcast",
+              event: "state_sync",
+              payload: {
+                senderTabId,
+                updatedAt: state.updatedAt,
+                stateSnapshot: toStore,
+              },
+            })
+            .catch(() => {});
+        }
+      }
     } catch {
       // Depolama kotası dolu veya erişilemiyor
     }
+  }
+
+  function syncKnownNotificationIds(reset = false) {
+    const currentEmail = state.currentUser ? String(state.currentUser.email || "").toLowerCase() : "";
+    if (reset || !currentEmail || currentEmail !== knownNotifUserEmail) {
+      knownNotifIdsForCurrentUser = new Set();
+      knownNotifUserEmail = currentEmail;
+    }
+    if (!currentEmail) return;
+    getUserNotifications().forEach((n) => {
+      if (n && n.id) knownNotifIdsForCurrentUser.add(n.id);
+    });
+  }
+
+  function refreshRoomExpiredSnapshot() {
+    const nextMap = new Map();
+    if (Array.isArray(state.rooms)) {
+      state.rooms.forEach((room) => {
+        if (room && room.id) {
+          nextMap.set(room.id, isRoomExpired(room));
+        }
+      });
+    }
+    lastKnownRoomExpiredMap = nextMap;
+  }
+
+  function checkRoomExpirationsAndRefresh() {
+    if (!Array.isArray(state.rooms)) return false;
+    let changed = state.rooms.length !== lastKnownRoomExpiredMap.size;
+    if (!changed) {
+      for (const room of state.rooms) {
+        if (!room || !room.id) continue;
+        if (lastKnownRoomExpiredMap.get(room.id) !== isRoomExpired(room)) {
+          changed = true;
+          break;
+        }
+      }
+    }
+    if (!changed) return false;
+    refreshRoomExpiredSnapshot();
+    renderApp();
+    return true;
+  }
+
+  function applyExternalStateSnapshot(parsed) {
+    if (!parsed || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.complaints)) {
+      return false;
+    }
+    const incomingUpdatedAt = Number(parsed.updatedAt || 0);
+    if (incomingUpdatedAt && incomingUpdatedAt <= lastSyncedUpdatedAt) {
+      return false;
+    }
+    lastSyncedUpdatedAt = incomingUpdatedAt || Date.now();
+
+    state.users = ensureSeedUsersPresent(parsed.users);
+    state.rooms = parsed.rooms.map(normalizeRoom).filter(Boolean);
+    state.complaints = parsed.complaints.map(normalizeComplaint).filter(Boolean);
+    state.notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+    state.nextComplaintNum = parsed.nextComplaintNum || state.nextComplaintNum;
+    state.updatedAt = lastSyncedUpdatedAt;
+
+    if (state.currentUser) {
+      const currentEmail = String(state.currentUser.email || "").toLowerCase();
+      if (currentEmail !== knownNotifUserEmail) {
+        syncKnownNotificationIds(true);
+      } else {
+        const userNotifs = getUserNotifications();
+        const newlyArrived = userNotifs.filter((n) => n && n.id && !knownNotifIdsForCurrentUser.has(n.id));
+        newlyArrived.slice(0, 3).forEach((n) => {
+          const variant =
+            n.type === "room_cancelled"
+              ? "orange"
+              : n.type === "complaint_resolved" && String(n.message || "").includes("banlandı")
+                ? "danger"
+                : "success";
+          showToast(`${n.title}: ${n.message}`, variant);
+        });
+        syncKnownNotificationIds(false);
+      }
+    }
+
+    refreshRoomExpiredSnapshot();
+    renderApp();
+    return true;
+  }
+
+  function pollLocalStateForUpdates() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Number(parsed.updatedAt || 0) > lastSyncedUpdatedAt) {
+          applyExternalStateSnapshot(parsed);
+          return;
+        }
+      }
+    } catch {
+      // Yoksay
+    }
+    checkRoomExpirationsAndRefresh();
+  }
+
+  function setupSupabaseRealtime() {
+    if (!supabaseClient || typeof supabaseClient.channel !== "function") return;
+    if (supabaseRealtimeChannel) {
+      try {
+        supabaseClient.removeChannel(supabaseRealtimeChannel);
+      } catch {
+        // Yoksay
+      }
+      supabaseRealtimeChannel = null;
+    }
+
+    try {
+      supabaseRealtimeChannel = supabaseClient
+        .channel("kampusle-live")
+        .on("broadcast", { event: "state_sync" }, ({ payload }) => {
+          if (payload?.senderTabId === senderTabId) return;
+          if (payload?.stateSnapshot) {
+            applyExternalStateSnapshot(payload.stateSnapshot);
+          } else {
+            pollLocalStateForUpdates();
+          }
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "rooms" }, () => {
+          pollLocalStateForUpdates();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "room_participants" }, () => {
+          pollLocalStateForUpdates();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, () => {
+          pollLocalStateForUpdates();
+        })
+        .subscribe();
+    } catch {
+      supabaseRealtimeChannel = null;
+    }
+  }
+
+  function startRealtimeSync() {
+    refreshRoomExpiredSnapshot();
+    syncKnownNotificationIds(true);
+
+    if (broadcastChannel) {
+      broadcastChannel.addEventListener("message", (event) => {
+        const data = event?.data;
+        if (!data || data.type !== "state_sync" || data.senderTabId === senderTabId) return;
+        applyExternalStateSnapshot(data.payload);
+      });
+    }
+
+    window.addEventListener("storage", (event) => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      try {
+        applyExternalStateSnapshot(JSON.parse(event.newValue));
+      } catch {
+        // Yoksay
+      }
+    });
+
+    if (realtimeSyncTimerId) {
+      window.clearInterval(realtimeSyncTimerId);
+    }
+    realtimeSyncTimerId = window.setInterval(pollLocalStateForUpdates, POLLING_INTERVAL_MS);
   }
 
   function escapeHtml(value) {
@@ -837,20 +1048,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned)) {
       return false;
     }
-    const domain = cleaned.split("@")[1];
-    // Üniversite / akademik uzantı kuralları
-    if (
-      domain.endsWith(".edu.tr") ||
-      domain.endsWith(".edu") ||
-      domain.endsWith(".ac.tr") ||
-      domain.endsWith(".ac.uk") ||
-      /\.edu\.[a-z]{2}$/.test(domain) ||
-      domain === "ogr.cbu.edu.tr" ||
-      domain === "cbu.edu.tr"
-    ) {
-      return true;
-    }
-    return false;
+    return cleaned.endsWith("@cbu.edu.tr");
   }
 
   function getCategorySlug(category) {
@@ -1293,7 +1491,7 @@
         saveState();
         renderApp();
         showModLoginError(
-          "Bu e-posta adresi moderatör yetkisine sahip değil. Yetkili bir e-posta (@ibu.edu.tr) kullanın veya Öğrenci Girişi sekmesinden giriş yapın."
+          "Bu e-posta adresi moderatör yetkisine sahip değil. Yetkili bir e-posta (@cbu.edu.tr) kullanın veya Öğrenci Girişi sekmesinden giriş yapın."
         );
         return false;
       }
@@ -1360,6 +1558,14 @@
       authSubscription.unsubscribe();
       authSubscription = null;
     }
+    if (supabaseRealtimeChannel && supabaseClient && typeof supabaseClient.removeChannel === "function") {
+      try {
+        supabaseClient.removeChannel(supabaseRealtimeChannel);
+      } catch {
+        // Yoksay
+      }
+    }
+    supabaseRealtimeChannel = null;
     supabaseClient = null;
     activeSupabaseConfig = resolveSupabaseConfig();
 
@@ -1418,6 +1624,7 @@
       }
     });
     authSubscription = listenerData?.subscription || null;
+    setupSupabaseRealtime();
 
     consumeUrlAuthErrors();
 
@@ -1515,6 +1722,22 @@
       appShell.classList.add("hidden");
       renderAuthStepUI();
       renderAuthStats();
+      return;
+    }
+
+    // Zorunlu @cbu.edu.tr kurumsal e-posta doğrulaması (oturum ve profil kontrolü)
+    if (!isValidUniversityEmail(state.currentUser.email)) {
+      if (supabaseClient) {
+        supabaseClient.auth.signOut().catch(() => {});
+      }
+      state.currentUser = null;
+      state.pendingVerification = null;
+      authScreen.classList.remove("hidden");
+      bannedScreen.classList.add("hidden");
+      appShell.classList.add("hidden");
+      renderAuthStepUI();
+      renderAuthStats();
+      showLoginError(NON_UNI_EMAIL_ERROR);
       return;
     }
 
@@ -3145,7 +3368,7 @@
     // Tek Tıkla Demo Öğrenci Girişi (E-posta Doğrulaması Beklemeden)
     document.getElementById("demo-student-login-btn").addEventListener("click", () => {
       hideLoginError();
-      const demoEmail = "zeynep.kaya@mcbu.edu.tr";
+      const demoEmail = "zeynep.kaya@cbu.edu.tr";
       const demoName = "Zeynep Kaya";
       const record = upsertCurrentUserRecord({
         id: "kln-ogr-demo",
@@ -3201,7 +3424,7 @@
       const existingRecord = getUserByEmail(email);
       if (!isModeratorEmail(email) && (!existingRecord || existingRecord.role !== "Moderatör")) {
         showModLoginError(
-          "Bu e-posta adresi moderatör yetkisine sahip değil. Yetkili bir e-posta (@ibu.edu.tr) kullanın veya \"Demo Moderatör Olarak Gir\" butonunu deneyin."
+          "Bu e-posta adresi moderatör yetkisine sahip değil. Yetkili bir e-posta (@cbu.edu.tr) kullanın veya \"Demo Moderatör Olarak Gir\" butonunu deneyin."
         );
         return;
       }
@@ -3251,7 +3474,7 @@
     // Tek Tıkla Demo Moderatör Girişi (E-posta Doğrulaması Beklemeden)
     document.getElementById("demo-moderator-login-btn").addEventListener("click", () => {
       hideModLoginError();
-      const demoEmail = "selim.yilmaz@ibu.edu.tr";
+      const demoEmail = "selim.yilmaz@cbu.edu.tr";
       const demoName = "Selim Yılmaz";
       const record = upsertCurrentUserRecord({
         id: "kln-mod-1",
@@ -4145,6 +4368,7 @@
 
   /* ---------- Başlat ---------- */
   bindEvents();
+  startRealtimeSync();
   renderApp();
   initSupabaseClient();
 })();
