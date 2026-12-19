@@ -1,0 +1,45 @@
+# Araç / asistan geçici çalışma dosyaları
+.agent/
+.agents/
+.gemini/
+.scratch/
+scratch/
+tmp/
+temp/
+
+# Günlük (log) ve geçici dosyalar
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# Python önbellek ve sanal ortam dosyaları
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node.js / derleme / test çıktıları
+node_modules/
+dist/
+build/
+.cache/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ortam değişkenleri ve gizli anahtarlar
+.env
+.env.local
+.env.*.local
+
+# İşletim sistemi ve editör dosyaları
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

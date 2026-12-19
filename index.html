@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KampüsSpor — Üniversite Spor Partneri ve Oda Platformu</title>
+  <meta
+    name="description"
+    content="KampüsSpor, üniversite öğrencilerinin kampüste hızlıca spor partneri bulmasını, maç odası kurmasını ve güvenle spor yapmasını sağlayan topluluk platformudur."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========== GİRİŞ EKRANI (YALNIZCA ÜNİVERSİTE E-POSTASI) ========== -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-bg-shape auth-bg-orange" aria-hidden="true"></div>
+    <div class="auth-bg-shape auth-bg-emerald" aria-hidden="true"></div>
+
+    <div class="auth-container">
+      <section class="auth-hero">
+        <div class="brand-lockup brand-lockup-light">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.6" />
+              <path d="M5.5 12.5C11 12.5 16.5 16 20 26.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M26.5 13C21 13.5 14 17 10 26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M12.5 4.2C14.5 9 18.5 13.5 27.5 17.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-text">Kampüs<span>Spor</span></span>
+        </div>
+
+        <span class="hero-eyebrow">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+          </svg>
+          Yalnızca Doğrulanmış Üniversite Öğrencileri
+        </span>
+
+        <h1>Partner Bulamadığın İçin Sporu Erteleme.</h1>
+        <p class="auth-lead">
+          Kampüsündeki voleybol, tenis, futbol, basketbol ve badminton odalarına tek tıkla katıl ya da kendi maçını hemen oluştur.
+        </p>
+
+        <div class="auth-features">
+          <div class="auth-feature">
+            <span class="auth-feature-icon icon-orange" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <div>
+              <strong>Hızlı Takım & Partner Eşleşmesi</strong>
+              <span>Seviyene ve programına uygun kampüs maçlarını gör.</span>
+            </div>
+          </div>
+
+          <div class="auth-feature">
+            <span class="auth-feature-icon icon-emerald" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <div>
+              <strong>Güvenli Kampüs Topluluğu</strong>
+              <span>Üniversite e-postası kontrolü ve Şikayet Kutusu ile fair play.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-live-stats" id="auth-live-stats">
+          <div class="auth-stat">
+            <span class="auth-stat-value" id="auth-stat-rooms">7</span>
+            <span class="auth-stat-label">Aktif Oda</span>
+          </div>
+          <div class="auth-stat">
+            <span class="auth-stat-value" id="auth-stat-open">5</span>
+            <span class="auth-stat-label">Katılıma Açık</span>
+          </div>
+          <div class="auth-stat">
+            <span class="auth-stat-value" id="auth-stat-players">30</span>
+            <span class="auth-stat-label">Kayıtlı Oyuncu</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-card-wrap">
+        <div class="auth-card">
+          <div class="auth-card-header">
+            <h2>Öğrenci Girişi</h2>
+            <p>Devam etmek için ad soyad ve geçerli üniversite e-posta adresinizi girin.</p>
+          </div>
+
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-name">Ad Soyad</label>
+              <input
+                id="login-name"
+                name="fullName"
+                type="text"
+                placeholder="Örn: Zeynep Kaya"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="login-email">Üniversite E-posta Adresi</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                placeholder="ornek@ogr.cbu.edu.tr"
+                autocomplete="email"
+                required
+              />
+              <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
+            </div>
+
+            <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+              </svg>
+              <span id="login-error-text"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+              <span>Kampüse Giriş Yap</span>
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </form>
+
+          <div class="auth-divider"><span>veya hızlı sunum için</span></div>
+
+          <button type="button" id="demo-login-btn" class="btn btn-emerald btn-block btn-lg">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M11.983 1.907a.75.75 0 00-1.292-.657l-8.5 9.5A.75.75 0 002.75 12h6.572l-1.305 6.093a.75.75 0 001.292.657l8.5-9.5A.75.75 0 0017.25 8h-6.572l1.305-6.093z" />
+            </svg>
+            <span>Hızlı Öğrenci Girişi (Demo)</span>
+          </button>
+
+          <p class="auth-demo-note">
+            Demo hesabı: <strong>Zeynep Kaya</strong> (<code>zeynep.kaya@ogr.cbu.edu.tr</code>)
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ========== ANA UYGULAMA EKRANI ========== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Üst Gezinme Çubuğu -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand-lockup brand-btn" id="brand-home-btn" aria-label="KampüsSpor ana sayfa">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.6" />
+              <path d="M5.5 12.5C11 12.5 16.5 16 20 26.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M26.5 13C21 13.5 14 17 10 26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M12.5 4.2C14.5 9 18.5 13.5 27.5 17.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-text">Kampüs<span>Spor</span></span>
+        </button>
+
+        <nav class="topbar-nav" aria-label="Ana gezinme">
+          <button type="button" class="nav-tab active" data-view="rooms" id="tab-rooms">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Spor Odaları</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-view="complaints" id="tab-complaints">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>Şikayet Kutusu</span>
+            <span class="nav-count" id="complaints-nav-count">0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="open-create-modal-btn">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+            </svg>
+            <span>Yeni Oda Aç</span>
+          </button>
+
+          <div class="student-badge" id="student-badge" title="Aktif öğrenci hesabı">
+            <span class="student-avatar" id="student-avatar">ZK</span>
+            <div class="student-info">
+              <span class="student-name" id="student-name">Zeynep Kaya</span>
+              <span class="student-email" id="student-email">zeynep.kaya@ogr.cbu.edu.tr</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-ghost btn-icon" id="logout-btn" title="Çıkış Yap" aria-label="Çıkış Yap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ===== SPOR ODALARI GÖRÜNÜMÜ ===== -->
+      <section id="view-rooms" class="view-section">
+        <!-- Enerjik Üst Özet Kartı -->
+        <div class="dashboard-banner">
+          <div class="banner-copy">
+            <span class="banner-kicker">Kampüs İçi Aktif Yaşam</span>
+            <h1>Bugün Hangi Sahada Buluşuyoruz?</h1>
+            <p>Sana uygun spor odasını seç, yerini hemen ayırt veya takım arkadaşı bulmak için yeni bir oda aç.</p>
+          </div>
+          <div class="banner-stats">
+            <div class="stat-pill">
+              <span class="stat-value" id="stat-total-rooms">0</span>
+              <span class="stat-label">Toplam Oda</span>
+            </div>
+            <div class="stat-pill stat-pill-emerald">
+              <span class="stat-value" id="stat-open-rooms">0</span>
+              <span class="stat-label">Açık Oda</span>
+            </div>
+            <div class="stat-pill stat-pill-orange">
+              <span class="stat-value" id="stat-joined-rooms">0</span>
+              <span class="stat-label">Katıldığım</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value" id="stat-total-players">0</span>
+              <span class="stat-label">Toplam Oyuncu</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtreleme ve Arama Alanı -->
+        <div class="controls-bar">
+          <div class="sport-filters" id="sport-filters" role="tablist" aria-label="Spor türü filtreleri">
+            <!-- JS tarafından doldurulacak -->
+          </div>
+
+          <div class="search-and-status">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="room-search-input"
+                placeholder="Oda, saha veya kurucu ara..."
+                aria-label="Oda, saha veya kurucu ara"
+              />
+            </div>
+
+            <div class="status-chips" role="group" aria-label="Oda durumu filtresi">
+              <button type="button" class="status-chip active" data-status-filter="all">Tümü</button>
+              <button type="button" class="status-chip" data-status-filter="open">Müsait</button>
+              <button type="button" class="status-chip" data-status-filter="joined">Katıldıklarım</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sonuç Bilgisi -->
+        <div class="results-meta">
+          <span id="results-count-text">0 oda gösteriliyor</span>
+          <button type="button" class="link-btn hidden" id="clear-filters-btn">Filtreleri Temizle</button>
+        </div>
+
+        <!-- Oda Kartları Izgarası -->
+        <div id="rooms-grid" class="rooms-grid">
+          <!-- JS tarafından doldurulacak -->
+        </div>
+
+        <!-- Boş Arama Durumu -->
+        <div id="rooms-empty" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+          </div>
+          <h3>Aramana Uygun Oda Bulunamadı</h3>
+          <p>Farklı bir spor türü veya filtre seçebilir ya da bu saatte yeni bir oda oluşturabilirsin.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-outline" id="empty-reset-btn">Tüm Odaları Göster</button>
+            <button type="button" class="btn btn-primary" id="empty-create-btn">Yeni Oda Aç</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ŞİKAYET KUTUSU GÖRÜNÜMÜ ===== -->
+      <section id="view-complaints" class="view-section hidden">
+        <div class="complaints-banner">
+          <div class="complaints-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <span class="banner-kicker kicker-emerald">Güvenlik ve Fair Play</span>
+            <h1>Şikayet Kutusu</h1>
+            <p>
+              Etkinliklerin yalnızca spor odaklı, saygılı ve güvenli kalması için uygunsuz davranışları, taşkınlığı veya maça katılmama durumlarını buradan bildirebilirsiniz. Tüm kayıtlar gizlilikle incelenir.
+            </p>
+          </div>
+        </div>
+
+        <div class="complaints-layout">
+          <!-- Şikayet Formu -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Yeni Bildirim Oluştur</h2>
+              <p>Olayı kısaca açıklayın; kampüs spor topluluğu moderasyon ekibi kaydı hemen incelemeye alır.</p>
+            </div>
+
+            <form id="complaint-form" novalidate>
+              <div class="form-group">
+                <label for="complaint-target">Şikayet Edilen Kişi / Oda</label>
+                <input
+                  id="complaint-target"
+                  type="text"
+                  list="complaint-target-suggestions"
+                  placeholder="Örn: Pazartesi 17.00 Voleybol Maçı / İsim"
+                  required
+                />
+                <datalist id="complaint-target-suggestions"></datalist>
+              </div>
+
+              <div class="form-group">
+                <label for="complaint-type">İhlal Türü</label>
+                <select id="complaint-type" required>
+                  <option value="Spor amacından sapma / taşkınlık">Spor amacından sapma / taşkınlık</option>
+                  <option value="Rahatsız edici davranış">Rahatsız edici davranış</option>
+                  <option value="Odaya gelip maça katılmama">Odaya gelip maça katılmama</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="complaint-description">Açıklama</label>
+                <textarea
+                  id="complaint-description"
+                  rows="4"
+                  placeholder="Yaşanan durumu tarih, saha ve kısa detaylarla paylaşın..."
+                  required
+                ></textarea>
+              </div>
+
+              <div id="complaint-error" class="alert alert-error hidden" role="alert">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                </svg>
+                <span id="complaint-error-text"></span>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M3.105 2.289a.75.75 0 00-.826.95l1.414 4.925A1.5 1.5 0 005.135 9.25h6.115a.75.75 0 010 1.5H5.135a1.5 1.5 0 00-1.442 1.086l-1.414 4.926a.75.75 0 00.826.95 28.896 28.896 0 0015.293-7.154.75.75 0 000-1.115A28.897 28.897 0 003.105 2.289z" />
+                </svg>
+                <span>Bildirimi Gönder</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Kayıtlı Bildirimler Listesi -->
+          <div class="panel-card">
+            <div class="panel-header panel-header-row">
+              <div>
+                <h2>Gönderilen Bildirimler</h2>
+                <p>Bildirim durumlarını buradan takip edebilirsiniz.</p>
+              </div>
+              <span class="pill-count" id="complaints-total-badge">0 Kayıt</span>
+            </div>
+
+            <div id="complaints-list" class="complaints-list">
+              <!-- JS tarafından doldurulacak -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span><strong>KampüsSpor</strong> — Üniversite öğrencileri için güvenli spor partneri platformu.</span>
+        <button type="button" class="link-btn" id="reset-demo-btn">Demo Verilerini Sıfırla</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========== YENİ ODA AÇ MODALI ========== -->
+  <div id="create-room-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Yeni Etkinlik</span>
+          <h2 id="create-modal-title">Yeni Oda Aç</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="create-room-modal" aria-label="Pencereyi kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="create-room-form" novalidate>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="room-sport">Spor Türü</label>
+              <select id="room-sport" required>
+                <option value="Voleybol">Voleybol</option>
+                <option value="Tenis">Tenis</option>
+                <option value="Futbol">Futbol</option>
+                <option value="Basketbol">Basketbol</option>
+                <option value="Badminton">Badminton</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="room-level">Seviye Etiketi</label>
+              <select id="room-level" required>
+                <option value="Keyfine / Başlangıç">Keyfine / Başlangıç</option>
+                <option value="Orta Seviye">Orta Seviye</option>
+                <option value="Maç">Maç</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="room-title">Oda Başlığı</label>
+            <input
+              id="room-title"
+              type="text"
+              placeholder="Örn: Salı 18.00 Voleybol Maçı"
+              maxlength="70"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="room-datetime">Gün ve Saat</label>
+              <input
+                id="room-datetime"
+                type="text"
+                placeholder="Örn: Salı, 18:00 - 19:30"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="room-capacity">Kontenjan (Kişi)</label>
+              <select id="room-capacity" required>
+                <option value="2">2 Oyuncu</option>
+                <option value="3">3 Oyuncu</option>
+                <option value="4">4 Oyuncu</option>
+                <option value="5">5 Oyuncu</option>
+                <option value="6" selected>6 Oyuncu</option>
+                <option value="7">7 Oyuncu</option>
+                <option value="8">8 Oyuncu</option>
+                <option value="9">9 Oyuncu</option>
+                <option value="10">10 Oyuncu</option>
+                <option value="11">11 Oyuncu</option>
+                <option value="12">12 Oyuncu</option>
+                <option value="13">13 Oyuncu</option>
+                <option value="14">14 Oyuncu</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="room-location">Saha / Konum</label>
+            <input
+              id="room-location"
+              type="text"
+              list="campus-locations"
+              placeholder="Örn: Kampüs Açık Spor Sahası"
+              required
+            />
+            <datalist id="campus-locations">
+              <option value="Kampüs Açık Spor Sahası"></option>
+              <option value="Merkez Kapalı Spor Salonu"></option>
+              <option value="Kuzey Kampüs Tenis Kortu 1"></option>
+              <option value="Kuzey Kampüs Tenis Kortu 2"></option>
+              <option value="Kampüs Halı Saha A"></option>
+              <option value="Öğrenci Yaşam Merkezi Salonu"></option>
+              <option value="Çim Etkinlik Alanı Kum Sahası"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="room-note">Kısa Not (İsteğe Bağlı)</label>
+            <textarea
+              id="room-note"
+              rows="2"
+              placeholder="Örn: Top ve file hazır, yedek raket getirebilirim."
+            ></textarea>
+          </div>
+
+          <div id="create-room-error" class="alert alert-error hidden" role="alert">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+            </svg>
+            <span id="create-room-error-text"></span>
+          </div>
+
+          <div class="info-strip">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+            </svg>
+            <span>Odayı açtığınızda <strong>1. katılımcı</strong> olarak otomatik eklenirsiniz.</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="create-room-modal">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Odayı Yayınla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== ODA DETAY MODALI ========== -->
+  <div id="room-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div id="detail-modal-head"></div>
+        <button type="button" class="modal-close" data-close-modal="room-detail-modal" aria-label="Pencereyi kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <div class="modal-footer" id="detail-modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Bildirim (Toast) Alanı -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
