@@ -4,28 +4,31 @@
 
 ## Öne Çıkan Özellikler
 
-- **Supabase Auth ile Zorunlu E-posta Doğrulaması:** `.edu.tr`, `@ogr.cbu.edu.tr`, `@cbu.edu.tr`, `.edu` gibi geçerli üniversite uzantılarıyla kayıt/giriş yapıldığında **doğrudan uygulamaya erişim verilmez**. Supabase Auth üzerinden e-postaya doğrulama kodu ve/veya sihirli bağlantı (magic link) gönderilir; yalnızca Supabase `email_confirmed_at` bilgisini onayladığında ana panel açılır.
-- **Üç Katı Kategori ve Filtreleme:** Üst filtreler `Tümü`, `Spor`, `Ders` ve `Müzik` olarak düzenlenmiştir. Seçili kategoriye göre alt filtreler (branş, ders veya enstrüman), arama kutusu, durum filtreleri (`Tümü`, `Müsait`, `Katıldıklarım`) ve kontenjan çubuklarıyla tüm aktif odalar görüntülenir.
-- **Oda Katılımı, Yedek Sıra ve İptal Bildirimleri:** Açık odalara tek tıkla katılıp **Odadan Ayrıl** ile çıkılabilir. Kontenjan dolduğunda **ODA DOLU** rozeti gösterilir ve **Yedek Sıraya Gir** seçeneği sunulur. Kurucu odayı **Odayı İptal Et** ile iptal ettiğinde oda durumu **`İptal`** olur, katılma/ayrılma/yedek işlemleri devre dışı bırakılır ve kayıtlı tüm katılımcılar (varsa yedek öğrenciler) uygulama içi bildirim zili ve iptal şeridiyle otomatik bilgilendirilir.
+- **Çift Giriş Ekranı ve Hızlı Demo Erişimi:** Giriş ekranında **`Öğrenci Girişi`** ve **`Moderatör Girişi`** sekmeleri bulunur. Gerçek hesaplarda Supabase Auth ile zorunlu üniversite e-posta doğrulaması (`.edu.tr`, `@ibu.edu.tr`, `@mcbu.edu.tr`, `@ogr.cbu.edu.tr`) çalışır. Hızlı tanıtım için tek tıkla **`Demo Öğrenci Olarak Gir`** (`zeynep.kaya@mcbu.edu.tr`) ve **`Demo Moderatör Olarak Gir`** (`selim.yilmaz@ibu.edu.tr`) butonları mevcuttur.
+- **Üç Katı Kategori ve Filtreleme:** Üst filtreler `Tümü`, `Spor`, `Ders` ve `Müzik` olarak düzenlenmiştir. Seçili kategoriye göre alt filtreler (branş, ders/kod veya enstrüman), arama kutusu, durum filtreleri (`Tümü`, `Müsait`, `Katıldıklarım`) ve kontenjan çubuklarıyla tüm odalar görüntülenir.
+- **Oda Yaşam Döngüsü, Kontenjan ve İptal Bildirimleri:** Her oda kartında kategori rozeti, otomatik başlık, `X/Y Kişi` kontenjan göstergesi ve durum rozeti (`Açık`, `ODA DOLU`, `İptal Edildi`) yer alır. Öğrenciler **`Katıl`** / **`Ayrıl`** butonlarını kullanabilir. Ev sahibi **`Odayı İptal Et`** dediğinde oda durumu **`İptal Edildi`** olur, katılma/ayrılma devre dışı bırakılır ve katılımcılara otomatik bildirim gönderilir: *"Katıldığınız '[Oda Adı]' odası ev sahibi tarafından iptal edildi."*
 - **Katı Taksonomi & Esnek Ders Oluşturma:** Açık uçlu konu alanı yerine kategoriye bağlı seçimler kullanılır; oda başlığı otomatik oluşturulur:
-  - **Spor:** Alt kategori (`Voleybol`, `Tenis`, `Futbol`, `Basketbol`, `Badminton`), seviye (`Keyfine / Başlangıç`, `Orta Seviye`, `Maç`), kontenjan (2–14).
-  - **Ders:** Zorunlu **Bölüm / Program** alanı (ör. `Endüstri Mühendisliği`), hızlı seçim **veya** özel yazılabilen **Ders Adı / Kodu** (ör. `FİZ 101 - Fizik`), sınıf (`1. Sınıf`–`4. Sınıf`), mod (`Çalışma Arkadaşı`, `Üst Dönem Destek`), kontenjan (2–14). Başlık otomatik üretilir (ör. `Endüstri Mühendisliği • FİZ 101 • Çalışma Odası`).
-  - **Müzik:** Enstrüman (`Gitar`, `Piyano`, `Keman`, `Vokal`, `Ritim`), seviye (`Başlangıç`, `Orta`, `İleri`), mod (`Birlikte Çalışma`, `Mentorluk / Destek`), kontenjan (2–14).
-- **Rol Ayrımı ve Moderatör Paneli:** Yetkili e-posta alan adları (`@ibu.edu.tr` ve [supabase-config.js](supabase-config.js) içindeki `MODERATOR_DOMAINS` / `MODERATOR_EMAILS` listesi) giriş yaptığında üst menüde özel **Moderatör Paneli** sekmesi açılır. Öğrenci hesaplarında bu panel, genel şikayet kuyruğu ve kullanıcı yönetimi tamamen gizlidir ve erişime kapalıdır.
-- **Şikayet Kutusu, Ban Kararı ve Otomatik Geri Bildirim Döngüsü:** Öğrenciler yalnızca kendi gönderdikleri bildirimleri ve sonuçlarını görür. Moderatörler **Şikayet Yönetimi** sekmesinde tüm kayıtları inceleyip sonuç (`Doğrulandı`, `Hatalı Bildirim`), durum (`İnceleniyor`, `Çözümlendi`) ve **Çözüm Notu** kaydedebilir; gerektiğinde bildirilen öğrenciyi doğrudan **Banla ve Sonuçlandır** ile banlayabilir. Bildiren öğrenciye otomatik Türkçe kapanış bildirimi iletilir:
+  - **Spor:** Alt kategori (`Voleybol`, `Tenis`, `Futbol`, `Basketbol`, `Badminton`), seviye (`Keyfine / Başlangıç`, `Orta Seviye`, `Maç`), kontenjan (2–12), tarih/saat ve buluşma noktası.
+  - **Ders:** Zorunlu **Bölüm / Program** alanı (ör. `Endüstri Mühendisliği`), hızlı seçim **veya** özel yazılabilen **Ders Adı / Kodu** (ör. `FİZ 101 - Fizik 1`), sınıf (`1. Sınıf`–`4. Sınıf`), mod (`Çalışma Arkadaşı`, `Üst Dönem Destek`), kontenjan (2–12). Başlık otomatik üretilir (ör. `Endüstri Mühendisliği • FİZ 101 • Çalışma Odası`).
+  - **Müzik:** Enstrüman (`Gitar`, `Piyano`, `Keman`, `Vokal`, `Ritim`), seviye (`Başlangıç`, `Orta`, `İleri`), mod (`Birlikte Çalışma`, `Mentorluk / Destek`), kontenjan (2–12).
+- **Katı Rol Ayrımı:**
+  - **Öğrenci:** `Odalar`, `Yeni Oda Aç`, `Bildirimlerim`, `Şikayetlerim` ve `Hakkımızda` görünümlerine erişir; `Moderatör Paneli` tamamen gizlidir.
+  - **Moderatör:** `Moderatör Paneli` (`Şikayet Yönetimi` ve `Tüm Kullanıcılar`) ve `Hakkımızda` sekmelerine erişir.
+- **Şikayetlerim, Moderatör Kararı ve Otomatik Geri Bildirim:** Her oda kartındaki **`Şikayet Et`** butonuyla bildirim oluşturulabilir. Moderatörler **`Kullanıcıyı Banla ve Sonuçlandır`** veya **`Banlamadan Sonuçlandır`** butonlarıyla kararı ve **Çözüm Notu**'nu kaydeder. Bildiren öğrenciye otomatik bildirim gider:
   - Ban uygulandığında: *"Değerlendirme sonucu: şikayet ettiğiniz kişi banlandı."*
-  - Doğrulanmadığında / ban uygulanmadığında: *"Değerlendirme sonucu: şikayetiniz incelendi ve gerçek olmadığı için banlama işlemi yapılmadı."*
-- **Kullanıcı Yönetimi (`Tüm Kullanıcılar`):** Moderatör Paneli içinde kayıtlı kullanıcılar (`Ad Soyad`, `Üniversite E-postası`, `Rol`, `Durum`: `Aktif` / `Banlandı`) listelenir; tek tıkla **Banla** ve **Banı Kaldır** işlemleri uygulanır. Banlanan hesaplar tüm öğrenci özelliklerinden engellenip kısıtlama ekranına (*"Hesabınız moderasyon kararıyla askıya alınmıştır."*) yönlendirilir.
-- **Hakkımızda Sayfası:** Üst menüde yer alan **Hakkımızda** sekmesi; platformun amacını (**Spor**, **Ders**, **Müzik**), güvenlik önlemlerini ve **Topluluk ve Adil Oyun Kuralları** bölümünü Türkçe olarak sunar.
-- **Kalıcı Depolama (`localStorage`):** Sayfa yenilense bile oluşturulan odalar, kullanıcı durumları, iptal kayıtları, bildirimler, katılımlar, yedek sıralar ve şikayet/moderasyon kayıtları korunur. Eski `v3`/`v2`/`KampüsSpor` verisi varsa otomatik olarak yeni şemaya aktarılır. İstenildiğinde alt bilgideki **Demo Verilerini Sıfırla** bağlantısıyla başlangıç verilerine dönülebilir.
+  - Ban uygulanmadığında / doğrulanmadığında: *"Değerlendirme sonucu: şikayetiniz incelendi ve gerçek olmadığı için banlama işlemi yapılmadı."*
+- **Kullanıcı Yönetimi (`Tüm Kullanıcılar`):** Kayıtlı öğrenciler (`Ad Soyad`, `Üniversite E-postası`, `Bölüm`, `Durum`: `Aktif` / `Banlandı`) listelenir; tek tıkla **`Banla`** ve **`Banı Kaldır`** uygulanır. Banlanan hesaplar kısıtlama ekranına (*"Hesabınız moderasyon kararıyla askıya alınmıştır."*) yönlendirilir.
+- **Hakkımızda Sayfası:** Platformun amacını (**Spor**, **Ders**, **Müzik**), güvenlik önlemlerini ve **Topluluk ve Adil Oyun Kuralları** bölümünü Türkçe olarak sunar.
+- **Kalıcı Depolama (`localStorage`):** `kampusle_state_v5` altında tüm veriler korunur; eski sürümler otomatik göç ettirilir.
 
 ## Başlangıç Verileri
 
 Uygulama ilk açıldığında aşağıdaki Türkçe örnek verileriyle hazır gelir:
 
-- **11 oda** (`7 Spor`, `2 Ders`, `2 Müzik` — toplam **43 katılımcı**, **8 açık**, **3 ODA DOLU** oda)
-- **10 kayıtlı kullanıcı** (`1 Moderatör`: `selim.yilmaz@ibu.edu.tr`, `8 Aktif` öğrenci, `1 Banlandı` öğrenci: `okan.demir@ogr.cbu.edu.tr`)
-- **3 örnek şikayet kaydı** (`BLD-101` — *Spor / İnceleniyor*, `BLD-102` — *Ders / Çözümlendi — Doğrulandı (Banlandı)*, `BLD-103` — *Müzik / Çözümlendi — Hatalı Bildirim*)
+- **8 oda** (`3 Spor`, `3 Ders`, `2 Müzik` — toplam **31 katılımcı**, **6 açık**, **2 ODA DOLU** oda)
+- **10 kayıtlı kullanıcı** (`1 Moderatör`: `selim.yilmaz@ibu.edu.tr`, `8 Aktif` öğrenci — Demo Öğrenci `zeynep.kaya@mcbu.edu.tr` dahil, `1 Banlandı` öğrenci: `okan.demir@mcbu.edu.tr`)
+- **2 örnek şikayet kaydı** (`BLD-101` — *Spor / İnceleniyor* — bildiren `Zeynep Kaya`, `BLD-102` — *Ders / Çözümlendi — Doğrulandı (Banlandı)* — bildiren `Ayşe Yılmaz`)
+- **3 örnek uygulama içi bildirim** (`2` adet `Zeynep Kaya`, `1` adet `Ayşe Yılmaz`)
 
 ## Supabase Auth Kurulumu
 

@@ -80,15 +80,15 @@
 
         <div class="auth-live-stats" id="auth-live-stats">
           <div class="auth-stat">
-            <span class="auth-stat-value" id="auth-stat-rooms">11</span>
+            <span class="auth-stat-value" id="auth-stat-rooms">8</span>
             <span class="auth-stat-label">Aktif Oda</span>
           </div>
           <div class="auth-stat">
-            <span class="auth-stat-value" id="auth-stat-open">8</span>
+            <span class="auth-stat-value" id="auth-stat-open">6</span>
             <span class="auth-stat-label">Katılıma Açık</span>
           </div>
           <div class="auth-stat">
-            <span class="auth-stat-value" id="auth-stat-players">43</span>
+            <span class="auth-stat-value" id="auth-stat-players">31</span>
             <span class="auth-stat-label">Aktif Katılımcı</span>
           </div>
         </div>
@@ -183,11 +183,11 @@
                     id="login-email"
                     name="email"
                     type="email"
-                    placeholder="ornek@ogr.cbu.edu.tr"
+                    placeholder="ornek@mcbu.edu.tr"
                     autocomplete="email"
                     required
                   />
-                  <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ibu.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
+                  <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ibu.edu.tr</code>, <code>@mcbu.edu.tr</code>, <code>@ogr.cbu.edu.tr</code></span>
                 </div>
 
                 <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
@@ -205,11 +205,25 @@
                 </button>
               </form>
 
+              <div class="auth-divider"><span>veya hızlı tanıtım girişi</span></div>
+
+              <div class="demo-student-box">
+                <p>E-posta doğrulaması beklemeden öğrenci deneyimini hemen test edin.</p>
+                <button type="button" id="demo-student-login-btn" class="btn btn-demo-student btn-block btn-lg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                  <span>Demo Öğrenci Olarak Gir</span>
+                </button>
+                <span class="field-hint">Örnek öğrenci hesabı: <code>zeynep.kaya@mcbu.edu.tr</code></span>
+              </div>
+
               <div class="auth-enforcement-note">
                 <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
                 </svg>
-                <span>E-posta adresiniz <strong>Supabase Auth</strong> tarafından doğrulanmadan ana panele erişim açılmaz.</span>
+                <span>Gerçek öğrenci hesaplarında e-posta adresiniz <strong>doğrulanmadan</strong> ana panele erişim açılmaz.</span>
               </div>
             </div>
 
@@ -399,23 +413,23 @@
             <span>Odalar</span>
           </button>
 
+          <button type="button" class="nav-tab" data-view="notifications" id="tab-notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span>Bildirimlerim</span>
+            <span class="nav-count" id="notifications-nav-count">0</span>
+          </button>
+
           <button type="button" class="nav-tab" data-view="complaints" id="tab-complaints">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <span>Şikayet Kutusu</span>
+            <span>Şikayetlerim</span>
             <span class="nav-count" id="complaints-nav-count">0</span>
-          </button>
-
-          <button type="button" class="nav-tab" data-view="about" id="tab-about">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-            <span>Hakkımızda</span>
           </button>
 
           <button type="button" class="nav-tab nav-tab-mod hidden" data-view="moderator" id="tab-moderator">
@@ -425,6 +439,15 @@
             </svg>
             <span>Moderatör Paneli</span>
             <span class="nav-count mod-pending-pill" id="moderator-pending-count">0</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-view="about" id="tab-about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>Hakkımızda</span>
           </button>
         </nav>
 
@@ -592,7 +615,40 @@
         </div>
       </section>
 
-      <!-- ===== ŞİKAYET KUTUSU GÖRÜNÜMÜ (ÖĞRENCİ BİLDİRİM & TAKİP) ===== -->
+      <!-- ===== BİLDİRİMLERİM GÖRÜNÜMÜ (ÖĞRENCİ) ===== -->
+      <section id="view-notifications" class="view-section hidden">
+        <div class="complaints-banner notif-view-banner">
+          <div class="complaints-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </div>
+          <div>
+            <span class="banner-kicker kicker-emerald">Anlık Güncellemeler</span>
+            <h1>Bildirimlerim</h1>
+            <p>Oda iptal duyuruları, şikayet değerlendirme sonuçları ve moderatör çözüm notları burada listelenir.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header panel-header-row">
+            <div>
+              <h2>Tüm Bildirimler</h2>
+              <p>Okunmamış bildirimleriniz renkli şerit ile vurgulanır.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="notifications-page-mark-all-btn">
+              Tümünü Okundu İşaretle
+            </button>
+          </div>
+
+          <div id="notifications-page-list" class="notif-page-list">
+            <!-- JS tarafından doldurulacak -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ŞİKAYETLERİM GÖRÜNÜMÜ (ÖĞRENCİ BİLDİRİM & TAKİP) ===== -->
       <section id="view-complaints" class="view-section hidden">
         <div class="complaints-banner">
           <div class="complaints-banner-icon" aria-hidden="true">
@@ -603,9 +659,9 @@
           </div>
           <div>
             <span class="banner-kicker kicker-emerald">Güvenlik ve Topluluk İlkeleri</span>
-            <h1>Şikayet Kutusu</h1>
+            <h1>Şikayetlerim</h1>
             <p>
-              <strong>Spor</strong>, <strong>Ders</strong> ve <strong>Müzik</strong> odalarının saygılı, odaklı ve güvenli kalması için konu dışı kullanım, taşkınlık, taciz veya etkinliğe katılmama durumlarını buradan bildirebilirsiniz. Değerlendirme sonucu ve çözüm notu doğrudan bu ekranda ve bildirim zilinizde paylaşılır.
+              <strong>Spor</strong>, <strong>Ders</strong> ve <strong>Müzik</strong> odalarının saygılı, odaklı ve güvenli kalması için uygunsuz davranışları veya buluşmaya gelmeyen kullanıcıları buradan bildirebilirsiniz. Değerlendirme sonucu ve çözüm notu doğrudan bu ekranda ve bildirim zilinizde paylaşılır.
             </p>
           </div>
         </div>
@@ -630,7 +686,7 @@
               </div>
 
               <div class="form-group">
-                <label for="complaint-target">Şikayet Edilen Kişi / Oda</label>
+                <label for="complaint-target">İlgili Oda / Kişi</label>
                 <input
                   id="complaint-target"
                   type="text"
@@ -642,7 +698,7 @@
               </div>
 
               <div class="form-group">
-                <label for="complaint-reported-user">İlgili Kullanıcı (İsteğe Bağlı)</label>
+                <label for="complaint-reported-user">Şikayet Edilen Kullanıcı (İsteğe Bağlı)</label>
                 <select id="complaint-reported-user">
                   <option value="">Kayıtlı öğrenci seçilmedi</option>
                 </select>
@@ -650,12 +706,11 @@
               </div>
 
               <div class="form-group">
-                <label for="complaint-type">İhlal Türü</label>
+                <label for="complaint-type">İhlal Nedeni</label>
                 <select id="complaint-type" required>
-                  <option value="Konu dışı kullanım / amacından sapma">Konu dışı kullanım / amacından sapma</option>
-                  <option value="Taşkınlık veya rahatsız edici davranış">Taşkınlık veya rahatsız edici davranış</option>
-                  <option value="Taciz veya saygısız iletişim">Taciz veya saygısız iletişim</option>
-                  <option value="Odaya kayıt olup etkinliğe katılmama">Odaya kayıt olup etkinliğe katılmama</option>
+                  <option value="Konu Dışı / Uygunsuz Oda">Konu Dışı / Uygunsuz Oda</option>
+                  <option value="Buluşmaya Gelmedi">Buluşmaya Gelmedi</option>
+                  <option value="Saygısız / Rahatsız Edici Davranış">Saygısız / Rahatsız Edici Davranış</option>
                   <option value="Diğer">Diğer</option>
                 </select>
               </div>
@@ -937,7 +992,7 @@
                   <tr>
                     <th>Ad Soyad</th>
                     <th>Üniversite E-postası</th>
-                    <th>Rol</th>
+                    <th>Bölüm</th>
                     <th>Durum</th>
                     <th style="text-align:right;">İşlem</th>
                   </tr>
@@ -1072,20 +1127,21 @@
                 placeholder="Listeden seçin veya yazın (Örn: FİZ 101 - Fizik)"
               />
               <datalist id="campus-courses">
-                <option value="FİZ 101 - Fizik"></option>
-                <option value="MAT 101 - Matematik"></option>
-                <option value="MAT 201 - Lineer Cebir"></option>
-                <option value="BİL 101 - Programlama"></option>
-                <option value="MÜH 101 - Temel Mühendislik"></option>
-                <option value="END 204 - Yöneylem Araştırması"></option>
-                <option value="MAK 202 - Termodinamik"></option>
+                <option value="Fizik 1"></option>
+                <option value="Matematik 1"></option>
+                <option value="Lineer Cebir"></option>
+                <option value="Programlama"></option>
+                <option value="Temel Mühendislik"></option>
+                <option value="FİZ 101 - Fizik 1"></option>
+                <option value="MAT 101 - Matematik 1"></option>
+                <option value="BİL 201 - Programlama"></option>
               </datalist>
               <div class="course-quick-chips" id="ders-course-chips" aria-label="Hızlı ders seçimleri">
-                <button type="button" class="quick-chip" data-course-chip="FİZ 101 - Fizik">FİZ 101 - Fizik</button>
-                <button type="button" class="quick-chip" data-course-chip="MAT 101 - Matematik">MAT 101 - Matematik</button>
-                <button type="button" class="quick-chip" data-course-chip="MAT 201 - Lineer Cebir">MAT 201 - Lineer Cebir</button>
-                <button type="button" class="quick-chip" data-course-chip="BİL 101 - Programlama">BİL 101 - Programlama</button>
-                <button type="button" class="quick-chip" data-course-chip="MÜH 101 - Temel Mühendislik">MÜH 101 - Temel Müh.</button>
+                <button type="button" class="quick-chip" data-course-chip="Fizik 1">Fizik 1</button>
+                <button type="button" class="quick-chip" data-course-chip="Matematik 1">Matematik 1</button>
+                <button type="button" class="quick-chip" data-course-chip="Lineer Cebir">Lineer Cebir</button>
+                <button type="button" class="quick-chip" data-course-chip="Programlama">Programlama</button>
+                <button type="button" class="quick-chip" data-course-chip="Temel Mühendislik">Temel Mühendislik</button>
               </div>
               <span class="field-hint">Bölümünüze özel ders kodunu doğrudan yazabilir veya hızlı seçimlerden birine tıklayabilirsiniz.</span>
             </div>
@@ -1153,7 +1209,7 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="room-datetime">Gün ve Saat</label>
+              <label for="room-datetime">Tarih ve Saat</label>
               <input
                 id="room-datetime"
                 type="text"
@@ -1167,42 +1223,39 @@
               <select id="room-capacity" required>
                 <option value="2">2 Kişi</option>
                 <option value="3">3 Kişi</option>
-                <option value="4">4 Kişi</option>
+                <option value="4" selected>4 Kişi</option>
                 <option value="5">5 Kişi</option>
-                <option value="6" selected>6 Kişi</option>
+                <option value="6">6 Kişi</option>
                 <option value="7">7 Kişi</option>
                 <option value="8">8 Kişi</option>
                 <option value="9">9 Kişi</option>
                 <option value="10">10 Kişi</option>
                 <option value="11">11 Kişi</option>
                 <option value="12">12 Kişi</option>
-                <option value="13">13 Kişi</option>
-                <option value="14">14 Kişi</option>
               </select>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="room-location">Konum / Kampüs Alanı</label>
+            <label for="room-location">Buluşma Noktası / Saha Detayı</label>
             <input
               id="room-location"
               type="text"
               list="campus-locations"
-              placeholder="Örn: Kampüs Açık Spor Sahası veya Kütüphane Etüt Odası"
+              placeholder="Örn: Kampüs Açık Spor Sahası veya Merkez Kütüphane 2. Kat"
               required
             />
             <datalist id="campus-locations">
+              <option value="Merkez Kütüphane 2. Kat"></option>
               <option value="Kampüs Açık Spor Sahası"></option>
               <option value="Merkez Kapalı Spor Salonu"></option>
               <option value="Kuzey Kampüs Tenis Kortu 1"></option>
               <option value="Kuzey Kampüs Tenis Kortu 2"></option>
               <option value="Kampüs Halı Saha A"></option>
-              <option value="Merkez Kütüphane Grup Çalışma Odası 2"></option>
               <option value="Mühendislik Fakültesi Etüt Alanı"></option>
               <option value="Öğrenci Yaşam Merkezi Müzik Odası 1"></option>
               <option value="Kültür Merkezi Akustik Prova Salonu"></option>
               <option value="Öğrenci Yaşam Merkezi Salonu"></option>
-              <option value="Çim Etkinlik Alanı Kum Sahası"></option>
             </datalist>
           </div>
 

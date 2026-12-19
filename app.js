@@ -5,8 +5,8 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "kampusle_state_v4";
-  const LEGACY_STORAGE_KEYS = ["kampusle_state_v3", "kampusle_state_v2", "kampusspor_state_v1"];
+  const STORAGE_KEY = "kampusle_state_v5";
+  const LEGACY_STORAGE_KEYS = ["kampusle_state_v4", "kampusle_state_v3", "kampusle_state_v2", "kampusspor_state_v1"];
   const SUPABASE_CONFIG_KEY = "kampusle_supabase_config_v1";
   const LEGACY_SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
 
@@ -65,15 +65,49 @@
       currentUser: null,
       pendingVerification: null,
       activeView: "rooms",
-      nextComplaintNum: 104,
-      notifications: [],
+      nextComplaintNum: 103,
+      notifications: [
+        {
+          id: "ntf-seed-1",
+          recipientEmail: "zeynep.kaya@mcbu.edu.tr",
+          type: "info",
+          title: "kampüsle'ye Hoş Geldin!",
+          message: "Doğrulanmış üniversite hesabınla Spor, Ders ve Müzik odalarına katılabilir veya kendi odanı açabilirsin.",
+          roomId: "",
+          complaintId: "",
+          createdAt: "19 Aralık 2026, 09:00",
+          read: false,
+        },
+        {
+          id: "ntf-seed-2",
+          recipientEmail: "zeynep.kaya@mcbu.edu.tr",
+          type: "info",
+          title: "Şikayet Kaydın Alındı (BLD-101)",
+          message: "BLD-101 numaralı bildirimin moderasyon ekibine ulaştı. İnceleme tamamlandığında sonuç burada görüntülenecek.",
+          roomId: "oda-spor-3",
+          complaintId: "BLD-101",
+          createdAt: "18 Aralık 2026, 21:35",
+          read: false,
+        },
+        {
+          id: "ntf-seed-3",
+          recipientEmail: "ayse.yilmaz@mcbu.edu.tr",
+          type: "complaint_resolved",
+          title: "Bildirim Sonucu (BLD-102)",
+          message: "Değerlendirme sonucu: şikayet ettiğiniz kişi banlandı. Çözüm Notu: Oda katılımcılarıyla görüşülerek durum doğrulandı ve hesap askıya alındı.",
+          roomId: "oda-ders-1",
+          complaintId: "BLD-102",
+          createdAt: "17 Aralık 2026, 09:40",
+          read: false,
+        },
+      ],
       rooms: [
         {
           id: "oda-ders-1",
           category: "Ders",
           subCategory: "FİZ 101",
           department: "Endüstri Mühendisliği",
-          course: "FİZ 101 - Fizik",
+          course: "FİZ 101 - Fizik 1",
           title: "Endüstri Mühendisliği • FİZ 101 • Çalışma Odası",
           classLevel: "1. Sınıf",
           mode: "Çalışma Arkadaşı",
@@ -82,67 +116,45 @@
           cancelledAt: "",
           cancelReason: "",
           dateTime: "Salı, 16:00 - 18:00",
-          location: "Merkez Kütüphane Grup Çalışma Odası 2",
-          capacity: 5,
+          location: "Merkez Kütüphane 2. Kat",
+          capacity: 4,
           note: "Vektörler, kuvvet ve enerji soruları çözeceğiz. Çıkmış vize sorularını getireceğim.",
-          host: { name: "Ayşe Yılmaz", email: "ayse.yilmaz@ogr.cbu.edu.tr" },
+          host: { name: "Ayşe Yılmaz", email: "ayse.yilmaz@mcbu.edu.tr" },
           participants: [
-            { name: "Ayşe Yılmaz", email: "ayse.yilmaz@ogr.cbu.edu.tr" },
-            { name: "Efe Kaya", email: "efe.kaya@ogr.cbu.edu.tr" },
-            { name: "Zehra Demir", email: "zehra.demir@ogr.cbu.edu.tr" },
+            { name: "Ayşe Yılmaz", email: "ayse.yilmaz@mcbu.edu.tr" },
+            { name: "Efe Kaya", email: "efe.kaya@mcbu.edu.tr" },
+            { name: "Zehra Demir", email: "zehra.demir@mcbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-19T08:15:00Z",
         },
         {
-          id: "oda-muzik-1",
-          category: "Müzik",
-          subCategory: "Gitar",
-          title: "Başlangıç • Gitar Çalışma Odası",
-          level: "Başlangıç",
-          mode: "Birlikte Çalışma",
-          classLevel: "",
-          dateTime: "Çarşamba, 17:30 - 19:00",
-          location: "Öğrenci Yaşam Merkezi Müzik Odası 1",
+          id: "oda-ders-2",
+          category: "Ders",
+          subCategory: "MAT 101",
+          department: "Makine Mühendisliği",
+          course: "MAT 101 - Matematik 1",
+          title: "Makine Mühendisliği • MAT 101 • Çalışma Odası",
+          classLevel: "1. Sınıf",
+          mode: "Çalışma Arkadaşı",
+          level: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
+          dateTime: "Çarşamba, 14:00 - 16:00",
+          location: "Merkez Kütüphane 2. Kat",
           capacity: 4,
-          note: "Temel akor geçişleri ve ritim çalışması yapacağız. Kendi akustik gitarınızı getirmeniz yeterli.",
-          host: { name: "Deniz Aksoy", email: "deniz.aksoy@ogr.cbu.edu.tr" },
+          note: "Limit ve türev soru çözümü yapacağız. Ders notları hazır.",
+          host: { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
           participants: [
-            { name: "Deniz Aksoy", email: "deniz.aksoy@ogr.cbu.edu.tr" },
-            { name: "Nilay Şahin", email: "nilay.sahin@ogr.cbu.edu.tr" },
+            { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
+            { name: "Mert Aydın", email: "mert.aydin@mcbu.edu.tr" },
           ],
           waitlist: [],
-          createdAt: "2026-12-19T07:50:00Z",
+          createdAt: "2026-12-19T07:20:00Z",
         },
         {
-          id: "oda-voleybol-1",
-          category: "Spor",
-          subCategory: "Voleybol",
-          sport: "Voleybol",
-          title: "Pazartesi 17.00 Voleybol Maçı",
-          dateTime: "Pazartesi, 17:00 - 18:30",
-          location: "Kampüs Açık Spor Sahası",
-          level: "Maç",
-          classLevel: "",
-          mode: "",
-          capacity: 6,
-          note: "3'er kişilik rotasyonlu maç yapacağız. File ve maç topu hazır.",
-          host: { name: "Elif Demir", email: "elif.demir@ogr.cbu.edu.tr" },
-          participants: [
-            { name: "Elif Demir", email: "elif.demir@ogr.cbu.edu.tr" },
-            { name: "Mert Aydın", email: "mert.aydin@ogr.cbu.edu.tr" },
-            { name: "Selin Arslan", email: "selin.arslan@ogr.cbu.edu.tr" },
-            { name: "Caner Öztürk", email: "caner.ozturk@ogr.cbu.edu.tr" },
-            { name: "Ece Yıldız", email: "ece.yildiz@ogr.cbu.edu.tr" },
-            { name: "Kaan Şahin", email: "kaan.sahin@ogr.cbu.edu.tr" },
-          ],
-          waitlist: [
-            { name: "Buse Çelik", email: "buse.celik@ogr.cbu.edu.tr" },
-          ],
-          createdAt: "2026-12-18T11:30:00Z",
-        },
-        {
-          id: "oda-ders-2",
+          id: "oda-ders-3",
           category: "Ders",
           subCategory: "BİL 201",
           department: "Bilgisayar Mühendisliği",
@@ -158,15 +170,122 @@
           location: "Mühendislik Fakültesi Etüt Alanı",
           capacity: 6,
           note: "Algoritma, döngüler ve temel veri yapıları üzerine soru-cevap oturumu.",
-          host: { name: "Kerem Yalçın", email: "kerem.yalcin@ogr.cbu.edu.tr" },
+          host: { name: "Kerem Yalçın", email: "kerem.yalcin@mcbu.edu.tr" },
           participants: [
-            { name: "Kerem Yalçın", email: "kerem.yalcin@ogr.cbu.edu.tr" },
-            { name: "Aslı Güler", email: "asli.guler@ogr.cbu.edu.tr" },
-            { name: "Yusuf Öz", email: "yusuf.oz@ogr.cbu.edu.tr" },
-            { name: "Sinem Kurt", email: "sinem.kurt@ogr.cbu.edu.tr" },
+            { name: "Kerem Yalçın", email: "kerem.yalcin@mcbu.edu.tr" },
+            { name: "Aslı Güler", email: "asli.guler@mcbu.edu.tr" },
+            { name: "Yusuf Öz", email: "yusuf.oz@mcbu.edu.tr" },
+            { name: "Zeynep Kaya", email: "zeynep.kaya@mcbu.edu.tr" },
           ],
           waitlist: [],
           createdAt: "2026-12-18T15:20:00Z",
+        },
+        {
+          id: "oda-spor-1",
+          category: "Spor",
+          subCategory: "Voleybol",
+          sport: "Voleybol",
+          title: "Voleybol • Maç",
+          dateTime: "Pazartesi, 17:00 - 18:30",
+          location: "Kampüs Açık Spor Sahası",
+          level: "Maç",
+          classLevel: "",
+          mode: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
+          capacity: 6,
+          note: "3'er kişilik rotasyonlu maç yapacağız. File ve maç topu hazır.",
+          host: { name: "Elif Demir", email: "elif.demir@mcbu.edu.tr" },
+          participants: [
+            { name: "Elif Demir", email: "elif.demir@mcbu.edu.tr" },
+            { name: "Mert Aydın", email: "mert.aydin@mcbu.edu.tr" },
+            { name: "Selin Arslan", email: "selin.arslan@mcbu.edu.tr" },
+            { name: "Caner Öztürk", email: "caner.ozturk@mcbu.edu.tr" },
+            { name: "Ece Yıldız", email: "ece.yildiz@mcbu.edu.tr" },
+            { name: "Kaan Şahin", email: "kaan.sahin@mcbu.edu.tr" },
+          ],
+          waitlist: [
+            { name: "Buse Çelik", email: "buse.celik@mcbu.edu.tr" },
+          ],
+          createdAt: "2026-12-18T11:30:00Z",
+        },
+        {
+          id: "oda-spor-2",
+          category: "Spor",
+          subCategory: "Tenis",
+          sport: "Tenis",
+          title: "Tenis • Orta Seviye",
+          dateTime: "Çarşamba, 08:30 - 10:00",
+          location: "Kuzey Kampüs Tenis Kortu 2",
+          level: "Orta Seviye",
+          classLevel: "",
+          mode: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
+          capacity: 4,
+          note: "30 dakika ısınma ve ralli, ardından çiftler seti oynayacağız. Toplar benden.",
+          host: { name: "Deniz Karaca", email: "deniz.karaca@mcbu.edu.tr" },
+          participants: [
+            { name: "Deniz Karaca", email: "deniz.karaca@mcbu.edu.tr" },
+            { name: "Ozan Güneş", email: "ozan.gunes@mcbu.edu.tr" },
+          ],
+          waitlist: [],
+          createdAt: "2026-12-18T14:40:00Z",
+        },
+        {
+          id: "oda-spor-3",
+          category: "Spor",
+          subCategory: "Futbol",
+          sport: "Futbol",
+          title: "Futbol • Maç",
+          dateTime: "Perşembe, 20:00 - 21:30",
+          location: "Kampüs Halı Saha A",
+          level: "Maç",
+          classLevel: "",
+          mode: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
+          capacity: 12,
+          note: "6'ya 6 dostluk maçı. Kaleci eldiveni ve yedek yeleklerimiz mevcut.",
+          host: { name: "Burak Yavuz", email: "burak.yavuz@mcbu.edu.tr" },
+          participants: [
+            { name: "Burak Yavuz", email: "burak.yavuz@mcbu.edu.tr" },
+            { name: "Salih Eren", email: "salih.eren@mcbu.edu.tr" },
+            { name: "Yiğit Kılıç", email: "yigit.kilic@mcbu.edu.tr" },
+            { name: "Onur Yalçın", email: "onur.yalcin@mcbu.edu.tr" },
+            { name: "Barış Çetin", email: "baris.cetin@mcbu.edu.tr" },
+            { name: "Eren Taş", email: "eren.tas@mcbu.edu.tr" },
+            { name: "Alper Şen", email: "alper.sen@mcbu.edu.tr" },
+            { name: "Sarp Bulut", email: "sarp.bulut@mcbu.edu.tr" },
+          ],
+          waitlist: [],
+          createdAt: "2026-12-18T16:10:00Z",
+        },
+        {
+          id: "oda-muzik-1",
+          category: "Müzik",
+          subCategory: "Gitar",
+          title: "Başlangıç • Gitar Çalışma Odası",
+          level: "Başlangıç",
+          mode: "Birlikte Çalışma",
+          classLevel: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
+          dateTime: "Çarşamba, 17:30 - 19:00",
+          location: "Öğrenci Yaşam Merkezi Müzik Odası 1",
+          capacity: 4,
+          note: "Temel akor geçişleri ve ritim çalışması yapacağız. Kendi akustik gitarınızı getirmeniz yeterli.",
+          host: { name: "Deniz Aksoy", email: "deniz.aksoy@mcbu.edu.tr" },
+          participants: [
+            { name: "Deniz Aksoy", email: "deniz.aksoy@mcbu.edu.tr" },
+            { name: "Nilay Şahin", email: "nilay.sahin@mcbu.edu.tr" },
+          ],
+          waitlist: [],
+          createdAt: "2026-12-19T07:50:00Z",
         },
         {
           id: "oda-muzik-2",
@@ -176,159 +295,24 @@
           level: "Orta",
           mode: "Mentorluk / Destek",
           classLevel: "",
+          status: "Aktif",
+          cancelledAt: "",
+          cancelReason: "",
           dateTime: "Cuma, 16:00 - 17:30",
           location: "Kültür Merkezi Akustik Prova Salonu",
           capacity: 4,
           note: "Nefes kontrolü, diyafram kullanımı ve iki sesli uyum egzersizleri yapacağız.",
-          host: { name: "İrem Tunç", email: "irem.tunc@ogr.cbu.edu.tr" },
+          host: { name: "İrem Tunç", email: "irem.tunc@mcbu.edu.tr" },
           participants: [
-            { name: "İrem Tunç", email: "irem.tunc@ogr.cbu.edu.tr" },
-            { name: "Cemre Kılıç", email: "cemre.kilic@ogr.cbu.edu.tr" },
-            { name: "Doruk Arslan", email: "doruk.arslan@ogr.cbu.edu.tr" },
-            { name: "Melike Koç", email: "melike.koc@ogr.cbu.edu.tr" },
+            { name: "İrem Tunç", email: "irem.tunc@mcbu.edu.tr" },
+            { name: "Cemre Kılıç", email: "cemre.kilic@mcbu.edu.tr" },
+            { name: "Doruk Arslan", email: "doruk.arslan@mcbu.edu.tr" },
+            { name: "Melike Koç", email: "melike.koc@mcbu.edu.tr" },
           ],
           waitlist: [
-            { name: "Oğuzhan Er", email: "oguzhan.er@ogr.cbu.edu.tr" },
+            { name: "Oğuzhan Er", email: "oguzhan.er@mcbu.edu.tr" },
           ],
           createdAt: "2026-12-18T17:10:00Z",
-        },
-        {
-          id: "oda-basketbol-1",
-          category: "Spor",
-          subCategory: "Basketbol",
-          sport: "Basketbol",
-          title: "Akşam 3x3 Potada Kapışma",
-          dateTime: "Salı, 19:00 - 20:30",
-          location: "Merkez Kapalı Spor Salonu",
-          level: "Orta Seviye",
-          classLevel: "",
-          mode: "",
-          capacity: 6,
-          note: "Saha rezervasyonu alındı. Salon ayakkabısı zorunludur.",
-          host: { name: "Emre Koç", email: "emre.koc@ogr.cbu.edu.tr" },
-          participants: [
-            { name: "Emre Koç", email: "emre.koc@ogr.cbu.edu.tr" },
-            { name: "Kerem Polat", email: "kerem.polat@ogr.cbu.edu.tr" },
-            { name: "Berk Aksoy", email: "berk.aksoy@ogr.cbu.edu.tr" },
-            { name: "Arda Doğan", email: "arda.dogan@ogr.cbu.edu.tr" },
-            { name: "Tuna Erdem", email: "tuna.erdem@ogr.cbu.edu.tr" },
-            { name: "Umut Kurt", email: "umut.kurt@ogr.cbu.edu.tr" },
-          ],
-          waitlist: [],
-          createdAt: "2026-12-18T13:15:00Z",
-        },
-        {
-          id: "oda-tenis-1",
-          category: "Spor",
-          subCategory: "Tenis",
-          sport: "Tenis",
-          title: "Sabah Çiftler Tenis Antrenmanı",
-          dateTime: "Çarşamba, 08:30 - 10:00",
-          location: "Kuzey Kampüs Tenis Kortu 2",
-          level: "Orta Seviye",
-          classLevel: "",
-          mode: "",
-          capacity: 4,
-          note: "30 dakika ısınma ve ralli, ardından çiftler seti oynayacağız. Toplar benden.",
-          host: { name: "Deniz Karaca", email: "deniz.karaca@cbu.edu.tr" },
-          participants: [
-            { name: "Deniz Karaca", email: "deniz.karaca@cbu.edu.tr" },
-            { name: "Ozan Güneş", email: "ozan.gunes@ogr.cbu.edu.tr" },
-          ],
-          waitlist: [],
-          createdAt: "2026-12-18T14:40:00Z",
-        },
-        {
-          id: "oda-futbol-1",
-          category: "Spor",
-          subCategory: "Futbol",
-          sport: "Futbol",
-          title: "Fakülte Arası Halı Saha Buluşması",
-          dateTime: "Perşembe, 20:00 - 21:30",
-          location: "Kampüs Halı Saha A",
-          level: "Maç",
-          classLevel: "",
-          mode: "",
-          capacity: 12,
-          note: "6'ya 6 dostluk maçı. Kaleci eldiveni ve yedek yeleklerimiz mevcut.",
-          host: { name: "Burak Yavuz", email: "burak.yavuz@ogr.cbu.edu.tr" },
-          participants: [
-            { name: "Burak Yavuz", email: "burak.yavuz@ogr.cbu.edu.tr" },
-            { name: "Furkan Özkan", email: "furkan.ozkan@ogr.cbu.edu.tr" },
-            { name: "Yiğit Kılıç", email: "yigit.kilic@ogr.cbu.edu.tr" },
-            { name: "Onur Yalçın", email: "onur.yalcin@ogr.cbu.edu.tr" },
-            { name: "Barış Çetin", email: "baris.cetin@ogr.cbu.edu.tr" },
-            { name: "Eren Taş", email: "eren.tas@ogr.cbu.edu.tr" },
-            { name: "Alper Şen", email: "alper.sen@ogr.cbu.edu.tr" },
-            { name: "Sarp Bulut", email: "sarp.bulut@ogr.cbu.edu.tr" },
-            { name: "Tolga Acar", email: "tolga.acar@ogr.cbu.edu.tr" },
-          ],
-          waitlist: [],
-          createdAt: "2026-12-18T16:10:00Z",
-        },
-        {
-          id: "oda-badminton-1",
-          category: "Spor",
-          subCategory: "Badminton",
-          sport: "Badminton",
-          title: "Yeni Başlayanlar İçin Badminton",
-          dateTime: "Cuma, 15:00 - 16:30",
-          location: "Öğrenci Yaşam Merkezi Salonu",
-          level: "Keyfine / Başlangıç",
-          classLevel: "",
-          mode: "",
-          capacity: 4,
-          note: "Ders çıkışı stres atmalık! 2 adet yedek raket getireceğim.",
-          host: { name: "Melis Avcı", email: "melis.avci@ogr.cbu.edu.tr" },
-          participants: [
-            { name: "Melis Avcı", email: "melis.avci@ogr.cbu.edu.tr" },
-            { name: "İlayda Özdemir", email: "ilayda.ozdemir@ogr.cbu.edu.tr" },
-          ],
-          waitlist: [],
-          createdAt: "2026-12-18T18:00:00Z",
-        },
-        {
-          id: "oda-voleybol-2",
-          category: "Spor",
-          subCategory: "Voleybol",
-          sport: "Voleybol",
-          title: "Hafta Sonu Keyfine Plaj Voleybolu",
-          dateTime: "Cumartesi, 14:00 - 16:00",
-          location: "Çim Etkinlik Alanı Kum Sahası",
-          level: "Keyfine / Başlangıç",
-          classLevel: "",
-          mode: "",
-          capacity: 8,
-          note: "Her seviyeden öğrenci gelebilir. Bol su ve güneş kremi almayı unutmayın!",
-          host: { name: "Ceren Tekin", email: "ceren.tekin@ogr.cbu.edu.tr" },
-          participants: [
-            { name: "Ceren Tekin", email: "ceren.tekin@ogr.cbu.edu.tr" },
-            { name: "Duru Korkmaz", email: "duru.korkmaz@ogr.cbu.edu.tr" },
-            { name: "Batuhan Er", email: "batuhan.er@ogr.cbu.edu.tr" },
-            { name: "Nisa Güler", email: "nisa.guler@ogr.cbu.edu.tr" },
-          ],
-          waitlist: [],
-          createdAt: "2026-12-18T19:20:00Z",
-        },
-        {
-          id: "oda-tenis-2",
-          category: "Spor",
-          subCategory: "Tenis",
-          sport: "Tenis",
-          title: "Tekler Ralli & Servis Çalışması",
-          dateTime: "Pazar, 10:30 - 12:00",
-          location: "Kuzey Kampüs Tenis Kortu 1",
-          level: "Keyfine / Başlangıç",
-          classLevel: "",
-          mode: "",
-          capacity: 2,
-          note: "Düzenli hafta sonu partneri arıyorum. Yeni başlayanlar da katılabilir.",
-          host: { name: "Sude Akın", email: "sude.akin@ogr.cbu.edu.tr" },
-          participants: [
-            { name: "Sude Akın", email: "sude.akin@ogr.cbu.edu.tr" },
-          ],
-          waitlist: [],
-          createdAt: "2026-12-19T06:45:00Z",
         },
       ],
       users: [
@@ -336,15 +320,27 @@
           id: "kln-mod-1",
           name: "Selim Yılmaz",
           email: "selim.yilmaz@ibu.edu.tr",
+          department: "Öğrenci İşleri ve Moderasyon",
           role: "Moderatör",
           status: "Aktif",
           banReason: "",
           joinedAt: "01 Eylül 2026",
         },
         {
+          id: "kln-ogr-demo",
+          name: "Zeynep Kaya",
+          email: "zeynep.kaya@mcbu.edu.tr",
+          department: "Makine Mühendisliği",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "08 Eylül 2026",
+        },
+        {
           id: "kln-ogr-1",
           name: "Ayşe Yılmaz",
-          email: "ayse.yilmaz@ogr.cbu.edu.tr",
+          email: "ayse.yilmaz@mcbu.edu.tr",
+          department: "Endüstri Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
           banReason: "",
@@ -353,7 +349,8 @@
         {
           id: "kln-ogr-2",
           name: "Burak Yavuz",
-          email: "burak.yavuz@ogr.cbu.edu.tr",
+          email: "burak.yavuz@mcbu.edu.tr",
+          department: "İnşaat Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
           banReason: "",
@@ -362,7 +359,8 @@
         {
           id: "kln-ogr-3",
           name: "Deniz Aksoy",
-          email: "deniz.aksoy@ogr.cbu.edu.tr",
+          email: "deniz.aksoy@mcbu.edu.tr",
+          department: "Mimarlık",
           role: "Öğrenci",
           status: "Aktif",
           banReason: "",
@@ -371,7 +369,8 @@
         {
           id: "kln-ogr-4",
           name: "Elif Demir",
-          email: "elif.demir@ogr.cbu.edu.tr",
+          email: "elif.demir@mcbu.edu.tr",
+          department: "Elektrik-Elektronik Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
           banReason: "",
@@ -379,44 +378,39 @@
         },
         {
           id: "kln-ogr-5",
-          name: "Emre Koç",
-          email: "emre.koc@ogr.cbu.edu.tr",
-          role: "Öğrenci",
-          status: "Aktif",
-          banReason: "",
-          joinedAt: "21 Eylül 2026",
-        },
-        {
-          id: "kln-ogr-6",
           name: "İrem Tunç",
-          email: "irem.tunc@ogr.cbu.edu.tr",
+          email: "irem.tunc@mcbu.edu.tr",
+          department: "Müzik Bölümü",
           role: "Öğrenci",
           status: "Aktif",
           banReason: "",
           joinedAt: "25 Eylül 2026",
         },
         {
-          id: "kln-ogr-7",
+          id: "kln-ogr-6",
           name: "Kerem Yalçın",
-          email: "kerem.yalcin@ogr.cbu.edu.tr",
+          email: "kerem.yalcin@mcbu.edu.tr",
+          department: "Bilgisayar Mühendisliği",
           role: "Öğrenci",
           status: "Aktif",
           banReason: "",
           joinedAt: "02 Ekim 2026",
         },
         {
-          id: "kln-ogr-8",
+          id: "kln-ogr-7",
           name: "Salih Eren",
-          email: "salih.eren@ogr.cbu.edu.tr",
+          email: "salih.eren@mcbu.edu.tr",
+          department: "İşletme",
           role: "Öğrenci",
           status: "Aktif",
           banReason: "",
           joinedAt: "09 Ekim 2026",
         },
         {
-          id: "kln-ogr-9",
+          id: "kln-ogr-8",
           name: "Okan Demir",
-          email: "okan.demir@ogr.cbu.edu.tr",
+          email: "okan.demir@mcbu.edu.tr",
+          department: "Endüstri Mühendisliği",
           role: "Öğrenci",
           status: "Banlandı",
           banReason: "Tekrarlayan rahatsız edici davranış nedeniyle topluluk erişimi askıya alındı.",
@@ -427,27 +421,27 @@
         {
           id: "BLD-101",
           category: "Spor",
-          target: "Perşembe Halı Saha Maçı — Salih Eren",
-          reportedUserEmail: "salih.eren@ogr.cbu.edu.tr",
-          type: "Odaya kayıt olup etkinliğe katılmama",
+          target: "Futbol • Maç — Salih Eren",
+          reportedUserEmail: "salih.eren@mcbu.edu.tr",
+          type: "Buluşmaya Gelmedi",
           description:
-            "Odaya ilk gün katılıp yer ayırttı ancak maç saatinden önce bilgi vermeden gelmedi. Yedek sıradaki bir arkadaşımız boş yere bekledi.",
+            "Perşembe halı saha maçına kayıt olup yer ayırttı ancak maç saatinde bilgi vermeden gelmedi. Yedek sıradaki bir arkadaşımız boş yere bekledi.",
           status: "İnceleniyor",
           outcome: "",
           banApplied: false,
           resolutionNote: "",
           reviewedBy: "",
           reviewedAt: "",
-          reporterName: "Burak Yavuz",
-          reporterEmail: "burak.yavuz@ogr.cbu.edu.tr",
-          date: "17 Aralık 2026, 22:10",
+          reporterName: "Zeynep Kaya",
+          reporterEmail: "zeynep.kaya@mcbu.edu.tr",
+          date: "18 Aralık 2026, 21:30",
         },
         {
           id: "BLD-102",
           category: "Ders",
           target: "Endüstri Mühendisliği • FİZ 101 • Çalışma Odası",
-          reportedUserEmail: "okan.demir@ogr.cbu.edu.tr",
-          type: "Konu dışı kullanım / amacından sapma",
+          reportedUserEmail: "okan.demir@mcbu.edu.tr",
+          type: "Konu Dışı / Uygunsuz Oda",
           description:
             "Çalışma odasına kayıt olan bir katılımcı ders yerine alakasız konular açarak diğer öğrencilerin odaklanmasını engelledi.",
           status: "Çözümlendi",
@@ -458,27 +452,8 @@
           reviewedBy: "Selim Yılmaz (Moderatör)",
           reviewedAt: "17 Aralık 2026, 09:40",
           reporterName: "Ayşe Yılmaz",
-          reporterEmail: "ayse.yilmaz@ogr.cbu.edu.tr",
+          reporterEmail: "ayse.yilmaz@mcbu.edu.tr",
           date: "16 Aralık 2026, 17:20",
-        },
-        {
-          id: "BLD-103",
-          category: "Müzik",
-          target: "Kültür Merkezi Prova Salonu Grubu",
-          reportedUserEmail: "",
-          type: "Taşkınlık veya rahatsız edici davranış",
-          description:
-            "Ortak prova saatinde yan odadaki çalışmayı rahatsız edecek seviyede gürültü yapıldı ve uyarılar dikkate alınmadı.",
-          status: "Çözümlendi",
-          outcome: "Hatalı Bildirim",
-          banApplied: false,
-          resolutionNote:
-            "Kültür Merkezi sorumlusu ile yapılan kontrolde prova saatinin ve ses seviyesinin izin verilen sınırlar içinde olduğu belirlendi.",
-          reviewedBy: "Selim Yılmaz (Moderatör)",
-          reviewedAt: "16 Aralık 2026, 11:15",
-          reporterName: "Deniz Aksoy",
-          reporterEmail: "deniz.aksoy@ogr.cbu.edu.tr",
-          date: "15 Aralık 2026, 18:45",
         },
       ],
     };
@@ -531,6 +506,7 @@
       id: user.id || `kln-${email.replace(/[^a-z0-9]/g, "-")}`,
       name: String(user.name || email.split("@")[0]).trim(),
       email,
+      department: String(user.department || (role === "Moderatör" ? "Öğrenci İşleri ve Moderasyon" : "Belirtilmedi")).trim(),
       role,
       status,
       banReason: status === "Banlandı" ? String(user.banReason || "") : "",
@@ -809,9 +785,7 @@
 
   function generateRoomTitle({ category, subCategory, level, classLevel, mode, department, course }) {
     if (category === "Spor") {
-      if (level === "Maç") return `${subCategory} Maç Odası`;
-      if (level === "Orta Seviye") return `Orta Seviye • ${subCategory} Çalışması`;
-      return `Başlangıç • ${subCategory} Buluşması`;
+      return `${subCategory} • ${level || "Orta Seviye"}`;
     }
     if (category === "Ders") {
       const deptLabel = String(department || "").trim() || "Bölüm / Program";
@@ -1475,7 +1449,11 @@
     appShell.classList.remove("hidden");
 
     const isModerator = isCurrentUserModerator();
-    if (!isModerator && state.activeView === "moderator") {
+    const allowedStudentViews = ["rooms", "notifications", "complaints", "about"];
+    const allowedModViews = ["moderator", "about"];
+    if (isModerator && !allowedModViews.includes(state.activeView)) {
+      state.activeView = "moderator";
+    } else if (!isModerator && !allowedStudentViews.includes(state.activeView)) {
       state.activeView = "rooms";
     }
 
@@ -1490,26 +1468,36 @@
 
     // Sekme görünürlüğü ve katı rol ayrımı
     const viewRooms = document.getElementById("view-rooms");
+    const viewNotifications = document.getElementById("view-notifications");
     const viewComplaints = document.getElementById("view-complaints");
     const viewAbout = document.getElementById("view-about");
     const viewModerator = document.getElementById("view-moderator");
 
     const tabRooms = document.getElementById("tab-rooms");
+    const tabNotifications = document.getElementById("tab-notifications");
     const tabComplaints = document.getElementById("tab-complaints");
     const tabAbout = document.getElementById("tab-about");
     const tabModerator = document.getElementById("tab-moderator");
+    const createRoomBtn = document.getElementById("open-create-modal-btn");
 
-    // Öğrenci hesaplarında Moderatör Paneli sekmesini ve bölümünü tamamen gizle
+    // Öğrenci: Odalar, Yeni Oda Aç, Bildirimlerim, Şikayetlerim, Hakkımızda
+    // Moderatör: Moderatör Paneli, Hakkımızda
+    tabRooms.classList.toggle("hidden", isModerator);
+    tabNotifications.classList.toggle("hidden", isModerator);
+    tabComplaints.classList.toggle("hidden", isModerator);
+    createRoomBtn.classList.toggle("hidden", isModerator);
     tabModerator.classList.toggle("hidden", !isModerator);
 
-    const activeView = state.activeView || "rooms";
-    viewRooms.classList.toggle("hidden", activeView !== "rooms");
-    viewComplaints.classList.toggle("hidden", activeView !== "complaints");
+    const activeView = state.activeView || (isModerator ? "moderator" : "rooms");
+    viewRooms.classList.toggle("hidden", isModerator || activeView !== "rooms");
+    viewNotifications.classList.toggle("hidden", isModerator || activeView !== "notifications");
+    viewComplaints.classList.toggle("hidden", isModerator || activeView !== "complaints");
     viewAbout.classList.toggle("hidden", activeView !== "about");
     viewModerator.classList.toggle("hidden", !isModerator || activeView !== "moderator");
 
-    tabRooms.classList.toggle("active", activeView === "rooms");
-    tabComplaints.classList.toggle("active", activeView === "complaints");
+    tabRooms.classList.toggle("active", !isModerator && activeView === "rooms");
+    tabNotifications.classList.toggle("active", !isModerator && activeView === "notifications");
+    tabComplaints.classList.toggle("active", !isModerator && activeView === "complaints");
     tabAbout.classList.toggle("active", activeView === "about");
     tabModerator.classList.toggle("active", isModerator && activeView === "moderator");
 
@@ -1545,32 +1533,58 @@
 
   function renderNotifications() {
     const list = document.getElementById("notifications-list");
+    const pageList = document.getElementById("notifications-page-list");
     const badge = document.getElementById("notifications-badge");
+    const navCount = document.getElementById("notifications-nav-count");
     const items = getUserNotifications();
     const unreadCount = items.filter((n) => !n.read).length;
 
     badge.textContent = String(unreadCount > 99 ? "99+" : unreadCount);
     badge.classList.toggle("hidden", unreadCount === 0);
+    if (navCount) navCount.textContent = String(unreadCount);
 
     if (items.length === 0) {
       list.innerHTML = `<div class="notif-empty">Henüz bir bildiriminiz yok.</div>`;
+      if (pageList) {
+        pageList.innerHTML = `<div class="notif-empty">Henüz bir bildiriminiz yok. Oda iptalleri ve şikayet sonuçları burada görünecektir.</div>`;
+      }
       return;
     }
 
+    const resolveCls = (type) => {
+      if (type === "complaint_resolved") return "notif-feedback";
+      if (type === "info") return "notif-info";
+      return "notif-cancel";
+    };
+
     list.innerHTML = items
-      .map((item) => {
-        const cls = item.type === "complaint_resolved" ? "notif-feedback" : "notif-cancel";
-        return `
-          <div class="notif-item ${item.read ? "" : "unread"} ${cls}">
-            <div class="notif-item-top">
-              <span class="notif-item-title">${escapeHtml(item.title)}</span>
-              <span class="notif-item-time">${escapeHtml(item.createdAt)}</span>
-            </div>
-            <div class="notif-item-msg">${escapeHtml(item.message)}</div>
+      .map((item) => `
+        <div class="notif-item ${item.read ? "" : "unread"} ${resolveCls(item.type)}">
+          <div class="notif-item-top">
+            <span class="notif-item-title">${escapeHtml(item.title)}</span>
+            <span class="notif-item-time">${escapeHtml(item.createdAt)}</span>
           </div>
-        `;
-      })
+          <div class="notif-item-msg">${escapeHtml(item.message)}</div>
+        </div>
+      `)
       .join("");
+
+    if (pageList) {
+      pageList.innerHTML = items
+        .map((item) => `
+          <article class="notif-page-item ${item.read ? "" : "unread"} ${resolveCls(item.type)}">
+            <div class="notif-page-top">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="notif-page-title">${escapeHtml(item.title)}</span>
+                ${!item.read ? `<span class="notif-page-badge">Yeni</span>` : ""}
+              </div>
+              <span class="notif-page-time">${escapeHtml(item.createdAt)}</span>
+            </div>
+            <p class="notif-page-msg">${escapeHtml(item.message)}</p>
+          </article>
+        `)
+        .join("");
+    }
   }
 
   function renderCancellationBanner() {
@@ -1773,7 +1787,7 @@
           actionHtml = `
             <div class="room-actions">
               <button type="button" class="btn btn-full-disabled btn-sm" disabled>
-                Oda İptal Edildi
+                Katıl
               </button>
               <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
                 Detaylar
@@ -1784,7 +1798,7 @@
           actionHtml = `
             <div class="room-actions">
               <button type="button" class="btn btn-soft-danger btn-sm" data-action="leave" data-room-id="${escapeHtml(room.id)}">
-                Odadan Ayrıl
+                Ayrıl
               </button>
               <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
                 Detaylar
@@ -1796,7 +1810,7 @@
             <div class="room-actions room-actions-full">
               <div class="full-action-row">
                 <button type="button" class="btn btn-full-disabled btn-sm" disabled>
-                  Odaya Katıl
+                  Katıl
                 </button>
                 ${
                   isWaitlisted
@@ -1813,7 +1827,7 @@
           actionHtml = `
             <div class="room-actions">
               <button type="button" class="btn btn-emerald btn-sm" data-action="join" data-room-id="${escapeHtml(room.id)}">
-                Odaya Katıl
+                Katıl
               </button>
               <button type="button" class="btn btn-outline btn-sm" data-action="detail" data-room-id="${escapeHtml(room.id)}">
                 Detaylar
@@ -1840,11 +1854,16 @@
               </div>
 
               <div class="status-badges">
-                ${isCancelled ? `<span class="badge-cancelled">İPTAL</span>` : ""}
-                ${!isCancelled && isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
+                ${
+                  isCancelled
+                    ? `<span class="badge-cancelled">İptal Edildi</span>`
+                    : isFull
+                      ? `<span class="badge-full">ODA DOLU</span>`
+                      : `<span class="badge-open">Açık</span>`
+                }
                 ${joined ? `<span class="badge-joined">Katıldın</span>` : ""}
                 ${!isCancelled && isWaitlisted ? `<span class="badge-waitlist">Yedek #${waitIndex + 1}</span>` : ""}
-                ${hostUser ? `<span class="badge-host">Kurucu</span>` : ""}
+                ${hostUser ? `<span class="badge-host">Ev Sahibi</span>` : ""}
               </div>
             </div>
 
@@ -1852,7 +1871,7 @@
 
             ${
               isCancelled
-                ? `<div class="cancel-meta-note">İptal edildi${room.cancelReason ? `: ${escapeHtml(room.cancelReason)}` : ""}</div>`
+                ? `<div class="cancel-meta-note">İptal Edildi${room.cancelReason ? `: ${escapeHtml(room.cancelReason)}` : ""}</div>`
                 : ""
             }
 
@@ -1888,9 +1907,9 @@
 
             <div class="capacity-block">
               <div class="capacity-header">
-                <span class="capacity-text">${count} / ${room.capacity} Katılımcı</span>
+                <span class="capacity-text">${count}/${room.capacity} Kişi</span>
                 <span class="capacity-remaining">
-                  ${isCancelled ? "İşleme kapatıldı" : isFull ? "Kontenjan doldu" : `${remaining} kişilik yer var`}
+                  ${isCancelled ? "İptal Edildi" : isFull ? "Kontenjan doldu" : `${remaining} kişilik yer var`}
                 </span>
               </div>
               <div class="progress-track" aria-hidden="true">
@@ -1900,7 +1919,7 @@
 
             <div class="room-host-row">
               <div class="host-info">
-                <div class="host-label">Oda Kurucusu</div>
+                <div class="host-label">Oda Ev Sahibi</div>
                 <div class="host-name">${escapeHtml(room.host.name)}</div>
                 <div class="host-email">${escapeHtml(room.host.email)}</div>
               </div>
@@ -1908,6 +1927,17 @@
             </div>
 
             ${actionHtml}
+
+            <div class="room-card-footer-links">
+              <button type="button" class="link-btn room-link-report" data-action="report-room" data-room-id="${escapeHtml(room.id)}">
+                Şikayet Et
+              </button>
+              ${
+                hostUser && !isCancelled
+                  ? `<button type="button" class="link-btn room-link-cancel" data-action="cancel-room" data-room-id="${escapeHtml(room.id)}">Odayı İptal Et</button>`
+                  : ""
+              }
+            </div>
           </article>
         `;
       })
@@ -2025,24 +2055,24 @@
         </div>
         <div class="detail-box">
           <span class="detail-box-label">Kontenjan</span>
-          <span class="detail-box-value">${count} / ${room.capacity} Katılımcı</span>
+          <span class="detail-box-value">${count}/${room.capacity} Kişi</span>
         </div>
         <div class="detail-box">
-          <span class="detail-box-label">Kurucu</span>
+          <span class="detail-box-label">Ev Sahibi</span>
           <span class="detail-box-value">${escapeHtml(room.host.name)}</span>
         </div>
       </div>
 
       ${
         room.note
-          ? `<div class="detail-note"><strong>Kurucu Notu:</strong> ${escapeHtml(room.note)}</div>`
+          ? `<div class="detail-note"><strong>Ev Sahibi Notu:</strong> ${escapeHtml(room.note)}</div>`
           : ""
       }
 
       <div class="roster-section">
         <div class="roster-title">
           <span>Katılımcı Listesi</span>
-          <span>${count} / ${room.capacity} Katılımcı</span>
+          <span>${count}/${room.capacity} Kişi</span>
         </div>
         <div class="roster-list">
           ${participantsHtml || `<p class="field-hint">Henüz katılımcı yok.</p>`}
@@ -2054,20 +2084,20 @@
 
     let primaryBtn = "";
     if (isCancelled) {
-      primaryBtn = `<button type="button" class="btn btn-full-disabled" disabled>Oda İptal Edildi</button>`;
+      primaryBtn = `<button type="button" class="btn btn-full-disabled" disabled>İptal Edildi</button>`;
     } else if (joined) {
-      primaryBtn = `<button type="button" class="btn btn-soft-danger" data-action="leave" data-room-id="${escapeHtml(room.id)}">Odadan Ayrıl</button>`;
+      primaryBtn = `<button type="button" class="btn btn-soft-danger" data-action="leave" data-room-id="${escapeHtml(room.id)}">Ayrıl</button>`;
     } else if (isFull) {
       primaryBtn = isWaitlisted
         ? `<button type="button" class="btn btn-soft-orange" data-action="leave-waitlist" data-room-id="${escapeHtml(room.id)}">Yedek Sıradan Çık (#${waitIndex + 1})</button>`
         : `<button type="button" class="btn btn-soft-emerald" data-action="join-waitlist" data-room-id="${escapeHtml(room.id)}">Yedek Sıraya Gir</button>`;
     } else {
-      primaryBtn = `<button type="button" class="btn btn-emerald" data-action="join" data-room-id="${escapeHtml(room.id)}">Odaya Katıl</button>`;
+      primaryBtn = `<button type="button" class="btn btn-emerald" data-action="join" data-room-id="${escapeHtml(room.id)}">Katıl</button>`;
     }
 
     document.getElementById("detail-modal-footer").innerHTML = `
       <button type="button" class="btn btn-ghost btn-sm" style="margin-right:auto;" data-action="report-room" data-room-id="${escapeHtml(room.id)}">
-        Bu Odayı Bildir
+        Şikayet Et
       </button>
       ${
         hostUser && !isCancelled
@@ -2398,14 +2428,19 @@
                 <div class="mod-btn-group">
                   <button
                     type="button"
+                    class="btn btn-mod-primary btn-sm"
+                    data-action="quick-close-no-ban"
+                    data-complaint-id="${escapeHtml(item.id)}"
+                  >
+                    Banlamadan Sonuçlandır
+                  </button>
+                  <button
+                    type="button"
                     class="btn btn-danger btn-sm"
                     data-action="quick-ban-from-complaint"
                     data-complaint-id="${escapeHtml(item.id)}"
                   >
-                    Banla ve Sonuçlandır
-                  </button>
-                  <button type="submit" class="btn btn-emerald btn-sm">
-                    Kararı Kaydet
+                    Kullanıcıyı Banla ve Sonuçlandır
                   </button>
                 </div>
               </div>
@@ -2431,7 +2466,7 @@
     const filtered = users.filter((u) => {
       if (usersStatusFilter !== "all" && u.status !== usersStatusFilter) return false;
       if (q) {
-        const hay = `${u.name} ${u.email} ${u.role} ${u.status}`.toLocaleLowerCase("tr-TR");
+        const hay = `${u.name} ${u.email} ${u.department || ""} ${u.role} ${u.status}`.toLocaleLowerCase("tr-TR");
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2463,7 +2498,8 @@
             </td>
             <td class="user-email-cell">${escapeHtml(user.email)}</td>
             <td>
-              <span class="role-pill ${isMod ? "role-pill-mod" : "role-pill-student"}">${escapeHtml(user.role)}</span>
+              <span>${escapeHtml(user.department || (isMod ? "Öğrenci İşleri ve Moderasyon" : "Belirtilmedi"))}</span>
+              ${isMod ? ` <span class="role-pill role-pill-mod">Moderatör</span>` : ""}
             </td>
             <td>
               <span class="user-status-pill ${isBanned ? "user-status-banned" : "user-status-active"}">
@@ -2635,7 +2671,7 @@
         recipientEmail: email,
         type: "room_cancelled",
         title: "Oda İptal Edildi",
-        message: `"${room.title}" odası kurucu (${room.host.name}) tarafından iptal edildi.${reasonSuffix}`,
+        message: `Katıldığınız '${room.title}' odası ev sahibi tarafından iptal edildi.${reasonSuffix}`,
         roomId: room.id,
       });
     });
@@ -2888,6 +2924,40 @@
       } finally {
         sendOtpBtn.innerHTML = originalLabel;
         renderSupabaseStatusUI();
+      }
+    });
+
+    // Tek Tıkla Demo Öğrenci Girişi (E-posta Doğrulaması Beklemeden)
+    document.getElementById("demo-student-login-btn").addEventListener("click", () => {
+      hideLoginError();
+      const demoEmail = "zeynep.kaya@mcbu.edu.tr";
+      const demoName = "Zeynep Kaya";
+      const record = upsertCurrentUserRecord({
+        id: "kln-ogr-demo",
+        name: demoName,
+        email: demoEmail,
+      });
+      if (!record.department || record.department === "Belirtilmedi") {
+        record.department = "Makine Mühendisliği";
+      }
+
+      state.currentUser = {
+        id: record.id,
+        name: record.name,
+        email: record.email,
+        role: "Öğrenci",
+        isDemoStudent: true,
+        emailConfirmedAt: new Date().toISOString(),
+      };
+      state.pendingVerification = null;
+      state.activeView = "rooms";
+      saveState();
+      renderApp();
+
+      if (isCurrentUserBanned()) {
+        showToast("Hesabınız moderasyon kararıyla askıya alınmıştır.", "danger");
+      } else {
+        showToast("Demo Öğrenci olarak giriş yapıldı. Hoş geldin, Zeynep!");
       }
     });
 
@@ -3223,7 +3293,7 @@
 
     // Ana Sayfa / Sekme Geçişleri (Katı Rol Ayrımı)
     document.getElementById("brand-home-btn").addEventListener("click", () => {
-      state.activeView = "rooms";
+      state.activeView = isCurrentUserModerator() ? "moderator" : "rooms";
       saveState();
       renderApp();
     });
@@ -3231,8 +3301,12 @@
     document.querySelectorAll(".nav-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         const targetView = tab.dataset.view;
-        if (targetView === "moderator" && !isCurrentUserModerator()) {
+        const isMod = isCurrentUserModerator();
+        if (targetView === "moderator" && !isMod) {
           showToast("Bu alana yalnızca yetkili moderatör hesapları erişebilir.", "danger");
+          return;
+        }
+        if (isMod && !["moderator", "about"].includes(targetView)) {
           return;
         }
         state.activeView = targetView;
@@ -3325,7 +3399,7 @@
       }
     });
 
-    document.getElementById("notifications-mark-all-btn").addEventListener("click", () => {
+    const markAllReadForCurrentUser = () => {
       if (!state.currentUser) return;
       const email = state.currentUser.email.toLowerCase();
       state.notifications.forEach((n) => {
@@ -3334,7 +3408,10 @@
       saveState();
       renderNotifications();
       renderCancellationBanner();
-    });
+    };
+
+    document.getElementById("notifications-mark-all-btn").addEventListener("click", markAllReadForCurrentUser);
+    document.getElementById("notifications-page-mark-all-btn").addEventListener("click", markAllReadForCurrentUser);
 
     document.getElementById("dismiss-cancel-alert-btn").addEventListener("click", () => {
       if (!state.currentUser) return;
@@ -3403,21 +3480,41 @@
     document.getElementById("moderator-complaints-list").addEventListener("click", (event) => {
       if (!isCurrentUserModerator()) return;
       const quickBanBtn = event.target.closest('[data-action="quick-ban-from-complaint"]');
-      if (!quickBanBtn) return;
-      const form = quickBanBtn.closest(".mod-form");
-      if (!form) return;
-      const errEl = form.querySelector("[data-mod-error]");
-      saveModerationDecision(
-        form.dataset.complaintId,
-        {
-          outcome: "Doğrulandı",
-          status: "Çözümlendi",
-          reportedUserEmail: form.elements.reportedUserEmail.value,
-          resolutionNote: form.elements.resolutionNote.value,
-          banReportedUser: true,
-        },
-        errEl
-      );
+      if (quickBanBtn) {
+        const form = quickBanBtn.closest(".mod-form");
+        if (!form) return;
+        const errEl = form.querySelector("[data-mod-error]");
+        saveModerationDecision(
+          form.dataset.complaintId,
+          {
+            outcome: "Doğrulandı",
+            status: "Çözümlendi",
+            reportedUserEmail: form.elements.reportedUserEmail.value,
+            resolutionNote: form.elements.resolutionNote.value,
+            banReportedUser: true,
+          },
+          errEl
+        );
+        return;
+      }
+      const noBanBtn = event.target.closest('[data-action="quick-close-no-ban"]');
+      if (noBanBtn) {
+        const form = noBanBtn.closest(".mod-form");
+        if (!form) return;
+        const errEl = form.querySelector("[data-mod-error]");
+        const selectedOutcome = form.elements.outcome.value || "Hatalı Bildirim";
+        saveModerationDecision(
+          form.dataset.complaintId,
+          {
+            outcome: selectedOutcome,
+            status: "Çözümlendi",
+            reportedUserEmail: form.elements.reportedUserEmail.value,
+            resolutionNote: form.elements.resolutionNote.value,
+            banReportedUser: false,
+          },
+          errEl
+        );
+      }
     });
 
     // Tüm Kullanıcılar — Arama, Filtre, Banla / Banı Kaldır
@@ -3636,8 +3733,8 @@
         return;
       }
 
-      if (!Number.isFinite(capacity) || capacity < 2 || capacity > 14) {
-        errText.textContent = "Kontenjan 2 ile 14 arasında olmalıdır.";
+      if (!Number.isFinite(capacity) || capacity < 2 || capacity > 12) {
+        errText.textContent = "Kontenjan 2 ile 12 arasında olmalıdır.";
         errBox.classList.remove("hidden");
         return;
       }
@@ -3689,7 +3786,7 @@
       });
 
       event.target.reset();
-      document.getElementById("room-capacity").value = "6";
+      document.getElementById("room-capacity").value = "4";
       setCreateCategory("Spor");
 
       saveState();
