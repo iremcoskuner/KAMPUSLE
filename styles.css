@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KampüsSpor — Tasarım Sistemi ve Responsive Stiller
+   kampüsle — Tasarım Sistemi ve Responsive Stiller
    ========================================================================== */
 
 :root {
@@ -929,10 +929,64 @@ textarea:focus {
   margin-bottom: 14px;
 }
 
+.category-filters,
 .sport-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.subcategory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0 2px;
+}
+
+.subfilter-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--slate-500);
+  margin-right: 2px;
+}
+
+.subfilter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--slate-200);
+  background: var(--slate-50);
+  color: var(--slate-600);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all var(--transition);
+}
+
+.subfilter-pill:hover {
+  border-color: var(--slate-300);
+  color: var(--slate-900);
+  background: var(--surface);
+}
+
+.subfilter-pill.active {
+  background: var(--orange-50);
+  border-color: var(--orange-200);
+  color: var(--orange-700);
+}
+
+.subfilter-pill.active.subcat-ders {
+  background: var(--sky-50);
+  border-color: #bae6fd;
+  color: var(--sky-700);
+}
+
+.subfilter-pill.active.subcat-muzik {
+  background: var(--violet-50);
+  border-color: #ddd6fe;
+  color: var(--violet-700);
 }
 
 .filter-pill {
@@ -1048,7 +1102,7 @@ textarea:focus {
 }
 
 /* ==========================================================================
-   Spor Oda Kartları
+   Oda Kartları (Spor / Ders / Müzik)
    ========================================================================== */
 .rooms-grid {
   display: grid;
@@ -1084,6 +1138,14 @@ textarea:focus {
   background: linear-gradient(90deg, var(--rose-600), var(--orange-500));
 }
 
+.room-card.cat-card-ders:not(.is-full)::before {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.room-card.cat-card-muzik:not(.is-full)::before {
+  background: linear-gradient(90deg, #7c3aed, #a78bfa);
+}
+
 .room-card.is-joined {
   border-color: var(--emerald-200);
   background: linear-gradient(180deg, #f9fffc 0%, #ffffff 42%);
@@ -1100,6 +1162,59 @@ textarea:focus {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+}
+
+.room-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.category-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.category-spor {
+  background: var(--orange-50);
+  color: var(--orange-700);
+  border: 1px solid var(--orange-200);
+}
+
+.category-ders {
+  background: var(--sky-50);
+  color: var(--sky-700);
+  border: 1px solid #bae6fd;
+}
+
+.category-muzik {
+  background: var(--violet-50);
+  color: var(--violet-700);
+  border: 1px solid #ddd6fe;
+}
+
+.subcategory-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--slate-100);
+  color: var(--slate-700);
 }
 
 .sport-badge {
@@ -1236,6 +1351,41 @@ textarea:focus {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.room-meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.meta-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.meta-class {
+  background: var(--sky-50);
+  border-color: #bae6fd;
+  color: var(--sky-700);
+}
+
+.meta-mode {
+  background: var(--slate-100);
+  border-color: var(--slate-200);
+  color: var(--slate-700);
+}
+
+.meta-mode-support {
+  background: var(--violet-50);
+  border-color: #ddd6fe;
+  color: var(--violet-700);
 }
 
 .level-tag {
@@ -1609,6 +1759,43 @@ textarea:focus {
 .status-recorded {
   background: var(--emerald-100);
   color: var(--emerald-700);
+}
+
+.complaint-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.complaint-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.complaint-cat-genel {
+  background: var(--slate-200);
+  color: var(--slate-700);
+}
+
+.complaint-cat-spor {
+  background: var(--orange-100);
+  color: var(--orange-700);
+}
+
+.complaint-cat-ders {
+  background: var(--sky-100);
+  color: var(--sky-700);
+}
+
+.complaint-cat-muzik {
+  background: var(--violet-100);
+  color: var(--violet-700);
 }
 
 .complaint-type-pill {
@@ -2297,4 +2484,124 @@ textarea:focus {
   font-size: 0.9rem;
   color: var(--slate-600);
   line-height: 1.5;
+}
+
+/* ==========================================================================
+   Katı Kategori ve Alt Seçenek (Taksonomi) Stilleri
+   ========================================================================== */
+.category-chip-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.category-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 13px;
+  border: 1.5px solid var(--slate-200);
+  background: var(--slate-50);
+  color: var(--slate-700);
+  font-size: 0.88rem;
+  font-weight: 800;
+  transition: all var(--transition);
+}
+
+.category-choice svg {
+  width: 22px;
+  height: 22px;
+}
+
+.category-choice:hover {
+  border-color: var(--slate-300);
+  background: var(--surface);
+  color: var(--slate-900);
+}
+
+.category-choice[data-category-choice="Spor"].active {
+  background: var(--orange-50);
+  border-color: var(--orange-500);
+  color: var(--orange-700);
+  box-shadow: 0 6px 14px rgba(255, 92, 27, 0.14);
+}
+
+.category-choice[data-category-choice="Ders"].active {
+  background: var(--sky-50);
+  border-color: #0284c7;
+  color: var(--sky-700);
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.14);
+}
+
+.category-choice[data-category-choice="Müzik"].active {
+  background: var(--violet-50);
+  border-color: #7c3aed;
+  color: var(--violet-700);
+  box-shadow: 0 6px 14px rgba(124, 58, 237, 0.14);
+}
+
+.taxonomy-fieldset {
+  background: var(--slate-50);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 14px 14px 2px;
+  margin-bottom: 14px;
+}
+
+.auto-title-preview {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--emerald-50), #f8fafc);
+  border: 1.5px solid var(--emerald-200);
+}
+
+.auto-title-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--emerald-700);
+}
+
+.auto-title-preview strong {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--slate-900);
+  line-height: 1.25;
+}
+
+.filter-pill.cat-pill-spor.active {
+  background: var(--orange-600);
+  border-color: var(--orange-600);
+  box-shadow: 0 6px 14px rgba(234, 72, 10, 0.24);
+}
+
+.filter-pill.cat-pill-ders.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.24);
+}
+
+.filter-pill.cat-pill-muzik.active {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  box-shadow: 0 6px 14px rgba(124, 58, 237, 0.24);
+}
+
+@media (max-width: 480px) {
+  .category-chip-group {
+    gap: 7px;
+  }
+
+  .category-choice {
+    padding: 10px 6px;
+    font-size: 0.82rem;
+  }
 }

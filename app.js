@@ -1,14 +1,36 @@
 /* ==========================================================================
-   KampüsSpor — Uygulama Mantığı, Demo Verileri ve localStorage Yönetimi
+   kampüsle — Uygulama Mantığı, Demo Verileri ve localStorage Yönetimi
    ========================================================================== */
 
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "kampusspor_state_v1";
-  const SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
+  const STORAGE_KEY = "kampusle_state_v2";
+  const LEGACY_STORAGE_KEY = "kampusspor_state_v1";
+  const SUPABASE_CONFIG_KEY = "kampusle_supabase_config_v1";
+  const LEGACY_SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
 
-  const SPORTS = ["Tümü", "Voleybol", "Tenis", "Futbol", "Basketbol", "Badminton"];
+  const CATEGORIES = ["Tümü", "Spor", "Ders", "Müzik"];
+
+  const TAXONOMY = {
+    Spor: {
+      subLabel: "Alt Kategori",
+      subCategories: ["Voleybol", "Tenis", "Futbol", "Basketbol", "Badminton"],
+      levels: ["Keyfine / Başlangıç", "Orta Seviye", "Maç"],
+    },
+    Ders: {
+      subLabel: "Ders",
+      subCategories: ["Fizik", "Matematik", "Lineer Cebir", "Programlama", "Temel Mühendislik"],
+      classes: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"],
+      modes: ["Çalışma Arkadaşı", "Üst Dönem Destek"],
+    },
+    Müzik: {
+      subLabel: "Enstrüman",
+      subCategories: ["Gitar", "Piyano", "Keman", "Vokal", "Ritim"],
+      levels: ["Başlangıç", "Orta", "İleri"],
+      modes: ["Birlikte Çalışma", "Mentorluk / Destek"],
+    },
+  };
 
   const NON_UNI_EMAIL_ERROR =
     "Bu platform yalnızca üniversite öğrencilerine özeldir. Lütfen geçerli bir üniversite/öğrenci e-posta adresi girin.";
@@ -19,9 +41,15 @@
   let resendTimerId = null;
   let resendCooldownSec = 0;
 
-  /* ---------- Spor İkonları (Temiz Satır İçi SVG) ---------- */
-  const SPORT_ICONS = {
+  /* ---------- Kategori & Branş İkonları (Temiz Satır İçi SVG) ---------- */
+  const CATEGORY_ICONS = {
     Tümü: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>`,
+    Spor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M4.2 10.2c4.4 0 8.5 2.4 10.8 10.4"/><path d="M19.8 10.5c-4.2.5-9.2 3.2-11.8 10.1"/><path d="M9.6 3.3c1.5 3.8 4.6 7.4 11.1 10.2"/></svg>`,
+    Ders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    Müzik: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+  };
+
+  const SPORT_ICONS = {
     Voleybol: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M4.2 10.2c4.4 0 8.5 2.4 10.8 10.4"/><path d="M19.8 10.5c-4.2.5-9.2 3.2-11.8 10.1"/><path d="M9.6 3.3c1.5 3.8 4.6 7.4 11.1 10.2"/></svg>`,
     Tenis: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c2.6 2.6 2.6 10.2 0 12.8"/><path d="M18.4 5.6c-2.6 2.6-2.6 10.2 0 12.8"/></svg>`,
     Futbol: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12 7.5 15.8 10.3 14.3 14.8 9.7 14.8 8.2 10.3"/><path d="M12 3v4.5M15.8 10.3l4.6-1.4M14.3 14.8l2.7 3.9M9.7 14.8l-2.7 3.9M8.2 10.3L3.6 8.9"/></svg>`,
@@ -35,15 +63,60 @@
       currentUser: null,
       pendingVerification: null,
       activeView: "rooms",
-      nextComplaintNum: 103,
+      nextComplaintNum: 104,
       rooms: [
         {
+          id: "oda-ders-1",
+          category: "Ders",
+          subCategory: "Fizik",
+          title: "1. Sınıf • Fizik Vize Çalışması",
+          classLevel: "1. Sınıf",
+          mode: "Çalışma Arkadaşı",
+          level: "",
+          dateTime: "Salı, 16:00 - 18:00",
+          location: "Merkez Kütüphane Grup Çalışma Odası 2",
+          capacity: 5,
+          note: "Vektörler, kuvvet ve enerji soruları çözeceğiz. Çıkmış vize sorularını getireceğim.",
+          host: { name: "Ayşe Yılmaz", email: "ayse.yilmaz@ogr.cbu.edu.tr" },
+          participants: [
+            { name: "Ayşe Yılmaz", email: "ayse.yilmaz@ogr.cbu.edu.tr" },
+            { name: "Efe Kaya", email: "efe.kaya@ogr.cbu.edu.tr" },
+            { name: "Zehra Demir", email: "zehra.demir@ogr.cbu.edu.tr" },
+          ],
+          waitlist: [],
+          createdAt: "2026-12-19T08:15:00Z",
+        },
+        {
+          id: "oda-muzik-1",
+          category: "Müzik",
+          subCategory: "Gitar",
+          title: "Başlangıç • Gitar Çalışma Odası",
+          level: "Başlangıç",
+          mode: "Birlikte Çalışma",
+          classLevel: "",
+          dateTime: "Çarşamba, 17:30 - 19:00",
+          location: "Öğrenci Yaşam Merkezi Müzik Odası 1",
+          capacity: 4,
+          note: "Temel akor geçişleri ve ritim çalışması yapacağız. Kendi akustik gitarınızı getirmeniz yeterli.",
+          host: { name: "Deniz Aksoy", email: "deniz.aksoy@ogr.cbu.edu.tr" },
+          participants: [
+            { name: "Deniz Aksoy", email: "deniz.aksoy@ogr.cbu.edu.tr" },
+            { name: "Nilay Şahin", email: "nilay.sahin@ogr.cbu.edu.tr" },
+          ],
+          waitlist: [],
+          createdAt: "2026-12-19T07:50:00Z",
+        },
+        {
           id: "oda-voleybol-1",
+          category: "Spor",
+          subCategory: "Voleybol",
           sport: "Voleybol",
           title: "Pazartesi 17.00 Voleybol Maçı",
           dateTime: "Pazartesi, 17:00 - 18:30",
           location: "Kampüs Açık Spor Sahası",
           level: "Maç",
+          classLevel: "",
+          mode: "",
           capacity: 6,
           note: "3'er kişilik rotasyonlu maç yapacağız. File ve maç topu hazır.",
           host: { name: "Elif Demir", email: "elif.demir@ogr.cbu.edu.tr" },
@@ -61,12 +134,62 @@
           createdAt: "2026-12-18T11:30:00Z",
         },
         {
+          id: "oda-ders-2",
+          category: "Ders",
+          subCategory: "Programlama",
+          title: "2. Sınıf • Programlama Üst Dönem Desteği",
+          classLevel: "2. Sınıf",
+          mode: "Üst Dönem Destek",
+          level: "",
+          dateTime: "Perşembe, 13:30 - 15:00",
+          location: "Mühendislik Fakültesi Etüt Alanı",
+          capacity: 6,
+          note: "Algoritma, döngüler ve temel veri yapıları üzerine soru-cevap oturumu.",
+          host: { name: "Kerem Yalçın", email: "kerem.yalcin@ogr.cbu.edu.tr" },
+          participants: [
+            { name: "Kerem Yalçın", email: "kerem.yalcin@ogr.cbu.edu.tr" },
+            { name: "Aslı Güler", email: "asli.guler@ogr.cbu.edu.tr" },
+            { name: "Yusuf Öz", email: "yusuf.oz@ogr.cbu.edu.tr" },
+            { name: "Sinem Kurt", email: "sinem.kurt@ogr.cbu.edu.tr" },
+          ],
+          waitlist: [],
+          createdAt: "2026-12-18T15:20:00Z",
+        },
+        {
+          id: "oda-muzik-2",
+          category: "Müzik",
+          subCategory: "Vokal",
+          title: "Orta • Vokal Mentorluk Odası",
+          level: "Orta",
+          mode: "Mentorluk / Destek",
+          classLevel: "",
+          dateTime: "Cuma, 16:00 - 17:30",
+          location: "Kültür Merkezi Akustik Prova Salonu",
+          capacity: 4,
+          note: "Nefes kontrolü, diyafram kullanımı ve iki sesli uyum egzersizleri yapacağız.",
+          host: { name: "İrem Tunç", email: "irem.tunc@ogr.cbu.edu.tr" },
+          participants: [
+            { name: "İrem Tunç", email: "irem.tunc@ogr.cbu.edu.tr" },
+            { name: "Cemre Kılıç", email: "cemre.kilic@ogr.cbu.edu.tr" },
+            { name: "Doruk Arslan", email: "doruk.arslan@ogr.cbu.edu.tr" },
+            { name: "Melike Koç", email: "melike.koc@ogr.cbu.edu.tr" },
+          ],
+          waitlist: [
+            { name: "Oğuzhan Er", email: "oguzhan.er@ogr.cbu.edu.tr" },
+          ],
+          createdAt: "2026-12-18T17:10:00Z",
+        },
+        {
           id: "oda-basketbol-1",
+          category: "Spor",
+          subCategory: "Basketbol",
           sport: "Basketbol",
           title: "Akşam 3x3 Potada Kapışma",
           dateTime: "Salı, 19:00 - 20:30",
           location: "Merkez Kapalı Spor Salonu",
           level: "Orta Seviye",
+          classLevel: "",
+          mode: "",
           capacity: 6,
           note: "Saha rezervasyonu alındı. Salon ayakkabısı zorunludur.",
           host: { name: "Emre Koç", email: "emre.koc@ogr.cbu.edu.tr" },
@@ -83,11 +206,15 @@
         },
         {
           id: "oda-tenis-1",
+          category: "Spor",
+          subCategory: "Tenis",
           sport: "Tenis",
           title: "Sabah Çiftler Tenis Antrenmanı",
           dateTime: "Çarşamba, 08:30 - 10:00",
           location: "Kuzey Kampüs Tenis Kortu 2",
           level: "Orta Seviye",
+          classLevel: "",
+          mode: "",
           capacity: 4,
           note: "30 dakika ısınma ve ralli, ardından çiftler seti oynayacağız. Toplar benden.",
           host: { name: "Deniz Karaca", email: "deniz.karaca@cbu.edu.tr" },
@@ -100,11 +227,15 @@
         },
         {
           id: "oda-futbol-1",
+          category: "Spor",
+          subCategory: "Futbol",
           sport: "Futbol",
           title: "Fakülte Arası Halı Saha Buluşması",
           dateTime: "Perşembe, 20:00 - 21:30",
           location: "Kampüs Halı Saha A",
           level: "Maç",
+          classLevel: "",
+          mode: "",
           capacity: 12,
           note: "6'ya 6 dostluk maçı. Kaleci eldiveni ve yedek yeleklerimiz mevcut.",
           host: { name: "Burak Yavuz", email: "burak.yavuz@ogr.cbu.edu.tr" },
@@ -124,11 +255,15 @@
         },
         {
           id: "oda-badminton-1",
+          category: "Spor",
+          subCategory: "Badminton",
           sport: "Badminton",
           title: "Yeni Başlayanlar İçin Badminton",
           dateTime: "Cuma, 15:00 - 16:30",
           location: "Öğrenci Yaşam Merkezi Salonu",
           level: "Keyfine / Başlangıç",
+          classLevel: "",
+          mode: "",
           capacity: 4,
           note: "Ders çıkışı stres atmalık! 2 adet yedek raket getireceğim.",
           host: { name: "Melis Avcı", email: "melis.avci@ogr.cbu.edu.tr" },
@@ -141,11 +276,15 @@
         },
         {
           id: "oda-voleybol-2",
+          category: "Spor",
+          subCategory: "Voleybol",
           sport: "Voleybol",
           title: "Hafta Sonu Keyfine Plaj Voleybolu",
           dateTime: "Cumartesi, 14:00 - 16:00",
           location: "Çim Etkinlik Alanı Kum Sahası",
           level: "Keyfine / Başlangıç",
+          classLevel: "",
+          mode: "",
           capacity: 8,
           note: "Her seviyeden öğrenci gelebilir. Bol su ve güneş kremi almayı unutmayın!",
           host: { name: "Ceren Tekin", email: "ceren.tekin@ogr.cbu.edu.tr" },
@@ -160,11 +299,15 @@
         },
         {
           id: "oda-tenis-2",
+          category: "Spor",
+          subCategory: "Tenis",
           sport: "Tenis",
           title: "Tekler Ralli & Servis Çalışması",
           dateTime: "Pazar, 10:30 - 12:00",
           location: "Kuzey Kampüs Tenis Kortu 1",
           level: "Keyfine / Başlangıç",
+          classLevel: "",
+          mode: "",
           capacity: 2,
           note: "Düzenli hafta sonu partneri arıyorum. Yeni başlayanlar da katılabilir.",
           host: { name: "Sude Akın", email: "sude.akin@ogr.cbu.edu.tr" },
@@ -178,8 +321,9 @@
       complaints: [
         {
           id: "BLD-101",
+          category: "Spor",
           target: "Perşembe Halı Saha Maçı — Salih Eren",
-          type: "Odaya gelip maça katılmama",
+          type: "Odaya kayıt olup etkinliğe katılmama",
           description:
             "Odaya ilk gün katılıp yer ayırttı ancak maç saatinden önce bilgi vermeden gelmedi. Yedek sıradaki bir arkadaşımız boş yere bekledi.",
           status: "İnceleniyor",
@@ -189,13 +333,26 @@
         },
         {
           id: "BLD-102",
-          target: "Kampüs Açık Basketbol Potası Grubu",
-          type: "Spor amacından sapma / taşkınlık",
+          category: "Ders",
+          target: "1. Sınıf • Fizik Vize Çalışması",
+          type: "Konu dışı kullanım / amacından sapma",
           description:
-            "Maç sırasında diğer sahadaki öğrencileri rahatsız edecek şekilde yüksek sesle tartışma yaşandı ve oyun kurallarına uyulmadı.",
+            "Çalışma odasına kayıt olan bir katılımcı ders yerine alakasız konular açarak diğer öğrencilerin odaklanmasını engelledi.",
           status: "Kayda Alındı",
-          reporterName: "Elif Demir",
-          reporterEmail: "elif.demir@ogr.cbu.edu.tr",
+          reporterName: "Ayşe Yılmaz",
+          reporterEmail: "ayse.yilmaz@ogr.cbu.edu.tr",
+          date: "16 Aralık 2026, 17:20",
+        },
+        {
+          id: "BLD-103",
+          category: "Müzik",
+          target: "Kültür Merkezi Prova Salonu Grubu",
+          type: "Taşkınlık veya rahatsız edici davranış",
+          description:
+            "Ortak prova saatinde yan odadaki çalışmayı rahatsız edecek seviyede gürültü yapıldı ve uyarılar dikkate alınmadı.",
+          status: "Kayda Alındı",
+          reporterName: "Deniz Aksoy",
+          reporterEmail: "deniz.aksoy@ogr.cbu.edu.tr",
           date: "15 Aralık 2026, 18:45",
         },
       ],
@@ -204,26 +361,79 @@
 
   /* ---------- Uygulama Durumu ---------- */
   let state = loadState();
-  let selectedSport = "Tümü";
+  let selectedCategory = "Tümü";
+  let selectedSubCategory = "Tümü";
   let statusFilter = "all"; // all | open | joined
   let searchQuery = "";
   let openDetailRoomId = null;
 
   /* ---------- Yardımcı Fonksiyonlar ---------- */
+  function normalizeRoom(room) {
+    if (!room || typeof room !== "object") return null;
+    const category = TAXONOMY[room.category] ? room.category : "Spor";
+    const subCategory = room.subCategory || room.sport || TAXONOMY[category].subCategories[0];
+    return {
+      ...room,
+      category,
+      subCategory,
+      sport: category === "Spor" ? subCategory : "",
+      level: room.level || "",
+      classLevel: room.classLevel || "",
+      mode: room.mode || "",
+      participants: Array.isArray(room.participants) ? room.participants : [],
+      waitlist: Array.isArray(room.waitlist) ? room.waitlist : [],
+    };
+  }
+
+  function normalizeComplaint(item) {
+    if (!item || typeof item !== "object") return null;
+    const validCats = ["Genel", "Spor", "Ders", "Müzik"];
+    const category = validCats.includes(item.category) ? item.category : "Genel";
+    return { ...item, category };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createSeedState();
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.complaints)) {
-        return createSeedState();
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.rooms) && Array.isArray(parsed.complaints)) {
+          return {
+            ...parsed,
+            rooms: parsed.rooms.map(normalizeRoom).filter(Boolean),
+            complaints: parsed.complaints.map(normalizeComplaint).filter(Boolean),
+            currentUser: null,
+            pendingVerification: parsed.pendingVerification || null,
+          };
+        }
       }
-      // Güvenlik: Doğrulanmış oturum yalnızca Supabase Auth tarafından onaylandığında açılır.
-      return {
-        ...parsed,
-        currentUser: null,
-        pendingVerification: parsed.pendingVerification || null,
-      };
+
+      // Eski KampüsSpor v1 verisi varsa güvenli biçimde göç et ve Ders/Müzik demo odalarını ekle
+      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        const seed = createSeedState();
+        if (legacy && Array.isArray(legacy.rooms)) {
+          const migratedRooms = legacy.rooms.map(normalizeRoom).filter(Boolean);
+          const hasDers = migratedRooms.some((r) => r.category === "Ders");
+          const hasMuzik = migratedRooms.some((r) => r.category === "Müzik");
+          const extraSeedRooms = seed.rooms.filter(
+            (r) => (!hasDers && r.category === "Ders") || (!hasMuzik && r.category === "Müzik")
+          );
+          return {
+            ...seed,
+            rooms: [...extraSeedRooms, ...migratedRooms],
+            complaints: Array.isArray(legacy.complaints) && legacy.complaints.length > 0
+              ? legacy.complaints.map(normalizeComplaint).filter(Boolean)
+              : seed.complaints,
+            nextComplaintNum: legacy.nextComplaintNum || seed.nextComplaintNum,
+            currentUser: null,
+            pendingVerification: legacy.pendingVerification || null,
+          };
+        }
+      }
+
+      return createSeedState();
     } catch {
       return createSeedState();
     }
@@ -292,6 +502,13 @@
     return false;
   }
 
+  function getCategorySlug(category) {
+    if (category === "Müzik") return "muzik";
+    return String(category || "spor")
+      .toLocaleLowerCase("tr-TR")
+      .replaceAll(" ", "-");
+  }
+
   function getSportSlug(sport) {
     return String(sport || "")
       .toLocaleLowerCase("tr-TR")
@@ -299,9 +516,50 @@
   }
 
   function getLevelClass(level) {
-    if (level === "Keyfine / Başlangıç") return "level-beginner";
-    if (level === "Orta Seviye") return "level-intermediate";
+    if (level === "Keyfine / Başlangıç" || level === "Başlangıç") return "level-beginner";
+    if (level === "Orta Seviye" || level === "Orta") return "level-intermediate";
     return "level-match";
+  }
+
+  function generateRoomTitle({ category, subCategory, level, classLevel, mode }) {
+    if (category === "Spor") {
+      if (level === "Maç") return `${subCategory} Maç Odası`;
+      if (level === "Orta Seviye") return `Orta Seviye • ${subCategory} Çalışması`;
+      return `Başlangıç • ${subCategory} Buluşması`;
+    }
+    if (category === "Ders") {
+      if (mode === "Üst Dönem Destek") return `${classLevel} • ${subCategory} Üst Dönem Desteği`;
+      return `${classLevel} • ${subCategory} Çalışma Odası`;
+    }
+    if (category === "Müzik") {
+      if (mode === "Mentorluk / Destek") return `${level} • ${subCategory} Mentorluk Odası`;
+      return `${level} • ${subCategory} Çalışma Odası`;
+    }
+    return subCategory || "Kampüs Odası";
+  }
+
+  function renderRoomMetaTags(room) {
+    const pills = [];
+    if (room.category === "Spor" && room.level) {
+      pills.push(`<span class="level-tag ${getLevelClass(room.level)}">${escapeHtml(room.level)}</span>`);
+    } else if (room.category === "Ders") {
+      if (room.classLevel) {
+        pills.push(`<span class="meta-tag meta-class">${escapeHtml(room.classLevel)}</span>`);
+      }
+      if (room.mode) {
+        const supportCls = room.mode === "Üst Dönem Destek" ? "meta-mode-support" : "meta-mode";
+        pills.push(`<span class="meta-tag ${supportCls}">${escapeHtml(room.mode)}</span>`);
+      }
+    } else if (room.category === "Müzik") {
+      if (room.level) {
+        pills.push(`<span class="level-tag ${getLevelClass(room.level)}">${escapeHtml(room.level)}</span>`);
+      }
+      if (room.mode) {
+        const supportCls = room.mode === "Mentorluk / Destek" ? "meta-mode-support" : "meta-mode";
+        pills.push(`<span class="meta-tag ${supportCls}">${escapeHtml(room.mode)}</span>`);
+      }
+    }
+    return pills.join("");
   }
 
   function formatTurkishNow() {
@@ -377,7 +635,9 @@
   /* ---------- Supabase Yapılandırması ve Doğrulama Yardımcıları ---------- */
   function readSavedSupabaseConfig() {
     try {
-      const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
+      const raw =
+        localStorage.getItem(SUPABASE_CONFIG_KEY) ||
+        localStorage.getItem(LEGACY_SUPABASE_CONFIG_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (parsed && parsed.url && parsed.anonKey) {
@@ -390,7 +650,7 @@
   }
 
   function resolveSupabaseConfig() {
-    const fileCfg = window.KAMPUSSPOR_CONFIG || {};
+    const fileCfg = window.KAMPUSLE_CONFIG || window.KAMPUSSPOR_CONFIG || {};
     const fileUrl = String(fileCfg.SUPABASE_URL || "").trim();
     const fileKey = String(fileCfg.SUPABASE_ANON_KEY || "").trim();
     if (fileUrl && fileKey && !fileUrl.includes("PROJE-ID")) {
@@ -815,7 +1075,8 @@
     document.getElementById("complaints-nav-count").textContent = String(state.complaints.length);
 
     renderDashboardStats();
-    renderSportFilters();
+    renderCategoryFilters();
+    renderSubCategoryFilters();
     renderRooms();
     renderComplaints();
     renderComplaintSuggestions();
@@ -842,34 +1103,70 @@
     document.getElementById("stat-total-players").textContent = String(totalPlayers);
   }
 
-  function renderSportFilters() {
-    const container = document.getElementById("sport-filters");
-    container.innerHTML = SPORTS.map((sport) => {
+  function renderCategoryFilters() {
+    const container = document.getElementById("category-filters");
+    container.innerHTML = CATEGORIES.map((category) => {
       const count =
-        sport === "Tümü"
+        category === "Tümü"
           ? state.rooms.length
-          : state.rooms.filter((r) => r.sport === sport).length;
-      const isActive = selectedSport === sport;
+          : state.rooms.filter((r) => r.category === category).length;
+      const isActive = selectedCategory === category;
+      const catSlug = category === "Tümü" ? "all" : getCategorySlug(category);
       return `
         <button
           type="button"
-          class="filter-pill ${isActive ? "active" : ""}"
-          data-sport="${escapeHtml(sport)}"
+          class="filter-pill cat-pill-${escapeHtml(catSlug)} ${isActive ? "active" : ""}"
+          data-category="${escapeHtml(category)}"
           role="tab"
           aria-selected="${isActive ? "true" : "false"}"
         >
-          ${SPORT_ICONS[sport] || ""}
-          <span>${escapeHtml(sport)}</span>
+          ${CATEGORY_ICONS[category] || ""}
+          <span>${escapeHtml(category)}</span>
           <span class="filter-count">${count}</span>
         </button>
       `;
     }).join("");
   }
 
+  function renderSubCategoryFilters() {
+    const container = document.getElementById("subcategory-filters");
+    if (selectedCategory === "Tümü" || !TAXONOMY[selectedCategory]) {
+      container.classList.add("hidden");
+      container.innerHTML = "";
+      return;
+    }
+
+    const catConfig = TAXONOMY[selectedCategory];
+    const catSlug = getCategorySlug(selectedCategory);
+    const catRooms = state.rooms.filter((r) => r.category === selectedCategory);
+
+    const pills = ["Tümü", ...catConfig.subCategories].map((sub) => {
+      const count =
+        sub === "Tümü"
+          ? catRooms.length
+          : catRooms.filter((r) => r.subCategory === sub).length;
+      const isActive = selectedSubCategory === sub;
+      return `
+        <button
+          type="button"
+          class="subfilter-pill subcat-${escapeHtml(catSlug)} ${isActive ? "active" : ""}"
+          data-subcategory="${escapeHtml(sub)}"
+        >
+          <span>${escapeHtml(sub)}</span>
+          <span class="filter-count">${count}</span>
+        </button>
+      `;
+    });
+
+    container.innerHTML = `<span class="subfilter-label">${escapeHtml(catConfig.subLabel)}:</span>${pills.join("")}`;
+    container.classList.remove("hidden");
+  }
+
   function getFilteredRooms() {
     const q = searchQuery.trim().toLocaleLowerCase("tr-TR");
     return state.rooms.filter((room) => {
-      if (selectedSport !== "Tümü" && room.sport !== selectedSport) return false;
+      if (selectedCategory !== "Tümü" && room.category !== selectedCategory) return false;
+      if (selectedSubCategory !== "Tümü" && room.subCategory !== selectedSubCategory) return false;
 
       const isFull = room.participants.length >= room.capacity;
       const joined = isUserInList(room.participants, state.currentUser);
@@ -879,10 +1176,13 @@
       if (q) {
         const haystack = [
           room.title,
-          room.sport,
+          room.category,
+          room.subCategory,
           room.location,
           room.dateTime,
           room.level,
+          room.classLevel,
+          room.mode,
           room.host.name,
           room.host.email,
         ]
@@ -920,7 +1220,11 @@
     const clearBtn = document.getElementById("clear-filters-btn");
 
     const filtered = getFilteredRooms();
-    const hasFilter = selectedSport !== "Tümü" || statusFilter !== "all" || searchQuery.trim() !== "";
+    const hasFilter =
+      selectedCategory !== "Tümü" ||
+      selectedSubCategory !== "Tümü" ||
+      statusFilter !== "all" ||
+      searchQuery.trim() !== "";
 
     clearBtn.classList.toggle("hidden", !hasFilter);
     resultsText.textContent = hasFilter
@@ -991,13 +1295,22 @@
           `;
         }
 
+        const catSlug = getCategorySlug(room.category);
+        const subBadgeHtml =
+          room.category === "Spor" && SPORT_ICONS[room.subCategory]
+            ? `<span class="sport-badge sport-${escapeHtml(getSportSlug(room.subCategory))}">${SPORT_ICONS[room.subCategory]}<span>${escapeHtml(room.subCategory)}</span></span>`
+            : `<span class="subcategory-badge">${escapeHtml(room.subCategory)}</span>`;
+
         return `
-          <article class="room-card ${isFull ? "is-full" : ""} ${joined ? "is-joined" : ""}">
+          <article class="room-card cat-card-${escapeHtml(catSlug)} ${isFull ? "is-full" : ""} ${joined ? "is-joined" : ""}">
             <div class="room-card-top">
-              <span class="sport-badge sport-${escapeHtml(getSportSlug(room.sport))}">
-                ${SPORT_ICONS[room.sport] || ""}
-                <span>${escapeHtml(room.sport)}</span>
-              </span>
+              <div class="room-badge-group">
+                <span class="category-badge category-${escapeHtml(catSlug)}">
+                  ${CATEGORY_ICONS[room.category] || ""}
+                  <span>${escapeHtml(room.category)}</span>
+                </span>
+                ${subBadgeHtml}
+              </div>
 
               <div class="status-badges">
                 ${isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
@@ -1029,7 +1342,9 @@
             </div>
 
             <div class="room-tags-row">
-              <span class="level-tag ${getLevelClass(room.level)}">${escapeHtml(room.level)}</span>
+              <div class="room-meta-pills">
+                ${renderRoomMetaTags(room)}
+              </div>
               ${
                 room.waitlist.length > 0
                   ? `<span class="waitlist-hint">${room.waitlist.length} yedek bekliyor</span>`
@@ -1039,7 +1354,7 @@
 
             <div class="capacity-block">
               <div class="capacity-header">
-                <span class="capacity-text">${count} / ${room.capacity} Oyuncu</span>
+                <span class="capacity-text">${count} / ${room.capacity} Katılımcı</span>
                 <span class="capacity-remaining">
                   ${isFull ? "Kontenjan doldu" : `${remaining} kişilik yer var`}
                 </span>
@@ -1075,13 +1390,20 @@
     const isWaitlisted = waitIndex !== -1;
     const hostUser = isHost(room, state.currentUser);
 
+    const catSlug = getCategorySlug(room.category);
+    const detailSubBadge =
+      room.category === "Spor" && SPORT_ICONS[room.subCategory]
+        ? `<span class="sport-badge sport-${escapeHtml(getSportSlug(room.subCategory))}">${SPORT_ICONS[room.subCategory]}<span>${escapeHtml(room.subCategory)}</span></span>`
+        : `<span class="subcategory-badge">${escapeHtml(room.subCategory)}</span>`;
+
     document.getElementById("detail-modal-head").innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-        <span class="sport-badge sport-${escapeHtml(getSportSlug(room.sport))}">
-          ${SPORT_ICONS[room.sport] || ""}
-          <span>${escapeHtml(room.sport)}</span>
+        <span class="category-badge category-${escapeHtml(catSlug)}">
+          ${CATEGORY_ICONS[room.category] || ""}
+          <span>${escapeHtml(room.category)}</span>
         </span>
-        <span class="level-tag ${getLevelClass(room.level)}">${escapeHtml(room.level)}</span>
+        ${detailSubBadge}
+        ${renderRoomMetaTags(room)}
         ${isFull ? `<span class="badge-full">ODA DOLU</span>` : ""}
       </div>
       <h2 id="detail-modal-title">${escapeHtml(room.title)}</h2>
@@ -1151,12 +1473,12 @@
           <span class="detail-box-value">${escapeHtml(room.dateTime)}</span>
         </div>
         <div class="detail-box">
-          <span class="detail-box-label">Saha / Konum</span>
+          <span class="detail-box-label">Konum / Kampüs Alanı</span>
           <span class="detail-box-value">${escapeHtml(room.location)}</span>
         </div>
         <div class="detail-box">
           <span class="detail-box-label">Kontenjan</span>
-          <span class="detail-box-value">${count} / ${room.capacity} Oyuncu</span>
+          <span class="detail-box-value">${count} / ${room.capacity} Katılımcı</span>
         </div>
         <div class="detail-box">
           <span class="detail-box-label">Kurucu</span>
@@ -1173,7 +1495,7 @@
       <div class="roster-section">
         <div class="roster-title">
           <span>Katılımcı Listesi</span>
-          <span>${count} / ${room.capacity} Oyuncu</span>
+          <span>${count} / ${room.capacity} Katılımcı</span>
         </div>
         <div class="roster-list">
           ${participantsHtml || `<p class="field-hint">Henüz katılımcı yok.</p>`}
@@ -1233,6 +1555,8 @@
     list.innerHTML = state.complaints
       .map((item) => {
         const isReviewing = item.status === "İnceleniyor";
+        const cat = item.category || "Genel";
+        const catSlug = getCategorySlug(cat);
         return `
           <article class="complaint-item">
             <div class="complaint-item-top">
@@ -1245,7 +1569,10 @@
               </span>
             </div>
 
-            <span class="complaint-type-pill">${escapeHtml(item.type)}</span>
+            <div class="complaint-pill-row">
+              <span class="complaint-cat-pill complaint-cat-${escapeHtml(catSlug)}">${escapeHtml(cat)}</span>
+              <span class="complaint-type-pill">${escapeHtml(item.type)}</span>
+            </div>
             <p class="complaint-desc">${escapeHtml(item.description)}</p>
 
             <div class="complaint-meta">
@@ -1347,7 +1674,7 @@
 
   function deleteRoom(roomId) {
     const room = getRoomById(roomId);
-    if (!room) return;
+    if (!room || !isHost(room, state.currentUser)) return;
     const confirmed = window.confirm(`"${room.title}" odasını kalıcı olarak silmek istiyor musunuz?`);
     if (!confirmed) return;
 
@@ -1367,6 +1694,10 @@
     state.activeView = "complaints";
     saveState();
     renderApp();
+    const catSelect = document.getElementById("complaint-category");
+    if (catSelect && ["Spor", "Ders", "Müzik"].includes(room.category)) {
+      catSelect.value = room.category;
+    }
     const targetInput = document.getElementById("complaint-target");
     targetInput.value = `${room.title} (${room.host.name})`;
     targetInput.focus();
@@ -1691,12 +2022,23 @@
       });
     });
 
-    // Spor Filtreleri
-    document.getElementById("sport-filters").addEventListener("click", (event) => {
+    // Ana Kategori Filtreleri (Tümü, Spor, Ders, Müzik)
+    document.getElementById("category-filters").addEventListener("click", (event) => {
       const btn = event.target.closest(".filter-pill");
       if (!btn) return;
-      selectedSport = btn.dataset.sport;
-      renderSportFilters();
+      selectedCategory = btn.dataset.category;
+      selectedSubCategory = "Tümü";
+      renderCategoryFilters();
+      renderSubCategoryFilters();
+      renderRooms();
+    });
+
+    // Alt Kategori Filtreleri (Branş / Ders / Enstrüman)
+    document.getElementById("subcategory-filters").addEventListener("click", (event) => {
+      const btn = event.target.closest(".subfilter-pill");
+      if (!btn) return;
+      selectedSubCategory = btn.dataset.subcategory;
+      renderSubCategoryFilters();
       renderRooms();
     });
 
@@ -1718,14 +2060,16 @@
 
     // Filtreleri Temizle
     const clearAllFilters = () => {
-      selectedSport = "Tümü";
+      selectedCategory = "Tümü";
+      selectedSubCategory = "Tümü";
       statusFilter = "all";
       searchQuery = "";
       document.getElementById("room-search-input").value = "";
       document.querySelectorAll(".status-chip").forEach((c) => {
         c.classList.toggle("active", c.dataset.statusFilter === "all");
       });
-      renderSportFilters();
+      renderCategoryFilters();
+      renderSubCategoryFilters();
       renderRooms();
     };
 
@@ -1745,32 +2089,139 @@
       handleRoomAction(btn.dataset.action, btn.dataset.roomId);
     });
 
+    // Yeni Oda Modalı Taksonomi & Otomatik Başlık Yönetimi
+    const readCreateTaxonomy = () => {
+      const category = document.getElementById("room-category").value;
+      if (category === "Ders") {
+        return {
+          category: "Ders",
+          subCategory: document.getElementById("ders-subcategory").value,
+          classLevel: document.getElementById("ders-class").value,
+          mode: document.getElementById("ders-mode").value,
+          level: "",
+        };
+      }
+      if (category === "Müzik") {
+        return {
+          category: "Müzik",
+          subCategory: document.getElementById("muzik-subcategory").value,
+          level: document.getElementById("muzik-level").value,
+          mode: document.getElementById("muzik-mode").value,
+          classLevel: "",
+        };
+      }
+      return {
+        category: "Spor",
+        subCategory: document.getElementById("spor-subcategory").value,
+        level: document.getElementById("spor-level").value,
+        classLevel: "",
+        mode: "",
+      };
+    };
+
+    const updateAutoTitlePreview = () => {
+      const preview = document.getElementById("auto-room-title-preview");
+      if (!preview) return;
+      preview.textContent = generateRoomTitle(readCreateTaxonomy());
+    };
+
+    const setCreateCategory = (category) => {
+      const safeCat = TAXONOMY[category] ? category : "Spor";
+      document.getElementById("room-category").value = safeCat;
+
+      document.querySelectorAll("#room-category-chips .category-choice").forEach((btn) => {
+        const active = btn.dataset.categoryChoice === safeCat;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+      });
+
+      document.getElementById("taxonomy-fields-spor").classList.toggle("hidden", safeCat !== "Spor");
+      document.getElementById("taxonomy-fields-ders").classList.toggle("hidden", safeCat !== "Ders");
+      document.getElementById("taxonomy-fields-muzik").classList.toggle("hidden", safeCat !== "Müzik");
+
+      updateAutoTitlePreview();
+    };
+
+    document.getElementById("room-category-chips").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-category-choice]");
+      if (!btn) return;
+      setCreateCategory(btn.dataset.categoryChoice);
+    });
+
+    [
+      "spor-subcategory",
+      "spor-level",
+      "ders-subcategory",
+      "ders-class",
+      "ders-mode",
+      "muzik-subcategory",
+      "muzik-level",
+      "muzik-mode",
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", updateAutoTitlePreview);
+    });
+
     // Yeni Oda Modalı Açma
     const openCreateModal = () => {
       document.getElementById("create-room-error").classList.add("hidden");
+      if (selectedCategory !== "Tümü" && TAXONOMY[selectedCategory]) {
+        setCreateCategory(selectedCategory);
+      } else {
+        setCreateCategory(document.getElementById("room-category").value || "Spor");
+      }
       openModal("create-room-modal");
-      window.setTimeout(() => document.getElementById("room-title").focus(), 40);
+      window.setTimeout(() => document.getElementById("room-datetime").focus(), 40);
     };
 
     document.getElementById("open-create-modal-btn").addEventListener("click", openCreateModal);
     document.getElementById("empty-create-btn").addEventListener("click", openCreateModal);
 
-    // Yeni Oda Oluşturma Formu
+    // Yeni Oda Oluşturma Formu (Katı Taksonomi + Otomatik Başlık)
     document.getElementById("create-room-form").addEventListener("submit", (event) => {
       event.preventDefault();
       const errBox = document.getElementById("create-room-error");
       const errText = document.getElementById("create-room-error-text");
 
-      const sport = document.getElementById("room-sport").value;
-      const level = document.getElementById("room-level").value;
-      const title = document.getElementById("room-title").value.trim();
+      const tax = readCreateTaxonomy();
+      const catConfig = TAXONOMY[tax.category];
       const dateTime = document.getElementById("room-datetime").value.trim();
       const location = document.getElementById("room-location").value.trim();
       const capacity = Number(document.getElementById("room-capacity").value);
-      const note = document.getElementById("room-note").value.trim();
+      const note = document.getElementById("room-note").value.trim().slice(0, 160);
 
-      if (!title || !dateTime || !location) {
-        errText.textContent = "Lütfen oda başlığı, gün/saat ve saha/konum alanlarını doldurun.";
+      if (!catConfig || !catConfig.subCategories.includes(tax.subCategory)) {
+        errText.textContent = "Lütfen geçerli bir kategori ve alt seçenek belirleyin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (tax.category === "Spor" && !catConfig.levels.includes(tax.level)) {
+        errText.textContent = "Lütfen geçerli bir seviye seçin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (
+        tax.category === "Ders" &&
+        (!catConfig.classes.includes(tax.classLevel) || !catConfig.modes.includes(tax.mode))
+      ) {
+        errText.textContent = "Lütfen geçerli bir sınıf ve çalışma modu seçin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (
+        tax.category === "Müzik" &&
+        (!catConfig.levels.includes(tax.level) || !catConfig.modes.includes(tax.mode))
+      ) {
+        errText.textContent = "Lütfen geçerli bir seviye ve mod seçin.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!dateTime || !location) {
+        errText.textContent = "Lütfen gün/saat ve konum/kampüs alanı bilgilerini doldurun.";
         errBox.classList.remove("hidden");
         return;
       }
@@ -1783,13 +2234,18 @@
 
       errBox.classList.add("hidden");
 
+      const title = generateRoomTitle(tax);
       const newRoom = {
-        id: `oda-${Date.now()}`,
-        sport,
+        id: `oda-${getCategorySlug(tax.category)}-${Date.now()}`,
+        category: tax.category,
+        subCategory: tax.subCategory,
+        sport: tax.category === "Spor" ? tax.subCategory : "",
         title,
         dateTime,
         location,
-        level,
+        level: tax.level,
+        classLevel: tax.classLevel,
+        mode: tax.mode,
         capacity,
         note,
         host: {
@@ -1808,7 +2264,8 @@
 
       state.rooms.unshift(newRoom);
       state.activeView = "rooms";
-      selectedSport = "Tümü";
+      selectedCategory = "Tümü";
+      selectedSubCategory = "Tümü";
       statusFilter = "all";
       searchQuery = "";
       document.getElementById("room-search-input").value = "";
@@ -1818,6 +2275,7 @@
 
       event.target.reset();
       document.getElementById("room-capacity").value = "6";
+      setCreateCategory("Spor");
 
       saveState();
       closeModal("create-room-modal");
@@ -1832,6 +2290,7 @@
       const errBox = document.getElementById("complaint-error");
       const errText = document.getElementById("complaint-error-text");
 
+      const category = document.getElementById("complaint-category").value || "Genel";
       const target = document.getElementById("complaint-target").value.trim();
       const type = document.getElementById("complaint-type").value;
       const description = document.getElementById("complaint-description").value.trim();
@@ -1848,6 +2307,7 @@
       const nextNum = state.nextComplaintNum || state.complaints.length + 101;
       const newComplaint = {
         id: `BLD-${nextNum}`,
+        category,
         target,
         type,
         description,
