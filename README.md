@@ -56,6 +56,6 @@ Ardından tarayıcıda `http://localhost:8000` adresini açın.
 ## Dosya Yapısı
 
 - `index.html` — Giriş ekranı, zorunlu e-posta doğrulama ekranı, Supabase Ayarları modalı, ana panel ve Şikayet Kutusu
-- `styles.css` — Turuncu ve zümrüt yeşili vurgulu responsive tasarım sistemi
+- `styles.css` — Mavi ve mor vurgulu responsive tasarım sistemi
 - `supabase-config.js` — İstemci tarafı Supabase Proje URL ve Anon/Publishable Key yapılandırması
 - `app.js` — Supabase Auth (`signInWithOtp`, `verifyOtp`, `onAuthStateChange`), doğrulama kapısı, oda/yedek yönetimi ve `localStorage` verileri
