@@ -5,10 +5,12 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "kampusle_state_v3";
-  const LEGACY_STORAGE_KEYS = ["kampusle_state_v2", "kampusspor_state_v1"];
+  const STORAGE_KEY = "kampusle_state_v4";
+  const LEGACY_STORAGE_KEYS = ["kampusle_state_v3", "kampusle_state_v2", "kampusspor_state_v1"];
   const SUPABASE_CONFIG_KEY = "kampusle_supabase_config_v1";
   const LEGACY_SUPABASE_CONFIG_KEY = "kampusspor_supabase_config_v1";
+
+  const DEFAULT_MODERATOR_DOMAINS = ["ibu.edu.tr"];
 
   const CATEGORIES = ["Tümü", "Spor", "Ders", "Müzik"];
 
@@ -329,15 +331,110 @@
           createdAt: "2026-12-19T06:45:00Z",
         },
       ],
+      users: [
+        {
+          id: "kln-mod-1",
+          name: "Selim Yılmaz",
+          email: "selim.yilmaz@ibu.edu.tr",
+          role: "Moderatör",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "01 Eylül 2026",
+        },
+        {
+          id: "kln-ogr-1",
+          name: "Ayşe Yılmaz",
+          email: "ayse.yilmaz@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "10 Eylül 2026",
+        },
+        {
+          id: "kln-ogr-2",
+          name: "Burak Yavuz",
+          email: "burak.yavuz@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "12 Eylül 2026",
+        },
+        {
+          id: "kln-ogr-3",
+          name: "Deniz Aksoy",
+          email: "deniz.aksoy@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "14 Eylül 2026",
+        },
+        {
+          id: "kln-ogr-4",
+          name: "Elif Demir",
+          email: "elif.demir@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "18 Eylül 2026",
+        },
+        {
+          id: "kln-ogr-5",
+          name: "Emre Koç",
+          email: "emre.koc@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "21 Eylül 2026",
+        },
+        {
+          id: "kln-ogr-6",
+          name: "İrem Tunç",
+          email: "irem.tunc@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "25 Eylül 2026",
+        },
+        {
+          id: "kln-ogr-7",
+          name: "Kerem Yalçın",
+          email: "kerem.yalcin@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "02 Ekim 2026",
+        },
+        {
+          id: "kln-ogr-8",
+          name: "Salih Eren",
+          email: "salih.eren@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Aktif",
+          banReason: "",
+          joinedAt: "09 Ekim 2026",
+        },
+        {
+          id: "kln-ogr-9",
+          name: "Okan Demir",
+          email: "okan.demir@ogr.cbu.edu.tr",
+          role: "Öğrenci",
+          status: "Banlandı",
+          banReason: "Tekrarlayan rahatsız edici davranış nedeniyle topluluk erişimi askıya alındı.",
+          joinedAt: "15 Ekim 2026",
+        },
+      ],
       complaints: [
         {
           id: "BLD-101",
           category: "Spor",
           target: "Perşembe Halı Saha Maçı — Salih Eren",
+          reportedUserEmail: "salih.eren@ogr.cbu.edu.tr",
           type: "Odaya kayıt olup etkinliğe katılmama",
           description:
             "Odaya ilk gün katılıp yer ayırttı ancak maç saatinden önce bilgi vermeden gelmedi. Yedek sıradaki bir arkadaşımız boş yere bekledi.",
           status: "İnceleniyor",
+          outcome: "",
+          banApplied: false,
           resolutionNote: "",
           reviewedBy: "",
           reviewedAt: "",
@@ -349,13 +446,16 @@
           id: "BLD-102",
           category: "Ders",
           target: "Endüstri Mühendisliği • FİZ 101 • Çalışma Odası",
+          reportedUserEmail: "okan.demir@ogr.cbu.edu.tr",
           type: "Konu dışı kullanım / amacından sapma",
           description:
             "Çalışma odasına kayıt olan bir katılımcı ders yerine alakasız konular açarak diğer öğrencilerin odaklanmasını engelledi.",
-          status: "Doğrulandı",
+          status: "Çözümlendi",
+          outcome: "Doğrulandı",
+          banApplied: true,
           resolutionNote:
-            "Oda kurucusu ve diğer katılımcılarla görüşülerek durum doğrulandı. İlgili öğrenciye topluluk ilkeleri hatırlatıldı ve uyarı kaydı oluşturuldu.",
-          reviewedBy: "kampüsle Moderasyon",
+            "Oda kurucusu ve diğer katılımcılarla görüşülerek durum doğrulandı. Tekrarlayan ihlal nedeniyle ilgili hesap askıya alındı.",
+          reviewedBy: "Selim Yılmaz (Moderatör)",
           reviewedAt: "17 Aralık 2026, 09:40",
           reporterName: "Ayşe Yılmaz",
           reporterEmail: "ayse.yilmaz@ogr.cbu.edu.tr",
@@ -365,13 +465,16 @@
           id: "BLD-103",
           category: "Müzik",
           target: "Kültür Merkezi Prova Salonu Grubu",
+          reportedUserEmail: "",
           type: "Taşkınlık veya rahatsız edici davranış",
           description:
             "Ortak prova saatinde yan odadaki çalışmayı rahatsız edecek seviyede gürültü yapıldı ve uyarılar dikkate alınmadı.",
-          status: "Hatalı Bildirim",
+          status: "Çözümlendi",
+          outcome: "Hatalı Bildirim",
+          banApplied: false,
           resolutionNote:
             "Kültür Merkezi sorumlusu ile yapılan kontrolde prova saatinin ve ses seviyesinin izin verilen sınırlar içinde olduğu belirlendi.",
-          reviewedBy: "kampüsle Moderasyon",
+          reviewedBy: "Selim Yılmaz (Moderatör)",
           reviewedAt: "16 Aralık 2026, 11:15",
           reporterName: "Deniz Aksoy",
           reporterEmail: "deniz.aksoy@ogr.cbu.edu.tr",
@@ -388,10 +491,102 @@
   let statusFilter = "all"; // all | open | joined
   let searchQuery = "";
   let openDetailRoomId = null;
-  let complaintsMode = "user"; // user | moderator
+  let moderatorSubTab = "complaints"; // complaints | users
   let complaintStatusFilter = "all";
   let moderatorStatusFilter = "all";
+  let usersStatusFilter = "all";
+  let usersSearchQuery = "";
   let cancelTargetRoomId = null;
+
+  /* ---------- Rol ve Kullanıcı Yardımcıları ---------- */
+  function getConfiguredModeratorDomains() {
+    const cfg = window.KAMPUSLE_CONFIG || {};
+    const list = Array.isArray(cfg.MODERATOR_DOMAINS) ? cfg.MODERATOR_DOMAINS : DEFAULT_MODERATOR_DOMAINS;
+    return list.map((d) => String(d || "").trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
+  }
+
+  function getConfiguredModeratorEmails() {
+    const cfg = window.KAMPUSLE_CONFIG || {};
+    const list = Array.isArray(cfg.MODERATOR_EMAILS) ? cfg.MODERATOR_EMAILS : [];
+    return list.map((e) => String(e || "").trim().toLowerCase()).filter(Boolean);
+  }
+
+  function isModeratorEmail(email) {
+    const cleaned = String(email || "").trim().toLowerCase();
+    if (!cleaned.includes("@")) return false;
+    if (getConfiguredModeratorEmails().includes(cleaned)) return true;
+    const domain = cleaned.split("@")[1];
+    return getConfiguredModeratorDomains().some(
+      (modDomain) => domain === modDomain || domain.endsWith(`.${modDomain}`)
+    );
+  }
+
+  function normalizeUser(user) {
+    if (!user || typeof user !== "object" || !user.email) return null;
+    const email = String(user.email).trim().toLowerCase();
+    const role = user.role === "Moderatör" || isModeratorEmail(email) ? "Moderatör" : "Öğrenci";
+    const status = user.status === "Banlandı" && role !== "Moderatör" ? "Banlandı" : "Aktif";
+    return {
+      id: user.id || `kln-${email.replace(/[^a-z0-9]/g, "-")}`,
+      name: String(user.name || email.split("@")[0]).trim(),
+      email,
+      role,
+      status,
+      banReason: status === "Banlandı" ? String(user.banReason || "") : "",
+      joinedAt: user.joinedAt || formatTurkishNow(),
+    };
+  }
+
+  function getUserByEmail(email) {
+    if (!email || !Array.isArray(state.users)) return null;
+    const cleaned = String(email).trim().toLowerCase();
+    return state.users.find((u) => u.email.toLowerCase() === cleaned) || null;
+  }
+
+  function isCurrentUserModerator() {
+    if (!state.currentUser) return false;
+    const record = getUserByEmail(state.currentUser.email);
+    return (
+      state.currentUser.role === "Moderatör" ||
+      isModeratorEmail(state.currentUser.email) ||
+      Boolean(record && record.role === "Moderatör")
+    );
+  }
+
+  function isCurrentUserBanned() {
+    if (!state.currentUser || isCurrentUserModerator()) return false;
+    const record = getUserByEmail(state.currentUser.email);
+    return Boolean(record && record.status === "Banlandı");
+  }
+
+  function upsertCurrentUserRecord(userObj) {
+    if (!Array.isArray(state.users)) state.users = [];
+    const email = String(userObj.email || "").trim().toLowerCase();
+    const existing = getUserByEmail(email);
+    const derivedRole = isModeratorEmail(email) ? "Moderatör" : "Öğrenci";
+
+    if (existing) {
+      if (userObj.name) existing.name = userObj.name;
+      if (derivedRole === "Moderatör") {
+        existing.role = "Moderatör";
+        existing.status = "Aktif";
+        existing.banReason = "";
+      }
+      return existing;
+    }
+
+    const created = normalizeUser({
+      id: userObj.id || `kln-${Date.now()}`,
+      name: userObj.name,
+      email,
+      role: derivedRole,
+      status: "Aktif",
+      banReason: "",
+      joinedAt: formatTurkishNow(),
+    });
+    state.users.unshift(created);
+    return created;
+  }
 
   /* ---------- Yardımcı Fonksiyonlar ---------- */
   function isRoomCancelled(room) {
@@ -438,17 +633,47 @@
   function normalizeComplaint(item) {
     if (!item || typeof item !== "object") return null;
     const validCats = ["Genel", "Spor", "Ders", "Müzik"];
-    const validStatuses = ["İnceleniyor", "Doğrulandı", "Hatalı Bildirim", "Kayda Alındı"];
     const category = validCats.includes(item.category) ? item.category : "Genel";
-    const status = validStatuses.includes(item.status) ? item.status : "İnceleniyor";
+
+    let status = "İnceleniyor";
+    let outcome = item.outcome || "";
+    if (item.status === "Çözümlendi") {
+      status = "Çözümlendi";
+    } else if (item.status === "Doğrulandı" || item.status === "Hatalı Bildirim") {
+      status = "Çözümlendi";
+      if (!outcome) outcome = item.status;
+    } else if (item.status === "Kayda Alındı") {
+      status = "İnceleniyor";
+    }
+
+    if (outcome && outcome !== "Doğrulandı" && outcome !== "Hatalı Bildirim") {
+      outcome = "";
+    }
+
     return {
       ...item,
       category,
+      reportedUserEmail: item.reportedUserEmail ? String(item.reportedUserEmail).trim().toLowerCase() : "",
       status,
+      outcome,
+      banApplied: Boolean(item.banApplied),
       resolutionNote: item.resolutionNote || "",
       reviewedBy: item.reviewedBy || "",
       reviewedAt: item.reviewedAt || "",
     };
+  }
+
+  function ensureSeedUsersPresent(existingUsers) {
+    const seedUsers = createSeedState().users;
+    const list = Array.isArray(existingUsers) ? existingUsers.map(normalizeUser).filter(Boolean) : [];
+    const seen = new Set(list.map((u) => u.email.toLowerCase()));
+    seedUsers.forEach((su) => {
+      if (!seen.has(su.email.toLowerCase())) {
+        list.push(su);
+        seen.add(su.email.toLowerCase());
+      }
+    });
+    return list;
   }
 
   function loadState() {
@@ -459,6 +684,7 @@
         if (parsed && Array.isArray(parsed.rooms) && Array.isArray(parsed.complaints)) {
           return {
             ...parsed,
+            users: ensureSeedUsersPresent(parsed.users),
             rooms: parsed.rooms.map(normalizeRoom).filter(Boolean),
             complaints: parsed.complaints.map(normalizeComplaint).filter(Boolean),
             notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
@@ -468,7 +694,7 @@
         }
       }
 
-      // Eski v2 / KampüsSpor v1 verisi varsa güvenli biçimde göç et
+      // Eski v3 / v2 / v1 verisi varsa güvenli biçimde göç et
       for (const legacyKey of LEGACY_STORAGE_KEYS) {
         const legacyRaw = localStorage.getItem(legacyKey);
         if (!legacyRaw) continue;
@@ -483,6 +709,7 @@
           );
           return {
             ...seed,
+            users: ensureSeedUsersPresent(legacy.users),
             rooms: [...extraSeedRooms, ...migratedRooms],
             complaints:
               Array.isArray(legacy.complaints) && legacy.complaints.length > 0
@@ -631,9 +858,16 @@
   }
 
   function getComplaintStatusClass(status) {
+    if (status === "Çözümlendi") return "status-resolved";
     if (status === "Doğrulandı") return "status-verified";
     if (status === "Hatalı Bildirim") return "status-invalid";
     if (status === "Kayda Alındı") return "status-recorded";
+    return "status-reviewing";
+  }
+
+  function getOutcomeClass(outcome) {
+    if (outcome === "Doğrulandı") return "status-verified";
+    if (outcome === "Hatalı Bildirim") return "status-invalid";
     return "status-reviewing";
   }
 
@@ -796,10 +1030,10 @@
       return "Supabase sunucusuna ulaşılamadı. İnternet bağlantınızı ve Proje URL bilgisini kontrol edin.";
     }
     if (msg.includes("invalid api key") || msg.includes("invalid jwt")) {
-      return "Supabase Anon / Publishable Key geçersiz görünüyor. Lütfen Supabase Ayarları bölümünü kontrol edin.";
+      return "Supabase Herkese Açık İstemci Anahtarı geçersiz görünüyor. Lütfen Supabase Ayarları bölümünü kontrol edin.";
     }
     if (msg.includes("redirect") && msg.includes("not allowed")) {
-      return "Yönlendirme adresi (Redirect URL) Supabase panelinde izinli değil. Authentication → URL Configuration ayarını kontrol edin.";
+      return "Yönlendirme adresi Supabase panelinde izinli değil. Kimlik Doğrulama → Yönlendirme Adresleri ayarını kontrol edin.";
     }
     return error?.message || "Kimlik doğrulama sırasında beklenmeyen bir hata oluştu.";
   }
@@ -941,7 +1175,7 @@
       return false;
     }
 
-    // Doğrulanmış üniversite öğrencisi — ana panele giriş izni ver
+    // Doğrulanmış üniversite kullanıcısı — rolü belirle ve kullanıcı kaydını eşitle
     const displayName =
       String(
         user.user_metadata?.full_name ||
@@ -949,19 +1183,33 @@
           email.split("@")[0]
       ).trim() || email.split("@")[0];
 
+    const record = upsertCurrentUserRecord({
+      id: user.id,
+      name: displayName,
+      email,
+    });
+
     state.currentUser = {
       id: user.id,
       name: displayName,
       email,
+      role: record.role,
       emailConfirmedAt: user.email_confirmed_at || user.confirmed_at,
     };
     state.pendingVerification = null;
+    if (state.activeView === "moderator" && !isCurrentUserModerator()) {
+      state.activeView = "rooms";
+    }
     state.activeView = state.activeView || "rooms";
     saveState();
     renderApp();
 
     if (showWelcomeToast) {
-      showToast(`E-posta doğrulandı! Hoş geldin, ${displayName}.`);
+      if (isCurrentUserBanned()) {
+        showToast("Hesabınız moderasyon kararıyla askıya alınmıştır.", "danger");
+      } else {
+        showToast(`E-posta doğrulandı! Hoş geldin, ${displayName}.`);
+      }
     }
     return true;
   }
@@ -1013,7 +1261,7 @@
 
     if (isServiceRoleKey(activeSupabaseConfig.anonKey)) {
       showLoginError(
-        "Güvenlik uyarısı: service_role anahtarı tarayıcıda kullanılamaz. Lütfen Anon / Publishable Key girin."
+        "Güvenlik uyarısı: Gizli yönetici anahtarı tarayıcıda kullanılamaz. Lütfen Herkese Açık İstemci Anahtarını girin."
       );
       renderApp();
       return false;
@@ -1101,7 +1349,7 @@
   async function sendVerificationEmail(name, email) {
     if (!supabaseClient) {
       showLoginError(
-        "Supabase bağlantısı yapılandırılmamış. Lütfen üstteki \"Supabase Ayarları\" bağlantısından Proje URL ve Anon Key girin."
+        "Supabase bağlantısı yapılandırılmamış. Lütfen üstteki \"Supabase Ayarları\" bağlantısından Proje URL ve Herkese Açık İstemci Anahtarı bilgilerini girin."
       );
       return false;
     }
@@ -1141,37 +1389,80 @@
 
   function renderApp() {
     const authScreen = document.getElementById("auth-screen");
+    const bannedScreen = document.getElementById("banned-screen");
     const appShell = document.getElementById("app-shell");
 
     if (!state.currentUser) {
       authScreen.classList.remove("hidden");
+      bannedScreen.classList.add("hidden");
       appShell.classList.add("hidden");
       renderAuthStepUI();
       renderAuthStats();
       return;
     }
 
+    // Banlanan öğrenci kontrolü — tüm öğrenci özelliklerini engelle
+    if (isCurrentUserBanned()) {
+      const userRecord = getUserByEmail(state.currentUser.email);
+      authScreen.classList.add("hidden");
+      appShell.classList.add("hidden");
+      bannedScreen.classList.remove("hidden");
+      document.getElementById("banned-user-name").textContent = state.currentUser.name;
+      document.getElementById("banned-user-email").textContent = state.currentUser.email;
+      document.getElementById("banned-reason-text").textContent =
+        userRecord?.banReason
+          ? `Gerekçe: ${userRecord.banReason}`
+          : "Topluluk ve adil oyun kurallarını ihlal ettiği belirlenen hesaplar moderasyon kararıyla kampüsle özelliklerine erişemez.";
+      return;
+    }
+
     authScreen.classList.add("hidden");
+    bannedScreen.classList.add("hidden");
     appShell.classList.remove("hidden");
 
-    // Aktif öğrenci rozeti
+    const isModerator = isCurrentUserModerator();
+    if (!isModerator && state.activeView === "moderator") {
+      state.activeView = "rooms";
+    }
+
+    // Aktif kullanıcı rozeti ve rolü
     document.getElementById("student-avatar").textContent = getInitials(state.currentUser.name);
     document.getElementById("student-name").textContent = state.currentUser.name;
     document.getElementById("student-email").textContent = state.currentUser.email;
+    const roleBadge = document.getElementById("student-role-badge");
+    roleBadge.textContent = isModerator ? "Moderatör" : "Öğrenci";
+    roleBadge.classList.toggle("role-moderator", isModerator);
+    roleBadge.classList.toggle("role-student", !isModerator);
 
-    // Sekme görünürlüğü
+    // Sekme görünürlüğü ve katı rol ayrımı
     const viewRooms = document.getElementById("view-rooms");
     const viewComplaints = document.getElementById("view-complaints");
+    const viewAbout = document.getElementById("view-about");
+    const viewModerator = document.getElementById("view-moderator");
+
     const tabRooms = document.getElementById("tab-rooms");
     const tabComplaints = document.getElementById("tab-complaints");
+    const tabAbout = document.getElementById("tab-about");
+    const tabModerator = document.getElementById("tab-moderator");
 
-    const showingComplaints = state.activeView === "complaints";
-    viewRooms.classList.toggle("hidden", showingComplaints);
-    viewComplaints.classList.toggle("hidden", !showingComplaints);
-    tabRooms.classList.toggle("active", !showingComplaints);
-    tabComplaints.classList.toggle("active", showingComplaints);
+    // Öğrenci hesaplarında Moderatör Paneli sekmesini ve bölümünü tamamen gizle
+    tabModerator.classList.toggle("hidden", !isModerator);
 
-    document.getElementById("complaints-nav-count").textContent = String(state.complaints.length);
+    const activeView = state.activeView || "rooms";
+    viewRooms.classList.toggle("hidden", activeView !== "rooms");
+    viewComplaints.classList.toggle("hidden", activeView !== "complaints");
+    viewAbout.classList.toggle("hidden", activeView !== "about");
+    viewModerator.classList.toggle("hidden", !isModerator || activeView !== "moderator");
+
+    tabRooms.classList.toggle("active", activeView === "rooms");
+    tabComplaints.classList.toggle("active", activeView === "complaints");
+    tabAbout.classList.toggle("active", activeView === "about");
+    tabModerator.classList.toggle("active", isModerator && activeView === "moderator");
+
+    const ownComplaints = state.complaints.filter(
+      (c) => c.reporterEmail.toLowerCase() === state.currentUser.email.toLowerCase()
+    );
+    document.getElementById("complaints-nav-count").textContent = String(ownComplaints.length);
 
     renderDashboardStats();
     renderNotifications();
@@ -1179,10 +1470,14 @@
     renderCategoryFilters();
     renderSubCategoryFilters();
     renderRooms();
-    renderComplaintsModeUI();
-    renderComplaints();
-    renderModeratorPanel();
     renderComplaintSuggestions();
+    renderComplaints();
+    if (isModerator) {
+      renderModeratorView();
+    } else {
+      document.getElementById("moderator-complaints-list").innerHTML = "";
+      document.getElementById("moderator-users-tbody").innerHTML = "";
+    }
 
     if (openDetailRoomId) {
       const currentRoom = getRoomById(openDetailRoomId);
@@ -1740,48 +2035,58 @@
     datalist.innerHTML = Array.from(items)
       .map((val) => `<option value="${escapeHtml(val)}"></option>`)
       .join("");
+
+    // Öğrenci seçim listesi (bildirimi ilgili öğrenciyle eşleştirmek için)
+    const userSelect = document.getElementById("complaint-reported-user");
+    const currentVal = userSelect.value;
+    const myEmail = state.currentUser ? state.currentUser.email.toLowerCase() : "";
+    const candidates = (state.users || []).filter(
+      (u) => u.role === "Öğrenci" && u.email.toLowerCase() !== myEmail
+    );
+    userSelect.innerHTML =
+      `<option value="">Kayıtlı öğrenci seçilmedi</option>` +
+      candidates
+        .map(
+          (u) =>
+            `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name)} (${escapeHtml(u.email)})</option>`
+        )
+        .join("");
+    if (currentVal && candidates.some((c) => c.email === currentVal)) {
+      userSelect.value = currentVal;
+    }
   }
 
-  function renderComplaintsModeUI() {
-    const userPanel = document.getElementById("complaints-user-panel");
-    const modPanel = document.getElementById("complaints-moderator-panel");
-    const pendingCount = state.complaints.filter((c) => c.status === "İnceleniyor").length;
+  function renderComplaints() {
+    const list = document.getElementById("complaints-list");
+    const badge = document.getElementById("complaints-total-badge");
+    const myEmail = state.currentUser ? state.currentUser.email.toLowerCase() : "";
 
-    document.getElementById("moderator-pending-count").textContent = String(pendingCount);
-    const showingMod = complaintsMode === "moderator";
-    userPanel.classList.toggle("hidden", showingMod);
-    modPanel.classList.toggle("hidden", !showingMod);
+    // Gizlilik ve rol ayrımı: Öğrenci sadece kendi gönderdiği bildirimleri görür.
+    const ownComplaints = state.complaints.filter(
+      (item) => item.reporterEmail.toLowerCase() === myEmail
+    );
 
-    document.querySelectorAll("#complaints-mode-switch .mode-tab").forEach((tab) => {
-      const isActive = tab.dataset.complaintsMode === complaintsMode;
-      tab.classList.toggle("active", isActive);
-      tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    const filtered = ownComplaints.filter((item) => {
+      if (complaintStatusFilter === "all") return true;
+      return item.status === complaintStatusFilter;
     });
 
     document.querySelectorAll("#complaint-status-filters [data-complaint-filter]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.complaintFilter === complaintStatusFilter);
     });
 
-    document.querySelectorAll("#moderator-status-filters [data-mod-filter]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.modFilter === moderatorStatusFilter);
-    });
-  }
-
-  function renderComplaints() {
-    const list = document.getElementById("complaints-list");
-    const badge = document.getElementById("complaints-total-badge");
-    const filtered = state.complaints.filter((item) => {
-      if (complaintStatusFilter === "all") return true;
-      return item.status === complaintStatusFilter;
-    });
-
     badge.textContent =
       complaintStatusFilter === "all"
-        ? `${state.complaints.length} Kayıt`
-        : `${filtered.length} / ${state.complaints.length} Kayıt`;
+        ? `${ownComplaints.length} Kayıt`
+        : `${filtered.length} / ${ownComplaints.length} Kayıt`;
+
+    if (ownComplaints.length === 0) {
+      list.innerHTML = `<p class="field-hint">Henüz oluşturduğunuz bir bildirim bulunmuyor. Soldaki formdan yeni bildirim gönderebilirsiniz.</p>`;
+      return;
+    }
 
     if (filtered.length === 0) {
-      list.innerHTML = `<p class="field-hint">Bu filtreye uygun bir bildirim bulunmuyor.</p>`;
+      list.innerHTML = `<p class="field-hint">Bu filtreye uygun bir bildiriminiz bulunmuyor.</p>`;
       return;
     }
 
@@ -1790,32 +2095,46 @@
         const statusCls = getComplaintStatusClass(item.status);
         const cat = item.category || "Genel";
         const catSlug = getCategorySlug(cat);
-        const hasFeedback =
-          item.status === "Doğrulandı" ||
-          item.status === "Hatalı Bildirim" ||
-          Boolean(item.resolutionNote);
-        const resBoxCls =
-          item.status === "Doğrulandı"
+        const isResolved = item.status === "Çözümlendi";
+        const hasOutcome = Boolean(item.outcome) || isResolved || Boolean(item.resolutionNote);
+        const resBoxCls = item.banApplied
+          ? "resolution-invalid"
+          : item.outcome === "Doğrulandı"
             ? "resolution-verified"
-            : item.status === "Hatalı Bildirim"
+            : item.outcome === "Hatalı Bildirim"
               ? "resolution-invalid"
               : "";
-        const feedbackHtml = hasFeedback
+
+        let closureSummary = "";
+        if (item.banApplied) {
+          closureSummary = "Değerlendirme sonucu: şikayet ettiğiniz kişi banlandı.";
+        } else if (item.outcome === "Hatalı Bildirim") {
+          closureSummary = "Değerlendirme sonucu: şikayetiniz incelendi ve gerçek olmadığı için banlama işlemi yapılmadı.";
+        } else if (isResolved && item.outcome === "Doğrulandı") {
+          closureSummary = "Değerlendirme sonucu: şikayetiniz doğrulandı; hesap banlama işlemi uygulanmadan inceleme tamamlandı.";
+        }
+
+        const feedbackHtml = hasOutcome
           ? `
             <div class="complaint-resolution-box ${resBoxCls}">
               <div class="resolution-head">
-                <span>Moderatör Kararı & Geri Bildirim</span>
-                <span>${escapeHtml(item.status)}</span>
+                <span>Moderasyon Değerlendirme Sonucu</span>
+                <span>${escapeHtml(item.outcome || item.status)}</span>
               </div>
-              <p class="resolution-note-text">${escapeHtml(item.resolutionNote || "İnceleme tamamlandı.")}</p>
+              ${closureSummary ? `<p class="resolution-note-text"><strong>${escapeHtml(closureSummary)}</strong></p>` : ""}
+              ${
+                item.resolutionNote
+                  ? `<p class="resolution-note-text"><strong>Çözüm Notu:</strong> ${escapeHtml(item.resolutionNote)}</p>`
+                  : ""
+              }
               ${
                 item.reviewedBy || item.reviewedAt
-                  ? `<div class="resolution-meta">${escapeHtml(item.reviewedBy || "kampüsle Moderasyon")}${item.reviewedAt ? ` • ${escapeHtml(item.reviewedAt)}` : ""}</div>`
+                  ? `<div class="resolution-meta">${escapeHtml(item.reviewedBy || "kampüsle Moderatör")}${item.reviewedAt ? ` • ${escapeHtml(item.reviewedAt)}` : ""}</div>`
                   : ""
               }
             </div>
           `
-          : `<div class="complaint-pending-note">Moderasyon ekibi tarafından inceleniyor; karar ve çözüm notu burada görüntülenecek.</div>`;
+          : `<div class="complaint-pending-note">Moderasyon ekibi tarafından inceleniyor; nihai karar ve çözüm notu burada görüntülenecek.</div>`;
 
         return `
           <article class="complaint-item">
@@ -1832,6 +2151,11 @@
             <div class="complaint-pill-row">
               <span class="complaint-cat-pill complaint-cat-${escapeHtml(catSlug)}">${escapeHtml(cat)}</span>
               <span class="complaint-type-pill">${escapeHtml(item.type)}</span>
+              ${
+                item.outcome
+                  ? `<span class="complaint-status ${getOutcomeClass(item.outcome)}">${escapeHtml(item.outcome)}</span>`
+                  : ""
+              }
             </div>
             <p class="complaint-desc">${escapeHtml(item.description)}</p>
 
@@ -1847,11 +2171,55 @@
       .join("");
   }
 
-  function renderModeratorPanel() {
+  function inferReportedUserEmail(complaint) {
+    if (complaint.reportedUserEmail) return complaint.reportedUserEmail;
+    const targetLower = String(complaint.target || "").toLocaleLowerCase("tr-TR");
+    const match = (state.users || []).find(
+      (u) =>
+        u.role === "Öğrenci" &&
+        (targetLower.includes(u.email.toLowerCase()) ||
+          targetLower.includes(u.name.toLocaleLowerCase("tr-TR")))
+    );
+    return match ? match.email : "";
+  }
+
+  function renderModeratorView() {
+    if (!isCurrentUserModerator()) return;
+
+    const pendingCount = state.complaints.filter((c) => c.status === "İnceleniyor").length;
+    document.getElementById("moderator-pending-count").textContent = String(pendingCount);
+    document.getElementById("mod-subtab-pending-count").textContent = String(pendingCount);
+    document.getElementById("mod-subtab-users-count").textContent = String((state.users || []).length);
+
+    const showingUsers = moderatorSubTab === "users";
+    document.getElementById("mod-section-complaints").classList.toggle("hidden", showingUsers);
+    document.getElementById("mod-section-users").classList.toggle("hidden", !showingUsers);
+
+    document.querySelectorAll("#moderator-subtabs .mode-tab").forEach((tab) => {
+      const isActive = tab.dataset.moderatorTab === moderatorSubTab;
+      tab.classList.toggle("active", isActive);
+      tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+
+    document.querySelectorAll("#moderator-status-filters [data-mod-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.modFilter === moderatorStatusFilter);
+    });
+
+    document.querySelectorAll("#users-status-filters [data-user-filter]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.userFilter === usersStatusFilter);
+    });
+
+    renderModeratorComplaints();
+    renderModeratorUsers();
+  }
+
+  function renderModeratorComplaints() {
+    if (!isCurrentUserModerator()) return;
+
     const total = state.complaints.length;
     const pending = state.complaints.filter((c) => c.status === "İnceleniyor").length;
-    const verified = state.complaints.filter((c) => c.status === "Doğrulandı").length;
-    const invalid = state.complaints.filter((c) => c.status === "Hatalı Bildirim").length;
+    const verified = state.complaints.filter((c) => c.outcome === "Doğrulandı").length;
+    const invalid = state.complaints.filter((c) => c.outcome === "Hatalı Bildirim").length;
 
     document.getElementById("mod-stat-total").textContent = String(total);
     document.getElementById("mod-stat-pending").textContent = String(pending);
@@ -1861,7 +2229,10 @@
     const list = document.getElementById("moderator-complaints-list");
     const filtered = state.complaints.filter((item) => {
       if (moderatorStatusFilter === "all") return true;
-      return item.status === moderatorStatusFilter;
+      if (moderatorStatusFilter === "İnceleniyor" || moderatorStatusFilter === "Çözümlendi") {
+        return item.status === moderatorStatusFilter;
+      }
+      return item.outcome === moderatorStatusFilter;
     });
 
     if (filtered.length === 0) {
@@ -1869,55 +2240,120 @@
       return;
     }
 
+    const studentUsers = (state.users || []).filter((u) => u.role === "Öğrenci");
+
     list.innerHTML = filtered
       .map((item) => {
         const statusCls = getComplaintStatusClass(item.status);
         const cat = item.category || "Genel";
         const catSlug = getCategorySlug(cat);
+        const guessedEmail = inferReportedUserEmail(item);
+        const selectedTargetUser = getUserByEmail(guessedEmail);
+        const targetAlreadyBanned = Boolean(selectedTargetUser && selectedTargetUser.status === "Banlandı");
+
+        const userOptionsHtml =
+          `<option value="">Öğrenci seçilmedi</option>` +
+          studentUsers
+            .map((u) => {
+              const isSel = u.email.toLowerCase() === guessedEmail.toLowerCase();
+              const statusTxt = u.status === "Banlandı" ? " — Banlandı" : "";
+              return `<option value="${escapeHtml(u.email)}" ${isSel ? "selected" : ""}>${escapeHtml(u.name)} (${escapeHtml(u.email)})${statusTxt}</option>`;
+            })
+            .join("");
+
         return `
           <article class="mod-item">
             <div class="mod-item-details">
               <div class="complaint-item-top">
                 <div>
-                  <div class="complaint-id">${escapeHtml(item.id)} • Bildiren: ${escapeHtml(item.reporterName)} (${escapeHtml(item.date)})</div>
+                  <div class="complaint-id">${escapeHtml(item.id)} • Bildiren: ${escapeHtml(item.reporterName)} (${escapeHtml(item.reporterEmail)}) • ${escapeHtml(item.date)}</div>
                   <div class="complaint-target">${escapeHtml(item.target)}</div>
                 </div>
-                <span class="complaint-status ${statusCls}">${escapeHtml(item.status)}</span>
+                <div class="status-badges">
+                  ${
+                    item.outcome
+                      ? `<span class="complaint-status ${getOutcomeClass(item.outcome)}">${escapeHtml(item.outcome)}</span>`
+                      : ""
+                  }
+                  <span class="complaint-status ${statusCls}">${escapeHtml(item.status)}</span>
+                </div>
               </div>
               <div class="complaint-pill-row">
                 <span class="complaint-cat-pill complaint-cat-${escapeHtml(catSlug)}">${escapeHtml(cat)}</span>
                 <span class="complaint-type-pill">${escapeHtml(item.type)}</span>
+                ${
+                  item.banApplied
+                    ? `<span class="user-status-pill user-status-banned">Kullanıcı Banlandı</span>`
+                    : ""
+                }
               </div>
               <p class="complaint-desc">${escapeHtml(item.description)}</p>
             </div>
 
             <form class="mod-controls mod-form" data-complaint-id="${escapeHtml(item.id)}" novalidate>
-              <div class="mod-controls-row">
+              <div class="mod-controls-grid">
                 <div class="form-group" style="margin-bottom:0;">
-                  <label>Karar / Durum</label>
-                  <select name="decision">
-                    <option value="İnceleniyor" ${item.status === "İnceleniyor" ? "selected" : ""}>İnceleniyor</option>
-                    <option value="Doğrulandı" ${item.status === "Doğrulandı" ? "selected" : ""}>Doğrulandı</option>
-                    <option value="Hatalı Bildirim" ${item.status === "Hatalı Bildirim" ? "selected" : ""}>Hatalı Bildirim</option>
+                  <label>Değerlendirme Sonucu</label>
+                  <select name="outcome">
+                    <option value="" ${!item.outcome ? "selected" : ""}>Henüz belirlenmedi</option>
+                    <option value="Doğrulandı" ${item.outcome === "Doğrulandı" ? "selected" : ""}>Doğrulandı</option>
+                    <option value="Hatalı Bildirim" ${item.outcome === "Hatalı Bildirim" ? "selected" : ""}>Hatalı Bildirim</option>
                   </select>
                 </div>
 
                 <div class="form-group" style="margin-bottom:0;">
-                  <label>Çözüm / Geri Bildirim Notu (Bildirene Gösterilir)</label>
-                  <textarea
-                    name="resolutionNote"
-                    rows="2"
-                    maxlength="400"
-                    placeholder="Örn: İnceleme sonucu durum doğrulandı, gerekli uyarı kaydı oluşturuldu..."
-                  >${escapeHtml(item.resolutionNote || "")}</textarea>
+                  <label>Durum</label>
+                  <select name="status">
+                    <option value="İnceleniyor" ${item.status === "İnceleniyor" ? "selected" : ""}>İnceleniyor</option>
+                    <option value="Çözümlendi" ${item.status === "Çözümlendi" ? "selected" : ""}>Çözümlendi</option>
+                  </select>
                 </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>Şikayet Edilen Öğrenci</label>
+                  <select name="reportedUserEmail">
+                    ${userOptionsHtml}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Çözüm Notu (Bildiren Öğrenciye İletilir)</label>
+                <textarea
+                  name="resolutionNote"
+                  rows="2"
+                  maxlength="400"
+                  placeholder="Örn: İnceleme tamamlandı; topluluk kuralları ihlali nedeniyle gerekli işlem uygulandı."
+                >${escapeHtml(item.resolutionNote || "")}</textarea>
+              </div>
+
+              <div class="mod-ban-box">
+                <label class="mod-ban-toggle">
+                  <input type="checkbox" name="banReportedUser" ${item.banApplied ? "checked" : ""} />
+                  <span>Şikayet edilen öğrenciyi banla (Durum: Banlandı)</span>
+                </label>
+                ${
+                  targetAlreadyBanned
+                    ? `<span class="user-status-pill user-status-banned">Seçili hesap şu an Banlandı</span>`
+                    : ""
+                }
               </div>
 
               <div class="mod-actions-row">
                 <span class="mod-error-inline" data-mod-error></span>
-                <button type="submit" class="btn btn-emerald btn-sm">
-                  Kararı Kaydet ve Bildirene İlet
-                </button>
+                <div class="mod-btn-group">
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    data-action="quick-ban-from-complaint"
+                    data-complaint-id="${escapeHtml(item.id)}"
+                  >
+                    Banla ve Sonuçlandır
+                  </button>
+                  <button type="submit" class="btn btn-emerald btn-sm">
+                    Kararı Kaydet
+                  </button>
+                </div>
               </div>
             </form>
           </article>
@@ -1926,8 +2362,80 @@
       .join("");
   }
 
+  function renderModeratorUsers() {
+    if (!isCurrentUserModerator()) return;
+
+    const users = state.users || [];
+    const activeCount = users.filter((u) => u.status === "Aktif").length;
+    const bannedCount = users.filter((u) => u.status === "Banlandı").length;
+
+    document.getElementById("user-stat-total").textContent = String(users.length);
+    document.getElementById("user-stat-active").textContent = String(activeCount);
+    document.getElementById("user-stat-banned").textContent = String(bannedCount);
+
+    const q = usersSearchQuery.trim().toLocaleLowerCase("tr-TR");
+    const filtered = users.filter((u) => {
+      if (usersStatusFilter !== "all" && u.status !== usersStatusFilter) return false;
+      if (q) {
+        const hay = `${u.name} ${u.email} ${u.role} ${u.status}`.toLocaleLowerCase("tr-TR");
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById("moderator-users-tbody");
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--slate-500);padding:24px;">Aramanıza uygun kullanıcı bulunamadı.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((user) => {
+        const isMod = user.role === "Moderatör";
+        const isBanned = user.status === "Banlandı";
+        const actionHtml = isMod
+          ? `<span class="mod-protected-note">Yetkili Hesap</span>`
+          : isBanned
+            ? `<button type="button" class="btn btn-soft-emerald btn-sm" data-user-action="unban" data-user-email="${escapeHtml(user.email)}">Banı Kaldır</button>`
+            : `<button type="button" class="btn btn-soft-danger btn-sm" data-user-action="ban" data-user-email="${escapeHtml(user.email)}">Banla</button>`;
+
+        return `
+          <tr class="${isBanned ? "row-banned" : ""}">
+            <td>
+              <div class="user-cell">
+                <span class="roster-avatar tone-${getAvatarTone(user.email)}">${escapeHtml(getInitials(user.name))}</span>
+                <span class="user-name-cell">${escapeHtml(user.name)}</span>
+              </div>
+            </td>
+            <td class="user-email-cell">${escapeHtml(user.email)}</td>
+            <td>
+              <span class="role-pill ${isMod ? "role-pill-mod" : "role-pill-student"}">${escapeHtml(user.role)}</span>
+            </td>
+            <td>
+              <span class="user-status-pill ${isBanned ? "user-status-banned" : "user-status-active"}">
+                ${escapeHtml(user.status)}
+              </span>
+            </td>
+            <td style="text-align:right;">${actionHtml}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
   /* ---------- Eylemler (Odaya Katılma / Ayrılma / Yedek / İptal) ---------- */
+    // Oda eylemlerinde ban kontrolü
+  function guardNotBanned() {
+    if (isCurrentUserBanned()) {
+      showToast("Hesabınız moderasyon kararıyla askıya alınmıştır.", "danger");
+      renderApp();
+      return false;
+    }
+    return true;
+  }
+
   function joinRoom(roomId) {
+    if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
     if (isRoomCancelled(room)) {
@@ -1957,6 +2465,7 @@
   }
 
   function leaveRoom(roomId) {
+    if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
     if (isRoomCancelled(room)) {
@@ -1993,6 +2502,7 @@
   }
 
   function joinWaitlist(roomId) {
+    if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
     if (isRoomCancelled(room)) {
@@ -2013,6 +2523,7 @@
   }
 
   function leaveWaitlist(roomId) {
+    if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !state.currentUser) return;
     if (isRoomCancelled(room)) {
@@ -2030,6 +2541,7 @@
   }
 
   function openCancelRoomModal(roomId) {
+    if (!guardNotBanned()) return;
     const room = getRoomById(roomId);
     if (!room || !isHost(room, state.currentUser) || isRoomCancelled(room)) return;
     cancelTargetRoomId = roomId;
@@ -2105,37 +2617,126 @@
     showToast(`Oda iptal edildi ve ${participantNotifCount} katılımcıya bildirim gönderildi.`, "danger");
   }
 
-  function saveModerationDecision(complaintId, decision, resolutionNote, errorEl) {
+  function toggleUserBan(userEmail, shouldBan, reasonText = "") {
+    if (!isCurrentUserModerator()) return false;
+    const target = getUserByEmail(userEmail);
+    if (!target || target.role === "Moderatör") return false;
+
+    if (shouldBan) {
+      target.status = "Banlandı";
+      target.banReason =
+        String(reasonText || "").trim() ||
+        "Topluluk ve adil oyun kuralları ihlali nedeniyle moderasyon kararıyla askıya alındı.";
+      pushNotification({
+        recipientEmail: target.email,
+        type: "account_banned",
+        title: "Hesabınız Askıya Alındı",
+        message: "Hesabınız moderasyon kararıyla askıya alınmıştır.",
+      });
+    } else {
+      target.status = "Aktif";
+      target.banReason = "";
+      pushNotification({
+        recipientEmail: target.email,
+        type: "complaint_resolved",
+        title: "Hesap Kısıtlaması Kaldırıldı",
+        message: "Moderasyon değerlendirmesi sonucunda hesabınız yeniden aktif hale getirildi.",
+      });
+    }
+
+    saveState();
+    renderApp();
+    showToast(
+      shouldBan
+        ? `${target.name} banlandı (Durum: Banlandı).`
+        : `${target.name} adlı öğrencinin banı kaldırıldı (Durum: Aktif).`,
+      shouldBan ? "danger" : "success"
+    );
+    return true;
+  }
+
+  function saveModerationDecision(complaintId, { outcome, status, reportedUserEmail, resolutionNote, banReportedUser }, errorEl) {
+    if (!isCurrentUserModerator()) return;
     const complaint = state.complaints.find((c) => c.id === complaintId);
     if (!complaint || !state.currentUser) return;
 
     const note = String(resolutionNote || "").trim();
     if (errorEl) errorEl.textContent = "";
 
-    if ((decision === "Doğrulandı" || decision === "Hatalı Bildirim") && note.length < 5) {
+    const targetEmail = String(reportedUserEmail || "").trim().toLowerCase();
+    const wantsBan = Boolean(banReportedUser);
+
+    if (wantsBan && !targetEmail) {
       if (errorEl) {
-        errorEl.textContent = "Lütfen bildirene iletilecek en az 5 karakterlik bir çözüm/geri bildirim notu girin.";
+        errorEl.textContent = "Banlama işlemi için lütfen 'Şikayet Edilen Öğrenci' listesinden bir kullanıcı seçin.";
       }
       return;
     }
 
-    complaint.status = decision;
+    if (status === "Çözümlendi" && !outcome) {
+      if (errorEl) {
+        errorEl.textContent = "Şikayeti 'Çözümlendi' olarak kapatmak için lütfen 'Doğrulandı' veya 'Hatalı Bildirim' sonucu seçin.";
+      }
+      return;
+    }
+
+    let appliedBan = false;
+    let finalOutcome = outcome;
+    let finalStatus = status;
+
+    if (wantsBan) {
+      const bannedUser = getUserByEmail(targetEmail);
+      if (!bannedUser || bannedUser.role === "Moderatör") {
+        if (errorEl) {
+          errorEl.textContent = "Seçilen kullanıcı banlanabilir bir öğrenci hesabı değil.";
+        }
+        return;
+      }
+      bannedUser.status = "Banlandı";
+      bannedUser.banReason =
+        note || `${complaint.id} numaralı şikayet incelemesi sonucunda hesabınız askıya alındı.`;
+      appliedBan = true;
+      finalOutcome = "Doğrulandı";
+      finalStatus = "Çözümlendi";
+    }
+
+    complaint.reportedUserEmail = targetEmail;
+    complaint.outcome = finalOutcome;
+    complaint.status = finalStatus;
+    complaint.banApplied = appliedBan;
     complaint.resolutionNote = note;
-    complaint.reviewedBy = `${state.currentUser.name} (Moderasyon)`;
+    complaint.reviewedBy = `${state.currentUser.name} (Moderatör)`;
     complaint.reviewedAt = formatTurkishNow();
 
-    // Bildirimi gönderen öğrenciye otomatik geri bildirim bildirimi ilet
-    pushNotification({
-      recipientEmail: complaint.reporterEmail,
-      type: "complaint_resolved",
-      title: `Bildirim Sonucu: ${decision}`,
-      message: `${complaint.id} numaralı bildiriminiz değerlendirildi. ${note ? `Not: ${note}` : ""}`,
-      complaintId: complaint.id,
-    });
+    // Bildirene otomatik Türkçe kapanış bildirimi gönder
+    let closureMessage = "";
+    if (appliedBan) {
+      closureMessage = "Değerlendirme sonucu: şikayet ettiğiniz kişi banlandı.";
+    } else if (finalOutcome === "Hatalı Bildirim") {
+      closureMessage = "Değerlendirme sonucu: şikayetiniz incelendi ve gerçek olmadığı için banlama işlemi yapılmadı.";
+    } else if (finalStatus === "Çözümlendi" && finalOutcome === "Doğrulandı") {
+      closureMessage = "Değerlendirme sonucu: şikayetiniz incelendi ve doğrulandı; bu aşamada banlama işlemi yapılmadı.";
+    }
+
+    if (closureMessage) {
+      const fullMsg = note ? `${closureMessage} Çözüm Notu: ${note}` : closureMessage;
+      pushNotification({
+        recipientEmail: complaint.reporterEmail,
+        type: "complaint_resolved",
+        title: `Bildirim Sonucu (${complaint.id})`,
+        message: fullMsg,
+        complaintId: complaint.id,
+      });
+    }
 
     saveState();
     renderApp();
-    showToast(`${complaint.id} için "${decision}" kararı kaydedildi ve ${complaint.reporterName} adlı öğrenciye iletildi.`);
+    showToast(
+      appliedBan
+        ? `${complaint.id} çözümlendi, kullanıcı banlandı ve bildirene sonuç iletildi.`
+        : `${complaint.id} güncellendi ve ${complaint.reporterName} adlı öğrenciye bilgi verildi.`,
+      appliedBan ? "danger" : "success"
+    );
   }
 
   function reportRoom(roomId) {
@@ -2196,7 +2797,7 @@
 
       if (!supabaseClient) {
         showLoginError(
-          "Supabase bağlantısı kurulmadı. Lütfen \"Supabase Ayarları\" penceresinden Proje URL ve Anon Key girin."
+          "Supabase bağlantısı kurulmadı. Lütfen \"Supabase Ayarları\" penceresinden Proje URL ve Herkese Açık İstemci Anahtarı bilgilerini girin."
         );
         return;
       }
@@ -2392,14 +2993,14 @@
       }
 
       if (anonKey.length < 20) {
-        errText.textContent = "Lütfen geçerli bir Supabase Anon / Publishable Key girin.";
+        errText.textContent = "Lütfen geçerli bir Supabase Herkese Açık İstemci Anahtarı girin.";
         errBox.classList.remove("hidden");
         return;
       }
 
       if (isServiceRoleKey(anonKey)) {
         errText.textContent =
-          "Güvenlik uyarısı: service_role anahtarını tarayıcıya girmeyin. Yalnızca Anon / Publishable Key kullanın.";
+          "Güvenlik uyarısı: Gizli yönetici anahtarı (service_role) tarayıcıya girilemez. Yalnızca herkese açık istemci anahtarını kullanın.";
         errBox.classList.remove("hidden");
         return;
       }
@@ -2442,8 +3043,8 @@
       showToast("Kayıtlı Supabase ayarı temizlendi.", "orange");
     });
 
-    // Çıkış Yap
-    document.getElementById("logout-btn").addEventListener("click", async () => {
+    // Çıkış Yap (Ana Panel ve Ban Ekranı)
+    const performLogout = async () => {
       if (supabaseClient) {
         try {
           await supabaseClient.auth.signOut();
@@ -2456,9 +3057,12 @@
       saveState();
       renderApp();
       showToast("Oturumunuz kapatıldı.", "orange");
-    });
+    };
 
-    // Ana Sayfa / Sekme Geçişleri
+    document.getElementById("logout-btn").addEventListener("click", performLogout);
+    document.getElementById("banned-logout-btn").addEventListener("click", performLogout);
+
+    // Ana Sayfa / Sekme Geçişleri (Katı Rol Ayrımı)
     document.getElementById("brand-home-btn").addEventListener("click", () => {
       state.activeView = "rooms";
       saveState();
@@ -2467,7 +3071,12 @@
 
     document.querySelectorAll(".nav-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
-        state.activeView = tab.dataset.view;
+        const targetView = tab.dataset.view;
+        if (targetView === "moderator" && !isCurrentUserModerator()) {
+          showToast("Bu alana yalnızca yetkili moderatör hesapları erişebilir.", "danger");
+          return;
+        }
+        state.activeView = targetView;
         saveState();
         renderApp();
       });
@@ -2587,39 +3196,94 @@
       executeCancelRoom(cancelTargetRoomId, reason);
     });
 
-    // Şikayet Mod Anahtarı & Filtreler
-    document.getElementById("complaints-mode-switch").addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-complaints-mode]");
-      if (!btn) return;
-      complaintsMode = btn.dataset.complaintsMode;
-      renderComplaintsModeUI();
-    });
-
+    // Şikayet Durumu Filtresi (Öğrenci Görünümü)
     document.getElementById("complaint-status-filters").addEventListener("click", (event) => {
       const btn = event.target.closest("[data-complaint-filter]");
       if (!btn) return;
       complaintStatusFilter = btn.dataset.complaintFilter;
-      renderComplaintsModeUI();
       renderComplaints();
     });
 
+    // Moderatör Paneli Alt Sekmeleri (Şikayet Yönetimi / Tüm Kullanıcılar)
+    document.getElementById("moderator-subtabs").addEventListener("click", (event) => {
+      if (!isCurrentUserModerator()) return;
+      const btn = event.target.closest("[data-moderator-tab]");
+      if (!btn) return;
+      moderatorSubTab = btn.dataset.moderatorTab;
+      renderModeratorView();
+    });
+
     document.getElementById("moderator-status-filters").addEventListener("click", (event) => {
+      if (!isCurrentUserModerator()) return;
       const btn = event.target.closest("[data-mod-filter]");
       if (!btn) return;
       moderatorStatusFilter = btn.dataset.modFilter;
-      renderComplaintsModeUI();
-      renderModeratorPanel();
+      renderModeratorView();
     });
 
     document.getElementById("moderator-complaints-list").addEventListener("submit", (event) => {
+      if (!isCurrentUserModerator()) return;
       const form = event.target.closest(".mod-form");
       if (!form) return;
       event.preventDefault();
       const complaintId = form.dataset.complaintId;
-      const decision = form.elements.decision.value;
-      const note = form.elements.resolutionNote.value;
       const errEl = form.querySelector("[data-mod-error]");
-      saveModerationDecision(complaintId, decision, note, errEl);
+      saveModerationDecision(
+        complaintId,
+        {
+          outcome: form.elements.outcome.value,
+          status: form.elements.status.value,
+          reportedUserEmail: form.elements.reportedUserEmail.value,
+          resolutionNote: form.elements.resolutionNote.value,
+          banReportedUser: form.elements.banReportedUser.checked,
+        },
+        errEl
+      );
+    });
+
+    document.getElementById("moderator-complaints-list").addEventListener("click", (event) => {
+      if (!isCurrentUserModerator()) return;
+      const quickBanBtn = event.target.closest('[data-action="quick-ban-from-complaint"]');
+      if (!quickBanBtn) return;
+      const form = quickBanBtn.closest(".mod-form");
+      if (!form) return;
+      const errEl = form.querySelector("[data-mod-error]");
+      saveModerationDecision(
+        form.dataset.complaintId,
+        {
+          outcome: "Doğrulandı",
+          status: "Çözümlendi",
+          reportedUserEmail: form.elements.reportedUserEmail.value,
+          resolutionNote: form.elements.resolutionNote.value,
+          banReportedUser: true,
+        },
+        errEl
+      );
+    });
+
+    // Tüm Kullanıcılar — Arama, Filtre, Banla / Banı Kaldır
+    document.getElementById("users-search-input").addEventListener("input", (event) => {
+      if (!isCurrentUserModerator()) return;
+      usersSearchQuery = event.target.value;
+      renderModeratorUsers();
+    });
+
+    document.getElementById("users-status-filters").addEventListener("click", (event) => {
+      if (!isCurrentUserModerator()) return;
+      const btn = event.target.closest("[data-user-filter]");
+      if (!btn) return;
+      usersStatusFilter = btn.dataset.userFilter;
+      renderModeratorView();
+    });
+
+    document.getElementById("moderator-users-tbody").addEventListener("click", (event) => {
+      if (!isCurrentUserModerator()) return;
+      const btn = event.target.closest("[data-user-action]");
+      if (!btn) return;
+      const action = btn.dataset.userAction;
+      const email = btn.dataset.userEmail;
+      if (action === "ban") toggleUserBan(email, true);
+      else if (action === "unban") toggleUserBan(email, false);
     });
 
     // Yeni Oda Modalı Taksonomi & Otomatik Başlık Yönetimi
@@ -2727,6 +3391,7 @@
 
     // Yeni Oda Modalı Açma
     const openCreateModal = () => {
+      if (!guardNotBanned()) return;
       document.getElementById("create-room-error").classList.add("hidden");
       if (selectedCategory !== "Tümü" && TAXONOMY[selectedCategory]) {
         setCreateCategory(selectedCategory);
@@ -2749,6 +3414,7 @@
     // Yeni Oda Oluşturma Formu (Katı Taksonomi + Esnek Ders Alanları + Otomatik Başlık)
     document.getElementById("create-room-form").addEventListener("submit", (event) => {
       event.preventDefault();
+      if (!guardNotBanned()) return;
       const errBox = document.getElementById("create-room-error");
       const errText = document.getElementById("create-room-error-text");
 
@@ -2877,11 +3543,13 @@
     // Şikayet Formu
     document.getElementById("complaint-form").addEventListener("submit", (event) => {
       event.preventDefault();
+      if (!guardNotBanned()) return;
       const errBox = document.getElementById("complaint-error");
       const errText = document.getElementById("complaint-error-text");
 
       const category = document.getElementById("complaint-category").value || "Genel";
       const target = document.getElementById("complaint-target").value.trim();
+      const reportedUserEmail = document.getElementById("complaint-reported-user").value.trim().toLowerCase();
       const type = document.getElementById("complaint-type").value;
       const description = document.getElementById("complaint-description").value.trim();
 
@@ -2899,9 +3567,12 @@
         id: `BLD-${nextNum}`,
         category,
         target,
+        reportedUserEmail,
         type,
         description,
         status: "İnceleniyor",
+        outcome: "",
+        banApplied: false,
         resolutionNote: "",
         reviewedBy: "",
         reviewedAt: "",
@@ -2921,16 +3592,19 @@
     // Demo Verilerini Sıfırla
     document.getElementById("reset-demo-btn").addEventListener("click", () => {
       const ok = window.confirm(
-        "Tüm odalar, üyelikler ve şikayet kayıtları başlangıç demo verilerine sıfırlansın mı?"
+        "Tüm odalar, kullanıcı kayıtları ve şikayet geçmişi başlangıç örnek verilerine sıfırlansın mı?"
       );
       if (!ok) return;
       const currentUser = state.currentUser;
       state = createSeedState();
-      state.currentUser = currentUser;
+      if (currentUser) {
+        const record = upsertCurrentUserRecord(currentUser);
+        state.currentUser = { ...currentUser, role: record.role };
+      }
       clearAllFilters();
       saveState();
       renderApp();
-      showToast("Demo verileri başlangıç durumuna döndürüldü.", "orange");
+      showToast("Örnek veriler başlangıç durumuna döndürüldü.", "orange");
     });
 
     // Modal Kapatma (Buton + Arka Plan + Escape Tuşu)

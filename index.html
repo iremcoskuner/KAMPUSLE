@@ -118,7 +118,7 @@
               <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
               </svg>
-              <span>E-posta doğrulamasını etkinleştirmek için <strong>Supabase Ayarları</strong> bölümünden Proje URL ve Anon/Publishable Key bilgilerinizi girin.</span>
+              <span>E-posta doğrulamasını etkinleştirmek için <strong>Supabase Ayarları</strong> bölümünden Proje URL ve Herkese Açık İstemci Anahtarı bilgilerinizi girin.</span>
             </div>
 
             <div id="file-protocol-notice" class="alert alert-warn hidden" role="status">
@@ -151,7 +151,7 @@
                   autocomplete="email"
                   required
                 />
-                <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
+                <span class="field-hint">Kabul edilen uzantılar: <code>.edu.tr</code>, <code>@ibu.edu.tr</code>, <code>@ogr.cbu.edu.tr</code>, <code>@cbu.edu.tr</code>, <code>.edu</code></span>
               </div>
 
               <div id="login-error" class="alert alert-error hidden" role="alert" aria-live="polite">
@@ -246,6 +246,31 @@
     </div>
   </div>
 
+  <!-- ========== ASKIYA ALINAN (BANLANAN) HESAP EKRANI ========== -->
+  <div id="banned-screen" class="banned-screen hidden" role="alertdialog" aria-modal="true" aria-labelledby="banned-title">
+    <div class="banned-card">
+      <div class="banned-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+        </svg>
+      </div>
+      <span class="badge-banned-lg">Durum: Banlandı</span>
+      <h1 id="banned-title">Hesabınız Askıya Alındı</h1>
+      <p class="banned-message">Hesabınız moderasyon kararıyla askıya alınmıştır.</p>
+      <p class="banned-sub" id="banned-reason-text">
+        Topluluk ve adil oyun kurallarını ihlal ettiği belirlenen hesaplar geçici veya kalıcı olarak kampüsle özelliklerine erişemez.
+      </p>
+      <div class="banned-account-chip">
+        <strong id="banned-user-name">Öğrenci</strong>
+        <span id="banned-user-email">ornek@ogr.cbu.edu.tr</span>
+      </div>
+      <button type="button" id="banned-logout-btn" class="btn btn-primary btn-block btn-lg">
+        Çıkış Yap
+      </button>
+    </div>
+  </div>
+
   <!-- ========== ANA UYGULAMA EKRANI ========== -->
   <div id="app-shell" class="app-shell hidden">
     <!-- Üst Gezinme Çubuğu -->
@@ -282,6 +307,24 @@
             </svg>
             <span>Şikayet Kutusu</span>
             <span class="nav-count" id="complaints-nav-count">0</span>
+          </button>
+
+          <button type="button" class="nav-tab" data-view="about" id="tab-about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>Hakkımızda</span>
+          </button>
+
+          <button type="button" class="nav-tab nav-tab-mod hidden" data-view="moderator" id="tab-moderator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Moderatör Paneli</span>
+            <span class="nav-count mod-pending-pill" id="moderator-pending-count">0</span>
           </button>
         </nav>
 
@@ -323,10 +366,13 @@
             </div>
           </div>
 
-          <div class="student-badge" id="student-badge" title="Aktif öğrenci hesabı">
+          <div class="student-badge" id="student-badge" title="Aktif hesap">
             <span class="student-avatar" id="student-avatar">ZK</span>
             <div class="student-info">
-              <span class="student-name" id="student-name">Zeynep Kaya</span>
+              <span class="student-name-row">
+                <span class="student-name" id="student-name">Zeynep Kaya</span>
+                <span class="role-badge-mini role-student" id="student-role-badge">Öğrenci</span>
+              </span>
               <span class="student-email" id="student-email">zeynep.kaya@ogr.cbu.edu.tr</span>
             </div>
           </div>
@@ -446,7 +492,7 @@
         </div>
       </section>
 
-      <!-- ===== ŞİKAYET KUTUSU GÖRÜNÜMÜ ===== -->
+      <!-- ===== ŞİKAYET KUTUSU GÖRÜNÜMÜ (ÖĞRENCİ BİLDİRİM & TAKİP) ===== -->
       <section id="view-complaints" class="view-section hidden">
         <div class="complaints-banner">
           <div class="complaints-banner-icon" aria-hidden="true">
@@ -459,39 +505,17 @@
             <span class="banner-kicker kicker-emerald">Güvenlik ve Topluluk İlkeleri</span>
             <h1>Şikayet Kutusu</h1>
             <p>
-              <strong>Spor</strong>, <strong>Ders</strong> ve <strong>Müzik</strong> odalarının saygılı, odaklı ve güvenli kalması için konu dışı kullanım, taşkınlık, taciz veya etkinliğe katılmama durumlarını buradan bildirebilirsiniz. Tüm kayıtlar gizlilikle incelenir.
+              <strong>Spor</strong>, <strong>Ders</strong> ve <strong>Müzik</strong> odalarının saygılı, odaklı ve güvenli kalması için konu dışı kullanım, taşkınlık, taciz veya etkinliğe katılmama durumlarını buradan bildirebilirsiniz. Değerlendirme sonucu ve çözüm notu doğrudan bu ekranda ve bildirim zilinizde paylaşılır.
             </p>
           </div>
         </div>
 
-        <!-- Görünüm Anahtarı: Kullanıcı / Moderatör Paneli -->
-        <div class="complaints-mode-bar" role="tablist" aria-label="Şikayet ve moderasyon görünümü" id="complaints-mode-switch">
-          <button type="button" class="mode-tab active" data-complaints-mode="user" role="tab" aria-selected="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
-            </svg>
-            <span>Bildirim Oluştur & Takip Et</span>
-          </button>
-          <button type="button" class="mode-tab" data-complaints-mode="moderator" role="tab" aria-selected="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-            <span>Moderatör Paneli</span>
-            <span class="nav-count mod-pending-pill" id="moderator-pending-count">0</span>
-          </button>
-        </div>
-
-        <!-- Kullanıcı Görünümü: Bildirim Formu + Geri Bildirimli Liste -->
-        <div id="complaints-user-panel" class="complaints-layout">
+        <div class="complaints-layout">
           <!-- Şikayet Formu -->
           <div class="panel-card">
             <div class="panel-header">
               <h2>Yeni Bildirim Oluştur</h2>
-              <p>Olayı kısaca açıklayın; kampüsle moderasyon ekibi kaydı inceleyip karar ve çözüm notunu burada paylaşır.</p>
+              <p>Olayı kısaca açıklayın; kampüsle moderasyon ekibi kaydı gizlilikle inceleyip sonucu size iletir.</p>
             </div>
 
             <form id="complaint-form" novalidate>
@@ -515,6 +539,14 @@
                   required
                 />
                 <datalist id="complaint-target-suggestions"></datalist>
+              </div>
+
+              <div class="form-group">
+                <label for="complaint-reported-user">İlgili Kullanıcı (İsteğe Bağlı)</label>
+                <select id="complaint-reported-user">
+                  <option value="">Kayıtlı öğrenci seçilmedi</option>
+                </select>
+                <span class="field-hint">Olay belirli bir öğrenciyle ilgiliyse seçmeniz moderasyon incelemesini hızlandırır.</span>
               </div>
 
               <div class="form-group">
@@ -554,12 +586,12 @@
             </form>
           </div>
 
-          <!-- Kayıtlı Bildirimler Listesi -->
+          <!-- Kullanıcının Kendi Bildirim Geçmişi ve Sonuçları -->
           <div class="panel-card">
             <div class="panel-header panel-header-row">
               <div>
-                <h2>Gönderilen Bildirimler</h2>
-                <p>Bildirim durumlarını, moderatör kararını ve çözüm notlarını buradan takip edin.</p>
+                <h2>Bildirimlerim ve Sonuçlar</h2>
+                <p>Gönderdiğiniz bildirimlerin durumunu, nihai kararını ve çözüm notlarını buradan takip edin.</p>
               </div>
               <span class="pill-count" id="complaints-total-badge">0 Kayıt</span>
             </div>
@@ -567,8 +599,7 @@
             <div class="complaint-filter-row" id="complaint-status-filters" role="group" aria-label="Bildirim durumu filtreleri">
               <button type="button" class="subfilter-pill active" data-complaint-filter="all">Tümü</button>
               <button type="button" class="subfilter-pill" data-complaint-filter="İnceleniyor">İnceleniyor</button>
-              <button type="button" class="subfilter-pill" data-complaint-filter="Doğrulandı">Doğrulandı</button>
-              <button type="button" class="subfilter-pill" data-complaint-filter="Hatalı Bildirim">Hatalı Bildirim</button>
+              <button type="button" class="subfilter-pill" data-complaint-filter="Çözümlendi">Çözümlendi</button>
             </div>
 
             <div id="complaints-list" class="complaints-list">
@@ -576,9 +607,144 @@
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- Moderatör Görünümü: Karar ve Çözüm Notu Paneli -->
-        <div id="complaints-moderator-panel" class="hidden">
+      <!-- ===== HAKKIMIZDA GÖRÜNÜMÜ ===== -->
+      <section id="view-about" class="view-section hidden">
+        <div class="about-hero">
+          <span class="banner-kicker kicker-emerald">kampüsle Hakkında</span>
+          <h1>Kampüste Güvenli ve Odaklı Buluşmaların Adresi</h1>
+          <p>
+            <strong>kampüsle</strong>, üniversite öğrencilerinin tek başına sporu, çalışmayı veya müziği ertelemeden doğru arkadaşlarla bir araya gelmesini sağlayan doğrulanmış kampüs topluluk platformudur.
+          </p>
+        </div>
+
+        <div class="about-pillars-grid">
+          <article class="about-card">
+            <span class="about-icon about-icon-orange" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M4.2 10.2c4.4 0 8.5 2.4 10.8 10.4" />
+                <path d="M19.8 10.5c-4.2.5-9.2 3.2-11.8 10.1" />
+              </svg>
+            </span>
+            <h2>Spor</h2>
+            <p>Voleybol, tenis, futbol, basketbol ve badminton branşlarında seviyene ve takvimine uygun maç veya antrenman odalarına tek tıkla katıl.</p>
+          </article>
+
+          <article class="about-card">
+            <span class="about-icon about-icon-sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+            </span>
+            <h2>Ders</h2>
+            <p>Bölümüne ve özel ders koduna göre çalışma odaları aç, vize ve final öncesinde çalışma arkadaşı veya üst dönem desteği bul.</p>
+          </article>
+
+          <article class="about-card">
+            <span class="about-icon about-icon-violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </span>
+            <h2>Müzik</h2>
+            <p>Gitar, piyano, keman, vokal ve ritim odalarında seviyene göre birlikte prova yap veya mentorluk desteği al.</p>
+          </article>
+        </div>
+
+        <div class="about-sections-grid">
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="modal-kicker kicker-emerald">Güvenlik Altyapısı</span>
+              <h2>Güvenlik Önlemleri</h2>
+            </div>
+            <ul class="about-list">
+              <li>
+                <strong>Zorunlu Üniversite E-postası Doğrulaması:</strong> Platforma yalnızca doğrulanmış üniversite e-posta adresleriyle (Supabase Auth doğrulaması) erişilebilir.
+              </li>
+              <li>
+                <strong>Yapılandırılmış Oda Kategorileri:</strong> Odalar yalnızca <strong>Spor</strong>, <strong>Ders</strong> ve <strong>Müzik</strong> kategorileri ile tanımlı alt seçenekler üzerinden açılır; konu dışı kullanım engellenir.
+              </li>
+              <li>
+                <strong>Otomatik İptal ve Durum Bildirimleri:</strong> Bir oda kurucu tarafından iptal edildiğinde tüm katılımcılar ve yedek öğrenciler anında bilgilendirilir.
+              </li>
+              <li>
+                <strong>Gizli Moderasyon ve Geri Bildirim Döngüsü:</strong> Şikayetler yalnızca yetkili moderatörler tarafından incelenir ve sonuç bildirimi doğrudan bildirene iletilir.
+              </li>
+            </ul>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="modal-kicker">Saygılı Topluluk</span>
+              <h2>Topluluk ve Adil Oyun Kuralları</h2>
+            </div>
+            <ul class="about-list">
+              <li>
+                <strong>Saygılı İletişim:</strong> Her etkinlikte dil, üslup ve kişisel sınırlara özen gösterilir; taciz veya rahatsız edici davranışa sıfır tolerans uygulanır.
+              </li>
+              <li>
+                <strong>Katılım Sorumluluğu:</strong> Odaya kayıt olduktan sonra katılamayacaksanız yedek sıradaki arkadaşlarınız için önceden ayrılmanız beklenir.
+              </li>
+              <li>
+                <strong>Amacına Uygun Kullanım:</strong> Her oda yalnızca seçilen spor branşı, ders veya müzik çalışması amacıyla kullanılır.
+              </li>
+              <li>
+                <strong>Doğru Bildirim İlkesi:</strong> Şikayet Kutusu yalnızca gerçek ihlallerin bildirilmesi içindir; asılsız bildirimler inceleme sonucunda kapatılır.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MODERATÖR PANELİ (YALNIZCA YETKİLİ HESAPLAR) ===== -->
+      <section id="view-moderator" class="view-section hidden">
+        <div class="mod-banner">
+          <div class="complaints-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <span class="banner-kicker kicker-emerald">Yetkili Yönetim Alanı</span>
+            <h1>Moderatör Paneli</h1>
+            <p>
+              Bu panel yalnızca yetkili üniversite moderatör hesaplarına açıktır. Şikayetleri değerlendirip sonuçlandırabilir, çözüm notu iletebilir ve kullanıcı hesaplarını yönetebilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <div class="complaints-mode-bar" role="tablist" aria-label="Moderatör panel sekmeleri" id="moderator-subtabs">
+          <button type="button" class="mode-tab active" data-moderator-tab="complaints" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span>Şikayet Yönetimi</span>
+            <span class="nav-count mod-pending-pill" id="mod-subtab-pending-count">0</span>
+          </button>
+
+          <button type="button" class="mode-tab" data-moderator-tab="users" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Tüm Kullanıcılar</span>
+            <span class="nav-count" id="mod-subtab-users-count">0</span>
+          </button>
+        </div>
+
+        <!-- Alt Sekme 1: Şikayet Yönetimi -->
+        <div id="mod-section-complaints">
           <div class="mod-stats-grid">
             <div class="mod-stat-card">
               <span class="mod-stat-val" id="mod-stat-total">0</span>
@@ -601,12 +767,13 @@
           <div class="panel-card">
             <div class="panel-header panel-header-row">
               <div>
-                <h2>Moderasyon İnceleme ve Geri Bildirim</h2>
-                <p>Her bildirimi değerlendirin, karar sonucunu seçin ve bildirene iletilecek çözüm notunu kaydedin.</p>
+                <h2>Şikayet Yönetimi ve İnceleme Kuyruğu</h2>
+                <p>Bildirimleri inceleyin, sonuç ve çözüm notu kaydedin; gerektiğinde bildirilen kullanıcıyı tek tıkla banlayın.</p>
               </div>
-              <div class="complaint-filter-row" id="moderator-status-filters" role="group" aria-label="Moderatör filtreleri" style="margin-bottom:0;">
+              <div class="complaint-filter-row" id="moderator-status-filters" role="group" aria-label="Moderatör şikayet filtreleri" style="margin-bottom:0;">
                 <button type="button" class="subfilter-pill active" data-mod-filter="all">Tümü</button>
-                <button type="button" class="subfilter-pill" data-mod-filter="İnceleniyor">Bekleyenler</button>
+                <button type="button" class="subfilter-pill" data-mod-filter="İnceleniyor">İnceleniyor</button>
+                <button type="button" class="subfilter-pill" data-mod-filter="Çözümlendi">Çözümlendi</button>
                 <button type="button" class="subfilter-pill" data-mod-filter="Doğrulandı">Doğrulandı</button>
                 <button type="button" class="subfilter-pill" data-mod-filter="Hatalı Bildirim">Hatalı Bildirim</button>
               </div>
@@ -616,11 +783,69 @@
               <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
               </svg>
-              <span>Kaydettiğiniz karar ve <strong>Çözüm / Geri Bildirim Notu</strong>, bildirimi oluşturan öğrenciye anında geri bildirim kutusunda ve bildirim zilinde gösterilir.</span>
+              <span>Şikayet edilen kullanıcıyı banladığınızda veya bildirimi asılsız bularak kapattığınızda bildiren öğrenciye otomatik Türkçe sonuç bildirimi gönderilir.</span>
             </div>
 
             <div id="moderator-complaints-list" class="mod-list">
               <!-- JS tarafından doldurulacak -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Alt Sekme 2: Tüm Kullanıcılar -->
+        <div id="mod-section-users" class="hidden">
+          <div class="mod-stats-grid mod-stats-grid-3">
+            <div class="mod-stat-card">
+              <span class="mod-stat-val" id="user-stat-total">0</span>
+              <span class="mod-stat-label">Kayıtlı Kullanıcı</span>
+            </div>
+            <div class="mod-stat-card mod-stat-verified">
+              <span class="mod-stat-val" id="user-stat-active">0</span>
+              <span class="mod-stat-label">Aktif</span>
+            </div>
+            <div class="mod-stat-card mod-stat-invalid">
+              <span class="mod-stat-val" id="user-stat-banned">0</span>
+              <span class="mod-stat-label">Banlandı</span>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header panel-header-row">
+              <div>
+                <h2>Tüm Kullanıcılar</h2>
+                <p>Kayıtlı öğrencileri ve hesap durumlarını görüntüleyin; tek tıkla <strong>Banla</strong> veya <strong>Banı Kaldır</strong> işlemini uygulayın.</p>
+              </div>
+              <div class="users-toolbar">
+                <input
+                  type="search"
+                  id="users-search-input"
+                  class="users-search-input"
+                  placeholder="Ad soyad veya e-posta ara..."
+                  aria-label="Kullanıcı ara"
+                />
+                <div class="complaint-filter-row" id="users-status-filters" role="group" aria-label="Kullanıcı durumu filtreleri" style="margin-bottom:0;">
+                  <button type="button" class="subfilter-pill active" data-user-filter="all">Tümü</button>
+                  <button type="button" class="subfilter-pill" data-user-filter="Aktif">Aktif</button>
+                  <button type="button" class="subfilter-pill" data-user-filter="Banlandı">Banlandı</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="users-table-wrap">
+              <table class="users-table">
+                <thead>
+                  <tr>
+                    <th>Ad Soyad</th>
+                    <th>Üniversite E-postası</th>
+                    <th>Rol</th>
+                    <th>Durum</th>
+                    <th style="text-align:right;">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="moderator-users-tbody">
+                  <!-- JS tarafından doldurulacak -->
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -998,7 +1223,7 @@
       <form id="supabase-config-form" novalidate>
         <div class="modal-body">
           <p class="modal-desc">
-            Supabase panelinizdeki <strong>Project Settings → API</strong> bölümünden herkese açık <strong>Proje URL</strong> ve <strong>Anon / Publishable Key</strong> bilgilerinizi girin. Bu bilgiler yalnızca tarayıcınızda (<code>localStorage</code>) saklanır.
+            Supabase panelinizdeki <strong>Proje Ayarları → API</strong> bölümünden herkese açık <strong>Proje URL</strong> ve <strong>Herkese Açık İstemci Anahtarı</strong> bilgilerinizi girin. Bu bilgiler yalnızca tarayıcınızda (<code>localStorage</code>) saklanır.
           </p>
 
           <div class="form-group">
@@ -1013,7 +1238,7 @@
           </div>
 
           <div class="form-group">
-            <label for="sb-anon-key-input">Anon / Publishable Key</label>
+            <label for="sb-anon-key-input">Herkese Açık İstemci Anahtarı</label>
             <input
               id="sb-anon-key-input"
               type="text"
@@ -1021,7 +1246,7 @@
               autocomplete="off"
               required
             />
-            <span class="field-hint">Asla <code>service_role</code> (gizli) anahtarını buraya girmeyin.</span>
+            <span class="field-hint">Asla gizli yönetici anahtarını (<code>service_role</code>) buraya girmeyin.</span>
           </div>
 
           <div id="sb-config-error" class="alert alert-error hidden" role="alert">
