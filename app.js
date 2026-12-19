@@ -38,7 +38,7 @@
   };
 
   const NON_UNI_EMAIL_ERROR =
-    "Yalnızca @cbu.edu.tr uzantılı kurumsal e-posta adresleriyle giriş yapabilirsiniz.";
+    "Yalnızca @cbu.edu.tr veya @ogr.cbu.edu.tr uzantılı kurumsal e-posta adresleriyle giriş yapabilirsiniz.";
 
   let supabaseClient = null;
   let activeSupabaseConfig = null;
@@ -1048,7 +1048,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned)) {
       return false;
     }
-    return cleaned.endsWith("@cbu.edu.tr");
+    return cleaned.endsWith("@cbu.edu.tr") || cleaned.endsWith("@ogr.cbu.edu.tr");
   }
 
   function getCategorySlug(category) {
