@@ -102,7 +102,7 @@ npm install
 ```bash
 npm run dev
 ```
-Uygulama varsayılan olarak **`http://localhost:5173`** adresinde açılır. İlk çalıştırmada `data/kampusle.db` veritabanı ve demo verileri otomatik oluşturulur.
+Uygulama varsayılan olarak **`https://kampusle-sosyal-ag.base44.app/login`** adresinde açılır. İlk çalıştırmada `data/kampusle.db` veritabanı ve demo verileri otomatik oluşturulur.
 
 ### 3. Diğer Komutlar
 ```bash
@@ -117,7 +117,7 @@ npm run build
 
 ## Demo & Ekran Görüntüleri
 
-- **Yerel Demo Adresi:** `http://localhost:5173/login`
+- **Yerel Demo Adresi:** `https://kampusle-sosyal-ag.base44.app/login`
 - **Hızlı Test:** Giriş ekranında **Demo Öğrenci** veya **Demo Moderatör** butonlarıyla tek tıkla giriş yapabilir ya da `.edu.tr` uzantılı bir adresle kayıt olup ekranda gösterilen 6 haneli doğrulama kodunu girerek yeni hesap oluşturabilirsiniz.
 
 ### Ekran Görüntüleri
@@ -136,6 +136,6 @@ npm run build
 
 | Üye | Rol / Sorumluluk |
 | --- | --- |
-| **İrem Coşkuner** (`@iremcoskuner`) | Proje Geliştirici — Sistem tasarımı, önyüz ve sunucu geliştirme |
+| **İrem Coşkuner** (`@iremcoskuner`) | Proje Geliştirici — Sistem tasarımı, önyüz ve sunucu geliştirme,sunum|
 | **Melis Sude Yıltırak** | Ürün kurgusu, geliştirme, raporlama, sunum |
 | **Seher Dağ** | Ürün kurgusu, geliştirme, veri analizi, arayüz testi, sunum |
