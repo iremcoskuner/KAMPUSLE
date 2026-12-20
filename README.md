@@ -137,4 +137,4 @@ npm run build
 | Üye | Rol / Sorumluluk |
 | --- | --- |
 | **İrem Coşkuner** (`@iremcoskuner`) | Proje Geliştirici — Sistem tasarımı, önyüz ve sunucu geliştirme |
-| *[Ekip Üyesi Adı]* | *[Rol / Sorumluluk — Örn: UI/UX Tasarım, Test, Dokümantasyon]* |
+| **Melis Sude Yıltırak** | Ürün kurgusu, geliştirme, veri analizi ve sunum |
