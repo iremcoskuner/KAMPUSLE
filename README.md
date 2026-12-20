@@ -137,4 +137,4 @@ npm run build
 | Üye | Rol / Sorumluluk |
 | --- | --- |
 | **İrem Coşkuner** (`@iremcoskuner`) | Proje Geliştirici — Sistem tasarımı, önyüz ve sunucu geliştirme |
-| **Melis Sude Yıltırak** | Ürün kurgusu, geliştirme, veri analizi ve sunum |
+| **Melis Sude Yıltırak** | Ürün kurgusu, geliştirme, raporlama, sunum |
