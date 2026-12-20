@@ -145,3 +145,7 @@ const { messages, sendMessage, isLoading } = useChat({
 - `/api/apps/**`, `/api/app-logs/**` and `/ws-user-apps/**` belong to the Base44 platform API — never define routes under them.
 - When working locally, prefer the Base44 CLI (`base44 dev`, `base44 deploy`, `base44 secrets set`) over adding npm scripts for Base44 tasks.
 - Run `npm run lint` before finishing code changes. Write JavaScript/JSX only — no `.ts`/`.tsx` files and no type annotations (the generated `src/routeTree.gen.ts` is the sole exception and is never hand-edited).
+
+## Git & GitHub Workflow
+
+- After every prompt that modifies files in this workspace, run `npm run lint` to verify there are no errors, then stage (`git add -A`), commit with a concise descriptive message, and push to `origin main` (`https://github.com/iremcoskuner/KAMPUSLE.git`). Never commit `node_modules/`, `dist/`, or `data/`.
