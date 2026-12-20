@@ -1,0 +1,71 @@
+{
+  "name": "Bildirim",
+  "type": "object",
+  "properties": {
+    "kullanici_id": {
+      "type": "string",
+      "description": "Bildirimin sahibi"
+    },
+    "baslik": {
+      "type": "string",
+      "description": "Bildirim ba\u015fl\u0131\u011f\u0131"
+    },
+    "mesaj": {
+      "type": "string",
+      "description": "Bildirim metni"
+    },
+    "tur": {
+      "type": "string",
+      "enum": [
+        "iptal",
+        "sikayet",
+        "ban",
+        "sistem"
+      ],
+      "enumColors": [
+        "orange",
+        "blue",
+        "red",
+        "gray"
+      ],
+      "default": "sistem",
+      "description": "Bildirim t\u00fcr\u00fc"
+    },
+    "okundu": {
+      "type": "boolean",
+      "default": false,
+      "description": "Okundu mu"
+    },
+    "oda_id": {
+      "type": "string",
+      "description": "\u0130lgili oda"
+    }
+  },
+  "required": [
+    "kullanici_id",
+    "baslik",
+    "mesaj"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

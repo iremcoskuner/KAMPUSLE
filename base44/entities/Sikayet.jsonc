@@ -1,0 +1,111 @@
+{
+  "name": "Sikayet",
+  "type": "object",
+  "properties": {
+    "sikayet_eden_id": {
+      "type": "string",
+      "description": "\u015eikayet eden kullan\u0131c\u0131 kimli\u011fi"
+    },
+    "sikayet_eden_ad": {
+      "type": "string",
+      "description": "\u015eikayet eden kullan\u0131c\u0131n\u0131n ad\u0131"
+    },
+    "sikayet_edilen_id": {
+      "type": "string",
+      "description": "\u015eikayet edilen kullan\u0131c\u0131 kimli\u011fi"
+    },
+    "sikayet_edilen_ad": {
+      "type": "string",
+      "description": "\u015eikayet edilen kullan\u0131c\u0131n\u0131n ad\u0131"
+    },
+    "oda_id": {
+      "type": "string",
+      "description": "\u0130lgili oda kimli\u011fi"
+    },
+    "oda_baslik": {
+      "type": "string",
+      "description": "\u0130lgili oda ba\u015fl\u0131\u011f\u0131"
+    },
+    "sebep": {
+      "type": "string",
+      "enum": [
+        "konu_disi",
+        "gelmedi",
+        "saygisiz",
+        "diger"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "red",
+        "blue"
+      ],
+      "description": "\u0130hlal gerek\u00e7esi"
+    },
+    "aciklama": {
+      "type": "string",
+      "description": "\u00d6\u011frencinin a\u00e7\u0131klamas\u0131"
+    },
+    "durum": {
+      "type": "string",
+      "enum": [
+        "inceleniyor",
+        "cozumlendi"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "inceleniyor",
+      "description": "\u015eikayet durumu"
+    },
+    "karar": {
+      "type": "string",
+      "enum": [
+        "dogrulandi",
+        "hatali_bildirim"
+      ],
+      "enumColors": [
+        "red",
+        "gray"
+      ],
+      "description": "Moderat\u00f6r karar\u0131"
+    },
+    "cozum_notu": {
+      "type": "string",
+      "description": "Moderat\u00f6r\u00fcn \u00e7\u00f6z\u00fcm notu"
+    },
+    "moderasyon_tarihi": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Karar tarihi"
+    }
+  },
+  "required": [
+    "sikayet_eden_id",
+    "sikayet_edilen_id",
+    "sebep"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

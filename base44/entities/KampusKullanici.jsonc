@@ -1,0 +1,84 @@
+{
+  "name": "KampusKullanici",
+  "type": "object",
+  "properties": {
+    "ad_soyad": {
+      "type": "string",
+      "description": "Kullan\u0131c\u0131n\u0131n ad\u0131 ve soyad\u0131"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "\u00dcniversite e-posta adresi"
+    },
+    "universite": {
+      "type": "string",
+      "description": "\u00dcniversite ad\u0131"
+    },
+    "bolum": {
+      "type": "string",
+      "description": "B\u00f6l\u00fcm / program"
+    },
+    "rol": {
+      "type": "string",
+      "enum": [
+        "ogrenci",
+        "moderator"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "ogrenci",
+      "description": "\u00d6\u011frenci veya moderat\u00f6r"
+    },
+    "durum": {
+      "type": "string",
+      "enum": [
+        "aktif",
+        "banlandi"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "default": "aktif",
+      "description": "Hesap durumu"
+    },
+    "demo": {
+      "type": "boolean",
+      "default": false,
+      "description": "Demo hesab\u0131 m\u0131"
+    },
+    "ban_gerekce": {
+      "type": "string",
+      "description": "Ban karar\u0131n\u0131n gerek\u00e7esi"
+    }
+  },
+  "required": [
+    "ad_soyad",
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

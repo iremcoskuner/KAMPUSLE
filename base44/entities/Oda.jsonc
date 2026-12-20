@@ -1,0 +1,137 @@
+{
+  "name": "Oda",
+  "type": "object",
+  "properties": {
+    "baslik": {
+      "type": "string",
+      "description": "Otomatik olu\u015fturulan oda ba\u015fl\u0131\u011f\u0131"
+    },
+    "kategori": {
+      "type": "string",
+      "enum": [
+        "spor",
+        "ders",
+        "muzik"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "purple"
+      ],
+      "description": "Oda kategorisi"
+    },
+    "alt_kategori": {
+      "type": "string",
+      "description": "Spor dal\u0131 veya enstr\u00fcman"
+    },
+    "ders": {
+      "type": "string",
+      "description": "Ders ad\u0131 veya kodu"
+    },
+    "bolum": {
+      "type": "string",
+      "description": "B\u00f6l\u00fcm / program"
+    },
+    "sinif": {
+      "type": "string",
+      "description": "S\u0131n\u0131f d\u00fczeyi"
+    },
+    "seviye": {
+      "type": "string",
+      "description": "Seviye bilgisi"
+    },
+    "mod": {
+      "type": "string",
+      "description": "\u00c7al\u0131\u015fma modu"
+    },
+    "kontenjan": {
+      "type": "number",
+      "description": "Oda kontenjan\u0131"
+    },
+    "tarih": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Bulu\u015fma tarihi ve saati"
+    },
+    "bulusma_noktasi": {
+      "type": "string",
+      "description": "Bulu\u015fma noktas\u0131 / saha detay\u0131"
+    },
+    "ev_sahibi_id": {
+      "type": "string",
+      "description": "Oday\u0131 a\u00e7an kullan\u0131c\u0131 kimli\u011fi"
+    },
+    "ev_sahibi_ad": {
+      "type": "string",
+      "description": "Oday\u0131 a\u00e7an kullan\u0131c\u0131n\u0131n ad\u0131"
+    },
+    "katilimcilar": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Kat\u0131l\u0131mc\u0131 kimlikleri"
+    },
+    "katilimci_adlari": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Kat\u0131l\u0131mc\u0131 adlar\u0131"
+    },
+    "etiketler": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Oda etiketleri"
+    },
+    "durum": {
+      "type": "string",
+      "enum": [
+        "acik",
+        "dolu",
+        "iptal",
+        "suresi_doldu"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "gray"
+      ],
+      "default": "acik",
+      "description": "Oda durumu"
+    }
+  },
+  "required": [
+    "baslik",
+    "kategori",
+    "kontenjan",
+    "tarih",
+    "bulusma_noktasi",
+    "ev_sahibi_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

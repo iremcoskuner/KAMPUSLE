@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 230 60% 98%;
+    --foreground: 234 42% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 234 42% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 234 42% 14%;
+    --primary: 243 75% 57%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 45% 95%;
+    --secondary-foreground: 243 42% 28%;
+    --muted: 240 35% 95%;
+    --muted-foreground: 236 18% 46%;
+    --accent: 262 70% 95%;
+    --accent-foreground: 262 50% 32%;
+    --destructive: 350 76% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 238 38% 89%;
+    --input: 238 35% 86%;
+    --ring: 243 75% 57%;
+    --chart-1: 243 75% 57%;
+    --chart-2: 217 90% 55%;
+    --chart-3: 272 72% 58%;
+    --chart-4: 190 80% 45%;
+    --chart-5: 35 92% 55%;
+    --radius: 0.9rem;
+    --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Fraunces", ui-serif, Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    --sidebar-background: 230 60% 98%;
+    --sidebar-foreground: 234 42% 20%;
+    --sidebar-primary: 243 75% 57%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 262 70% 95%;
+    --sidebar-accent-foreground: 262 50% 32%;
+    --sidebar-border: 238 38% 89%;
+    --sidebar-ring: 243 75% 57%;
+  }
+
+  .dark {
+    --background: 234 38% 8%;
+    --foreground: 230 40% 96%;
+    --card: 234 32% 12%;
+    --card-foreground: 230 40% 96%;
+    --popover: 234 32% 12%;
+    --popover-foreground: 230 40% 96%;
+    --primary: 248 85% 67%;
+    --primary-foreground: 234 38% 8%;
+    --secondary: 236 26% 18%;
+    --secondary-foreground: 230 40% 96%;
+    --muted: 236 26% 18%;
+    --muted-foreground: 232 18% 68%;
+    --accent: 250 30% 22%;
+    --accent-foreground: 230 40% 96%;
+    --destructive: 350 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 236 24% 22%;
+    --input: 236 24% 24%;
+    --ring: 248 85% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    background-image: radial-gradient(circle at 8% -8%, hsl(243 75% 57% / 0.16), transparent 42%),
+      radial-gradient(circle at 96% 0%, hsl(272 72% 58% / 0.16), transparent 40%),
+      radial-gradient(circle at 50% 110%, hsl(217 90% 55% / 0.1), transparent 45%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  .grad-primary {
+    background-image: linear-gradient(135deg, #4f46e5 0%, #2563eb 52%, #9333ea 100%);
+  }
+
+  .grad-hero {
+    background-image: linear-gradient(140deg, #1e1b4b 0%, #312e81 34%, #4338ca 62%, #7e22ce 100%);
+  }
+
+  .grad-soft {
+    background-image: linear-gradient(135deg, hsl(243 75% 57% / 0.1), hsl(272 72% 58% / 0.1));
+  }
+
+  .text-grad {
+    background-image: linear-gradient(120deg, #4f46e5, #7c3aed);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .kart {
+    @apply rounded-2xl border border-border/70 bg-card/85 shadow-[0_16px_44px_-32px_rgba(49,46,129,0.55)] backdrop-blur-xl;
+  }
+
+  .kart-hover {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  }
+
+  .kart-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 24px 50px -30px rgba(67, 56, 202, 0.5);
+    border-color: hsl(243 75% 57% / 0.35);
+  }
+
+  .anim-gir {
+    animation: gir 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes gir {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
