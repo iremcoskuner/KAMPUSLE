@@ -1,39 +1,140 @@
-# Base44 App — TanStack Start
+# kampüsle
 
-A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
+**kampüsle**, doğrulanmış üniversite e-posta adresine (`.edu.tr`) sahip öğrencilerin kampüs içinde **Spor**, **Ders** ve **Müzik** odalarında güvenle bir araya gelmesini sağlayan tam yığın (full-stack) web uygulamasıdır.
 
-## What is in the starter
+---
 
-| Route | File |
+## Projenin Özeti
+
+Üniversite öğrencileri aynı kampüsü paylaşmalarına rağmen spor yapacak takım arkadaşı, vize/final dönemlerinde çalışma partneri veya müzik grubu kuracak enstrüman arkadaşı bulmakta zorlanır. **kampüsle**, yalnızca kurumsal üniversite e-postasıyla doğrulanan öğrencilerin girebildiği kapalı ve güvenli bir kampüs ağı sunarak bu buluşmaları yapılandırılmış "odalar" üzerinden kolaylaştırır.
+
+### Temel Özellikler
+- **Kurumsal E-posta Doğrulaması (`.edu.tr` + 6 Haneli OTP):** Kayıt ve giriş yalnızca üniversite e-posta uzantılarıyla sınırlandırılmıştır.
+- **Kategori Bazlı Oda Sistemi:**
+  - **Spor:** Voleybol, Tenis, Futbol, Basketbol, Badminton (seviye ve kontenjan seçimi).
+  - **Ders:** Bölüm, sınıf düzeyi, ders adı ve çalışma modu (*Çalışma Arkadaşı*, *Üst Dönem Destek*).
+  - **Müzik:** Enstrüman, seviye ve çalışma/jam modu.
+- **Atomik Kontenjan & Otomatik Süre Dolumu:** Eşzamanlı katılımlarda kontenjan taşmasını önleyen veritabanı işlemi (transaction) ve tarihi geçen odaların otomatik olarak `suresi_doldu` durumuna alınması.
+- **Bildirim & Şikayet Yönetimi:** Odaya katılım, oda iptali ve moderasyon kararları için anlık bildirim akışı; kullanıcı şikayet bildirimleri.
+- **Rol Bazlı Moderasyon Paneli:** Öğrenci ve Moderatör rolleri; şikayet inceleme, karar verme, kullanıcı askıya alma (ban) ve yasak kaldırma ekranları.
+- **1 Tık Demo Girişi:** Kurulum sonrası hızlı inceleme için hazır **Demo Öğrenci** ve **Demo Moderatör** hesapları.
+
+---
+
+## Çözülen Problem
+
+1. **Dağınık İletişim Kanalları:** WhatsApp grupları veya sosyal medya duyurularında kaybolan etkinlik çağrılarını tek bir aranabilir, filtrelenebilir oda akışında toplar.
+2. **Güven ve Kimlik Sorunu:** Herkese açık platformlardaki anonim hesaplar yerine doğrulanmış `.edu.tr` e-postası zorunluluğu ile gerçek kampüs öğrencilerini buluşturur.
+3. **Kontenjan ve Düzen Takibi:** Oda kapasitesi dolduğunda katılımı otomatik kapatır, etkinlik saati geçtiğinde geçmiş odaları aktif akıştan ayırır ve moderasyon süreciyle topluluk güvenliğini korur.
+
+---
+
+## Kullanılan Teknolojiler
+
+| Katman | Teknoloji |
 | --- | --- |
-| `/` | `src/routes/index.jsx` — a placeholder home page, replaced by the app's own |
+| **Önyüz (Frontend)** | React 19, Vite 8, Tailwind CSS, Radix UI / shadcn/ui, Lucide React |
+| **Yönlendirme & Veri** | TanStack Start, TanStack Router (dosya tabanlı), TanStack Query |
+| **Sunucu & Doğrulama** | TanStack Server Functions (`createServerFn`), Zod şema doğrulaması |
+| **Veritabanı** | Yerel SQLite (`node:sqlite` / `DatabaseSync`, WAL modu) |
+| **Kimlik Doğrulama** | Yerel `scrypt` parola özetleme, 6 haneli OTP doğrulama, Token tabanlı oturum |
+| **Kod Kalitesi** | ESLint 9 (`eslint-plugin-react-hooks`) |
 
-## Run locally
+---
 
-```bash
-npm ci
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + app together
+## Sistem Mimarisi
+
+Uygulama, TanStack Start'ın dosya tabanlı yönlendirme ve sunucu fonksiyonları (RPC) mimarisi üzerine kuruludur. Veriler yerel SQLite veritabanında (`data/kampusle.db`) saklanır ve ilk açılışta örnek verilerle otomatik olarak başlatılır.
+
+```text
+kampüsle/
+├── src/
+│   ├── routes/                  # Sayfa ve layout rotaları
+│   │   ├── __root.jsx           # Kök HTML belgesi, fontlar ve AuthProvider
+│   │   ├── login.jsx            # Giriş sayfası (Öğrenci / Moderatör / Demo)
+│   │   ├── register.jsx         # Kurumsal e-posta ile kayıt ve OTP doğrulama
+│   │   ├── forgot-password.jsx  # Şifre sıfırlama talebi
+│   │   ├── reset-password.jsx   # Şifre sıfırlama onayı
+│   │   └── _authed/             # Oturum korumalı uygulama sayfaları
+│   │       ├── index.jsx        # Ana oda akışı, arama ve kategori filtreleri
+│   │       ├── yeni-oda.jsx     # Yeni oda oluşturma sihirbazı
+│   │       ├── profilim.jsx     # Açılan ve katılınan odalar
+│   │       ├── bildirimler.jsx  # Bildirim merkezi
+│   │       ├── sikayetlerim.jsx # Kullanıcının gönderdiği şikayetler
+│   │       ├── hakkimizda.jsx   # Platform hakkında sayfası
+│   │       └── moderator/       # Moderatör paneli (şikayetler & kullanıcılar)
+│   ├── lib/
+│   │   ├── db.server.js         # SQLite şema oluşturma, seed verisi ve CRUD/transaction katmanı
+│   │   ├── local-auth.server.js # Parola hashleme (scrypt), OTP ve oturum yönetimi
+│   │   ├── local-auth-fns.js    # Kimlik doğrulama sunucu fonksiyonları
+│   │   ├── auth-middleware.js   # İstek ve fonksiyon bazlı oturum/Bearer token ara yazılımı
+│   │   ├── server-fns.js        # Oda, katılım, profil, şikayet ve bildirim sunucu fonksiyonları
+│   │   ├── moderasyon-fns.js    # Moderatör inceleme ve ban işlemleri
+│   │   ├── kampusle.js          # Kategori, ders, kurumsal e-posta doğrulama kuralları
+│   │   └── kampusle.server.js   # Profil çözümleme ve rol yetkilendirme yardımcıları
+│   ├── components/              # Yeniden kullanılabilir UI ve alan bileşenleri
+│   └── api/base44Client.js      # Yerel kimlik doğrulama istemci adaptörü
+└── package.json
 ```
 
-## Build and publish
+### Veri Modeli (`data/kampusle.db`)
+- **`users` & `sessions`:** Doğrulanmış kullanıcı hesapları, 6 haneli OTP kodları ve oturum token'ları.
+- **`kampus_kullanicilar`:** Öğrenci/moderatör profilleri, üniversite/bölüm bilgileri, hesap durumu (`aktif` / `banlandi`).
+- **`odalar`:** Kategori, alt kategori, kontenjan, tarih, buluşma noktası, katılımcı listesi ve oda durumu (`acik`, `dolu`, `iptal`, `suresi_doldu`).
+- **`sikayetler` & `bildirimler`:** Moderasyon kayıtları ve kullanıcı bildirimleri.
 
+---
+
+## Kurulum ve Çalıştırma Adımları
+
+### Gereksinimler
+- **Node.js `v22.5.0` veya üzeri** (yerleşik `node:sqlite` modülü için gereklidir)
+- **npm**
+
+### 1. Depoyu Klonlayın ve Bağımlılıkları Kurun
 ```bash
-npm run build         # -> dist/client (assets) + dist/server (the Worker)
-base44 deploy         # or publish from the Base44 builder
+git clone https://github.com/iremcoskuner/KAMPUSLE.git
+cd KAMPUSLE
+npm install
 ```
 
-There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
+### 2. Geliştirme Sunucusunu Başlatın
+```bash
+npm run dev
+```
+Uygulama varsayılan olarak **`http://localhost:5173`** adresinde açılır. İlk çalıştırmada `data/kampusle.db` veritabanı ve demo verileri otomatik oluşturulur.
 
-## How the pieces fit
+### 3. Diğer Komutlar
+```bash
+# Kod kalitesi / lint kontrolü
+npm run lint
 
-- **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
-- **Server functions** (in `src/lib/server-fns.js`, created with the first one) are RPCs created with `createServerFn`. `src/start.js` runs every one of them through `authMiddleware`, which sends the visitor's token along, so `context.getBase44()` returns a client acting as that visitor and entity access rules apply. `context.getBase44().asServiceRole` bypasses them, so use it only after authenticating the caller (`.middleware([requireUser])`) and checking they may access the records involved: server functions and server routes are public endpoints anyone can call with any input. See **Server Security** in `AGENTS.md`. Call it only in handlers that need Base44: it reads the platform headers, and a handler that never calls it works without them.
-- **Secrets** are read in server code with `import { secrets } from "base44:runtime"` → `secrets.get("NAME")`, inside a handler. Never `process.env`.
-- **Server routes** (`src/routes/api/*.js`) are raw HTTP endpoints for URLs something other than the app's own code requests (webhooks, downloads, feeds); the app's pages call server functions. Routes for callers without a Base44 login go under `src/routes/api/public-routes/`, the only prefix a Private app leaves open; one whose caller can prove itself (webhook, signed link) checks it with `verifyCaller` from `src/lib/auth-middleware.js`. `src/start.js` runs every request through `base44RequestMiddleware`, so their `server.handlers` receive the same `context.getBase44()` (`({ request, params, context }) => …`).
-- **Server-only code** lives in `*.server.js` files (TanStack refuses to bundle them for the browser).
-- **Auth** is resolved client-side after hydration (`useAuth()`); the server is anonymous on a document request, so give per-user pages `ssr: false`.
-- **Sign-in and gated pages** are not wired in the starter: `src/components/auth/` holds the pages (login, register, password reset, MCP consent) and a login gate for `src/routes/_authed/`, to add when the app needs them. See **Adding Authentication** in `AGENTS.md`.
-- **AI**: TanStack AI is installed and runs on the Base44 AI gateway, with no API key and usage billed to the app's AI credits. `gatewayModel(context.getBase44())` in `src/lib/ai.server.js` builds the adapter; `AGENTS.md` has a streaming chat example (a server function plus `useChat`).
-- **Caching**: the platform caches only what a route opts into via `headers()` (`Cache-Control: public, s-maxage=…`). Everything else is served fresh.
+# Üretim derlemesi (dist/client ve dist/server)
+npm run build
+```
+
+---
+
+## Demo & Ekran Görüntüleri
+
+- **Yerel Demo Adresi:** `http://localhost:5173/login`
+- **Hızlı Test:** Giriş ekranında **Demo Öğrenci** veya **Demo Moderatör** butonlarıyla tek tıkla giriş yapabilir ya da `.edu.tr` uzantılı bir adresle kayıt olup ekranda gösterilen 6 haneli doğrulama kodunu girerek yeni hesap oluşturabilirsiniz.
+
+### Ekran Görüntüleri
+> *Proje ekran görüntülerini `docs/screenshots/` altına ekleyip aşağıdaki bağlantıları güncelleyebilirsiniz.*
+
+| Ekran | Açıklama |
+| --- | --- |
+| Giriş & Kayıt | Öğrenci / Moderatör sekmeleri, `.edu.tr` doğrulaması ve demo girişi |
+| Ana Oda Akışı | Spor, Ders ve Müzik odalarını listeleme, arama ve tek tıkla katılım |
+| Yeni Oda Oluşturma | Kategoriye göre özelleşmiş form ve kontenjan/tarih doğrulaması |
+| Moderasyon Paneli | Şikayet inceleme, çözüm notu ekleme ve kullanıcı askıya alma |
+
+---
+
+## Ekip Üyeleri ve Rolleri
+
+| Üye | Rol / Sorumluluk |
+| --- | --- |
+| **İrem Coşkuner** (`@iremcoskuner`) | Proje Geliştirici — Sistem tasarımı, önyüz ve sunucu geliştirme |
+| *[Ekip Üyesi Adı]* | *[Rol / Sorumluluk — Örn: UI/UX Tasarım, Test, Dokümantasyon]* |
