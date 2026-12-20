@@ -138,3 +138,4 @@ npm run build
 | --- | --- |
 | **İrem Coşkuner** (`@iremcoskuner`) | Proje Geliştirici — Sistem tasarımı, önyüz ve sunucu geliştirme |
 | **Melis Sude Yıltırak** | Ürün kurgusu, geliştirme, raporlama, sunum |
+| **Seher Dağ** | Ürün kurgusu, geliştirme, veri analizi, arayüz testi, sunum |
